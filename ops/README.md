@@ -30,6 +30,7 @@ This script does the following:
   - `import`
   - `python`
   - `prepare-db`
+  - `regenerate-active-configs`
 - Allows for custom commands
 
 ## Using the `ops` container
@@ -69,7 +70,7 @@ To run the ops image against the Skylight DIBBs demo environment, make sure you 
 
 You'll need the following credentials. Get this from a developer on the team or from the relevant key vault config in Azure.
 
-```
+```sh
 docker run \
   -e ENV='demo' \
   -e DB_URL='<SECRET_VALUE>' \
@@ -87,3 +88,25 @@ You'll also need to check that your local IP address is allowlist in [the global
 1. Navigate to Settings > Networking
 1. Confirm that your IP address is listed in the allowlist. If not, add it and hit save! Note the handy "add current client IP address" option.
 1. From there, you should be able to access the DB connection locally to run the relevant ops container commands.
+
+## Bumping the active.json schema version
+
+The ops container also contains the ability to bump the generated `active.json` schema version in stances where the generated artifact needs to be updated. Architectural decisions on how to do so are available in [this ADR](docs/decisions/0012_2026-06-24_updating-active-configs-in-s3.md)
+
+To do so:
+
+- Locate the `CURRENT_ACTIVE_CONFIG_SCHEMA_VERSION` value in `payloads.py` and bump the active version up to the appropriate version.
+- The test in `test_activations.py` should fail with the schema bump. Update the fixture value under `fixtures/activations` with the appropriate schema shape and version and update the test so that it’s passing
+- Add a note to the activations [changelog.md](refiner/tests/fixtures/activations/changelog.md) detailing what / why the change occurred
+- Run the ops container against the relevant environment
+
+```sh
+docker run \
+  -e DB_URL='<SECRET_VALUE>' \
+  -e DB_PASSWORD='<SECRET_VALUE>' \
+  -e AWS_REGION='<SECRET_VALUE>' \
+  -e S3_BUCKET_CONFIG='<SECRET_VALUE>' \
+  -e AWS_ACCESS_KEY_ID='<SECRET_VALUE>' \
+  -e AWS_SECRET_ACCESS_KEY='<SECRET_VALUE>' \
+  -e S3_ENDPOINT_URL='<SECRET_VALUE>' ops regenerate-active-configs
+```
