@@ -1,2 +1,2 @@
-moto[s3]==5.2.5
+moto[s3]==5.2.6
 aws-lambda-powertools[aws-sdk]==3.41.0
