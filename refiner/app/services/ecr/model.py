@@ -1,38 +1,27 @@
+from __future__ import annotations
+
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import TYPE_CHECKING, Final, Literal, TypedDict
+from typing import TYPE_CHECKING, Literal, TypedDict
 
-from app.db.configurations.model import (
-    DbConfigurationSectionInstructions,
-    DbNarrativeAction,
-    DbSectionAction,
+from dibbs_ecr.cda import (
+    HL7_NAMESPACE,
+    HL7_NS,
+    HL7_XSI_NS,
+    NamespaceMap,
+)
+from dibbs_ecr.eicr import (
+    EicrVersion,
+    TriggerCode,
+)
+
+from app.core.models.configurations import (
+    NarrativeAction,
+    SectionAction,
 )
 
 if TYPE_CHECKING:
     from app.services.terminology import CodeSystemSets
-
-# NOTE:
-# NAMESPACE CONSTANTS
-# =============================================================================
-
-type NamespaceMap = dict[str, str]
-
-HL7_NAMESPACE: Final[str] = "urn:hl7-org:v3"
-
-HL7_NS: Final[NamespaceMap] = {"hl7": HL7_NAMESPACE}
-
-HL7_XSI_NS: Final[NamespaceMap] = {
-    "hl7": HL7_NAMESPACE,
-    "xsi": "http://www.w3.org/2001/XMLSchema-instance",
-}
-
-
-# NOTE:
-# VERSION TYPE
-# =============================================================================
-
-type EicrVersion = Literal["1.1", "3.1", "3.1.1"]
-
 
 # NOTE:
 # REPORTABLE CONDITION MODELS
@@ -82,20 +71,6 @@ class RefinedDocument:
 # NOTE:
 # STATIC SPECIFICATION MODELS
 # =============================================================================
-
-
-@dataclass(frozen=True)
-class TriggerCode:
-    """
-    Represents a specific trigger code definition within a section.
-
-    `element_tag` here means something like: "observation", "act",
-    "manufacturedProduct"
-    """
-
-    oid: str
-    display_name: str
-    element_tag: str
 
 
 @dataclass(frozen=True)
@@ -591,8 +566,8 @@ class SectionProvenanceRecord:
     loinc_code: str
     display_name: str
     include: bool
-    action: DbSectionAction
-    narrative: DbNarrativeAction
+    action: SectionAction
+    narrative: NarrativeAction
     config_version: int | None
     source: SectionSource
     outcome: SectionOutcome = SectionOutcome.REFINED_WITH_MATCHES
@@ -601,6 +576,22 @@ class SectionProvenanceRecord:
 # NOTE:
 # REFINEMENT PLAN MODELS
 # =============================================================================
+
+
+@dataclass(frozen=True)
+class SectionInstructions:
+    """
+    What to do with one section during refinement.
+
+    Deliberately carries no `code` or `name`: most instructions come from a
+    jurisdiction's configuration, but `SKIP_SECTION_INSTRUCTIONS` and
+    `DEFAULT_SECTION_INSTRUCTIONS` are decisions the system makes for sections
+    nobody configured, and those have no section behind them to name.
+    """
+
+    include: bool
+    narrative: NarrativeAction
+    action: SectionAction
 
 
 @dataclass
@@ -651,8 +642,8 @@ class EICRRefinementPlan:
     """
 
     codes_to_check: set[str]
-    code_system_sets: "CodeSystemSets"
-    section_instructions: dict[str, DbConfigurationSectionInstructions]
+    code_system_sets: CodeSystemSets
+    section_instructions: dict[str, SectionInstructions]
     section_provenance: dict[str, SectionProvenanceRecord]
     specification: EICRSpecification
     augmentation_timestamp: str
@@ -733,3 +724,27 @@ class SectionRunResult:
         "reconstructed_empty",
         "reconstruct_unavailable",
     ]
+
+
+__all__ = [
+    "HL7_NAMESPACE",
+    "HL7_NS",
+    "HL7_XSI_NS",
+    "EICRRefinementPlan",
+    "EICRSpecification",
+    "EicrVersion",
+    "EntryMatchRule",
+    "JurisdictionReportableConditions",
+    "NamespaceMap",
+    "ProcessedRR",
+    "RRRefinementPlan",
+    "RefinedDocument",
+    "ReportableCondition",
+    "SectionInstructions",
+    "SectionOutcome",
+    "SectionProvenanceRecord",
+    "SectionRunResult",
+    "SectionSource",
+    "SectionSpecification",
+    "TriggerCode",
+]

@@ -21,6 +21,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.lambda
+      # keeps the Runtime Interface Emulator that serves :9000 locally
+      target: local
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >
+        python -m pip install --no-build-isolation --no-deps -e /var/task/packages/dibbs-ecr &&
+        exec /lambda-entrypoint.sh app.lambda.lambda_function.lambda_handler
     ports:
       - "9000:8080"
     environment:
@@ -40,8 +47,9 @@ services:
       - ./refiner/app/services:/var/task/app/services
       - ./refiner/app/db:/var/task/app/db
       - ./refiner/assets:/var/task/assets
+      - ./refiner/packages/dibbs-ecr:/var/task/packages/dibbs-ecr
 
-# Run with `docker compose --profile ops run --rm ops prepare-db`
+  # Run with `docker compose --profile ops run --rm ops prepare-db`
   ops:
     build:
       context: .
@@ -82,7 +90,7 @@ services:
       retries: 10
 
   auth:
-    image: quay.io/keycloak/keycloak:26.8.0-0
+    image: quay.io/keycloak/keycloak:26.8.2-3
     command:
       - "start-dev"
       - "--import-realm"
@@ -94,6 +102,9 @@ services:
     environment:
       - KC_BOOTSTRAP_ADMIN_USERNAME=admin
       - KC_BOOTSTRAP_ADMIN_PASSWORD=admin
+      # Mitigates CVE-2026-114938 (JDK Base64 intrinsic overflow). Remove once
+      # the image ships a patched JDK. See keycloak/keycloak#55293.
+      - JAVA_OPTS_APPEND=-XX:-UseBASE64Intrinsics
     volumes:
       - ./keycloak/exports:/opt/keycloak/data/import
 
@@ -111,7 +122,7 @@ services:
 
   # Run with `docker compose run --rm seed`
   seed:
-    image: python:3.14-slim
+    image: python:3.15-slim
     working_dir: /app
     command: >
       sh -c "pip install --no-cache-dir psycopg[binary] python-dotenv &&

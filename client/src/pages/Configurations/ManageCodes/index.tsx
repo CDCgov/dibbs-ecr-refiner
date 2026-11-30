@@ -130,8 +130,8 @@ function CodesPanel({ id, disabled }: CodesPanelProps) {
     useFilterState(id);
   const {
     data,
-    isPending,
-    isError,
+    isPending: isCodesPending,
+    isError: isCodesError,
     fetchNextPage,
     hasNextPage,
     isFetchingNextPage,
@@ -158,8 +158,6 @@ function CodesPanel({ id, disabled }: CodesPanelProps) {
     }
   );
 
-  if (isPending) return <Spinner variant="centered" />;
-  if (isError) return 'Error!';
   const codes = data?.pages.flatMap((page) => page.data.codes) ?? [];
 
   return (
@@ -179,6 +177,7 @@ function CodesPanel({ id, disabled }: CodesPanelProps) {
           onFiltersChange={setFilters}
         />
       </div>
+
       <CodesTable
         key={filtersKey}
         id={id}
@@ -190,6 +189,8 @@ function CodesPanel({ id, disabled }: CodesPanelProps) {
         filters={filters}
         onClearFilters={clearFilters}
         isFilterActive={isFilterActive}
+        isPending={isCodesPending}
+        isError={isCodesError}
       />
     </CodeManagementProvider>
   );
@@ -211,6 +212,8 @@ interface CodesTableProps {
   filters: CodeFilters;
   isFilterActive: boolean;
   onClearFilters: () => void;
+  isPending: boolean;
+  isError: boolean;
 }
 
 function CodesTable({
@@ -223,6 +226,8 @@ function CodesTable({
   filters,
   isFilterActive,
   onClearFilters,
+  isPending,
+  isError,
 }: CodesTableProps) {
   const [isSourceModalOpen, setIsSourceModalOpen] = useState(false);
 
@@ -232,6 +237,9 @@ function CodesTable({
     selectedCodeIds.size + selectedCustomCodeIds.size > 0 || allSelected;
 
   const selectableCodes = codes.filter((c) => !c.is_trigger_code);
+
+  if (isPending) return <Spinner variant="centered" />;
+  if (isError) return 'Error!';
 
   return (
     <div className="flex flex-col items-end gap-4">
@@ -374,8 +382,8 @@ function CodesTable({
                       )}
                     </TableCell>
                     <TableCell>{code.code}</TableCell>
-                    <TableCell>{code.system_name}</TableCell>
-                    <TableCell>{code.description}</TableCell>
+                    <TableCell>{code.system_display_name}</TableCell>
+                    <TableCell>{code.display_name}</TableCell>
                     <TableCell>
                       <SourceCell configurationId={id} code={code} />
                     </TableCell>
@@ -397,7 +405,7 @@ interface SourceCellProps {
 }
 
 function SourceCell({ configurationId, code }: SourceCellProps) {
-  if (!code.is_custom) return code.source.join(', ');
+  if (!code.is_custom) return code.source_display_names.join(', ');
 
   return (
     <div className="flex flex-col items-center gap-2 xl:flex-row">
@@ -473,9 +481,8 @@ function CodeInformationBar({ id }: { id: string }) {
     );
 
   const includedCount =
-    codeCounts.data.total_code_count -
-    codeCounts.data.total_excluded_codes_count;
-  const total = codeCounts.data.total_code_count;
+    codeCounts.data.code_count - codeCounts.data.excluded_code_count;
+  const total = codeCounts.data.code_count;
   const barFillPercentage = total > 0 ? (includedCount / total) * 100 : 0;
 
   return (
@@ -491,15 +498,14 @@ function CodeInformationBar({ id }: { id: string }) {
         </div>
         <div className="flex flex-col gap-4 text-left md:flex-row md:gap-8">
           <span>
-            {codeCounts.data.total_excluded_codes_count.toLocaleString()}{' '}
-            excluded
+            {codeCounts.data.excluded_code_count.toLocaleString()} excluded
           </span>
           <span>
-            {codeCounts.data.total_custom_codes_count.toLocaleString()} custom
+            {codeCounts.data.custom_code_count.toLocaleString()} custom
           </span>
           <span>
-            {codeCounts.data.total_code_sets_count.toLocaleString()} condition
-            code sets
+            {codeCounts.data.code_set_count.toLocaleString()} condition code
+            sets
           </span>
           <span>
             {codeCounts.data.primary_condition_rctc_count.toLocaleString()} RCTC

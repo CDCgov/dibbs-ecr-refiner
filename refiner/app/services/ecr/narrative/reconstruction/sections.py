@@ -15,6 +15,7 @@ from .fields import (
     CONCERN_FIELDS,
     GENERIC_FIELDS,
     IMMUNIZATION_FIELDS,
+    MEDICATION_ADMINISTERED_FIELDS,
     MEDICATION_FIELDS,
     PANEL_FIELDS,
     PLANNED_ACT_FIELDS,
@@ -222,9 +223,45 @@ def reconstruct_immunizations(section: _Element) -> list[Block]:
     )
 
 
-def reconstruct_medications(section: _Element) -> list[Block]:
+def reconstruct_medications_administered(section: _Element) -> list[Block]:
     """
     Reconstruct the Medications Administered section: one row per medication.
+
+    Args:
+        section: The post-prune, post-enrich Medications <section>.
+
+    Returns:
+        A single flat Block, or [] when no substanceAdministration survived.
+    """
+
+    return _reconstruct_flat(
+        section,
+        anchor_xpath="hl7:entry/hl7:substanceAdministration",
+        fields=MEDICATION_ADMINISTERED_FIELDS,
+    )
+
+
+def reconstruct_admission_medications(section: _Element) -> list[Block]:
+    """
+    Reconstruct the Admission Medication section: one row per medication.
+
+    Args:
+        section: The post-prune, post-enrich Admission Medication <section>.
+
+    Returns:
+        A single flat Block, or [] when no substanceAdministration survived.
+    """
+
+    return _reconstruct_flat(
+        section,
+        anchor_xpath="hl7:entry/hl7:act/hl7:entryRelationship/hl7:substanceAdministration",
+        fields=MEDICATION_FIELDS,
+    )
+
+
+def reconstruct_medications(section: _Element) -> list[Block]:
+    """
+    Reconstruct the Medications section: one row per medication.
 
     Args:
         section: The post-prune, post-enrich Medications <section>.

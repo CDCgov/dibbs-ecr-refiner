@@ -1,9 +1,9 @@
 from lxml.etree import _Element
 
+from app.core.models.configurations import NarrativeAction
 from app.services.terminology import CodeSystemSets
 
 from ..model import (
-    DbNarrativeAction,
     NamespaceMap,
     SectionRunResult,
     SectionSpecification,
@@ -25,7 +25,7 @@ def process_section(
     section_specification: SectionSpecification | None,
     code_system_sets: CodeSystemSets | None,
     augmentation_timestamp: str = "",
-    narrative: DbNarrativeAction = "retain",
+    narrative: NarrativeAction = "retain",
 ) -> SectionRunResult:
     """
     Dispatch a section to the right matching engine.
@@ -70,10 +70,11 @@ def process_section(
         narrative: What to do with the section's narrative <text>:
             "retain" keeps the original, "remove" replaces it with a
             removal notice, "reconstruct" rebuilds it from the
-            surviving entries (falling back to removal when the
-            section has no registered reconstructor or nothing
-            survived), "keep_on_match" keeps the original when matches
-            are found and removes it otherwise.
+            surviving entries (when nothing survived, the rebuilt
+            narrative says no entries matched; a section with no
+            registered reconstructor keeps the original),
+            "keep_on_match" keeps the original when matches are found
+            and removes it otherwise.
 
     Returns:
         SectionRunResult describing what the engine did. Consumed
@@ -98,7 +99,6 @@ def process_section(
         section=section,
         codes_to_match=codes_to_match,
         namespaces=namespaces,
-        section_specification=section_specification,
         augmentation_timestamp=augmentation_timestamp,
         code_system_sets=code_system_sets,
         narrative_action=narrative,

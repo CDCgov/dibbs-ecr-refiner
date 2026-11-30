@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime
@@ -259,7 +261,7 @@ class UserResponse(BaseModel):
     @classmethod
     async def from_db_user(
         cls, user: DbUser, db: AsyncDatabaseConnection
-    ) -> "UserResponse":
+    ) -> UserResponse:
         """
         Mapping method to layer notification information into base db info.
         """
