@@ -162,7 +162,7 @@ def test_reconstruct_past_medical_history_is_flat_single_block():
         parse_element(_PAST_MEDICAL_HISTORY_SECTION)
     )
 
-    # flat: exactly one block, empty context, one row per substanceAdministration
+    # flat: exactly one block, empty context, one row per problem observation
     assert len(blocks) == 1
     assert blocks[0].context == {}
     assert blocks[0].columns == ["Problem Type", "Problem", "Date(s)"]
