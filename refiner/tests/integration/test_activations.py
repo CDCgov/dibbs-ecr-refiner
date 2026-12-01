@@ -27,7 +27,7 @@ ACTIVE_CONFIG_PAYLOAD_SCHEMA_FIXTURE = (
     Path(__file__).parents[1]
     / "fixtures"
     / "activations"
-    / "active_config_payload_schema_v1.json"
+    / "active_config_payload_schema_v2.json"
 )
 
 
