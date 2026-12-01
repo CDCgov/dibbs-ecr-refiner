@@ -16,7 +16,7 @@ from typing import Any, TypedDict
 # reads them back on a cold start, and `ops/reactivations/` regenerates them. a home
 # under `services/` or `db/` would make one reader import the other's layer
 
-CURRENT_ACTIVE_CONFIG_SCHEMA_VERSION = 1
+CURRENT_ACTIVE_CONFIG_SCHEMA_VERSION = 2
 
 
 class ConditionMapValueDict(TypedDict):
