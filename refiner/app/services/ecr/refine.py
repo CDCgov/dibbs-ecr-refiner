@@ -1,6 +1,7 @@
 import dataclasses
 from typing import cast
 
+from dibbs_ecr.eicr import EICRSpecification
 from lxml import etree
 from lxml.etree import _Element
 
@@ -9,7 +10,6 @@ from app.core.models.types import XMLFiles
 from app.services.ecr.model import (
     HL7_NS,
     EICRRefinementPlan,
-    EICRSpecification,
     RRRefinementPlan,
     SectionInstructions,
     SectionOutcome,

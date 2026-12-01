@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import StrEnum
 from typing import TYPE_CHECKING, Literal, TypedDict
 
@@ -11,6 +11,7 @@ from dibbs_ecr.cda import (
     NamespaceMap,
 )
 from dibbs_ecr.eicr import (
+    EICRSpecification,
     EicrVersion,
     TriggerCode,
 )
@@ -286,59 +287,6 @@ class EntryMatchRule:
     precedence_group: str | None = None
     tier: int = 1
     preserve_whole_entry: bool = False
-
-
-@dataclass(frozen=True)
-class SectionSpecification:
-    """
-    Represents the static rules for a specific section in the eICR specification.
-    """
-
-    loinc_code: str
-    display_name: str
-    template_id: str
-    trigger_codes: list[TriggerCode] = field(default_factory=list)
-    entry_match_rules: list[EntryMatchRule] = field(default_factory=list)
-
-    @property
-    def trigger_oids(self) -> set[str]:
-        """
-        Returns a set of all trigger code OIDs for O(1) lookup.
-        """
-
-        return {tc.oid for tc in self.trigger_codes}
-
-    @property
-    def has_trigger_codes(self) -> bool:
-        """
-        Can this section carry an eICR trigger code template?
-
-        Returns `True` when the IG defines at least one trigger code
-        template for the section in this specification's version.
-        """
-
-        return len(self.trigger_codes) > 0
-
-    @property
-    def has_match_rules(self) -> bool:
-        """
-        Does the section have entry matching rules or not?
-
-        Returns `True`, that the section **has** entry matching rules; or, `False`,
-        the section **doesn't have** entry matching rules.
-        """
-
-        return len(self.entry_match_rules) > 0
-
-
-@dataclass(frozen=True)
-class EICRSpecification:
-    """
-    Represents the full static specification for a specific eICR version.
-    """
-
-    version: str
-    sections: dict[str, SectionSpecification]
 
 
 # NOTE:
@@ -731,7 +679,6 @@ __all__ = [
     "HL7_NS",
     "HL7_XSI_NS",
     "EICRRefinementPlan",
-    "EICRSpecification",
     "EicrVersion",
     "EntryMatchRule",
     "JurisdictionReportableConditions",
@@ -745,6 +692,5 @@ __all__ = [
     "SectionProvenanceRecord",
     "SectionRunResult",
     "SectionSource",
-    "SectionSpecification",
     "TriggerCode",
 ]

@@ -1,6 +1,9 @@
 from dataclasses import dataclass
 from typing import Final, cast
 
+from dibbs_ecr.eicr import (
+    SectionSpecification,
+)
 from lxml import etree
 from lxml.etree import _Element
 
@@ -15,7 +18,6 @@ from ..model import (
     EntryMatchRule,
     NamespaceMap,
     SectionRunResult,
-    SectionSpecification,
 )
 from ..narrative import (
     ReconstructedNarrative,
@@ -74,7 +76,7 @@ class EntryMatch:
 def process(
     section: _Element,
     code_system_sets: CodeSystemSets,
-    section_specification: SectionSpecification,
+    match_rules: list[EntryMatchRule],
     namespaces: NamespaceMap,
     augmentation_timestamp: str = "",
     narrative_action: NarrativeAction = "retain",
@@ -131,7 +133,7 @@ def process(
         matches = _find_matching_entries(
             section=section,
             code_system_sets=code_system_sets,
-            match_rules=section_specification.entry_match_rules,
+            match_rules=match_rules,
         )
 
         if not matches:
@@ -172,7 +174,7 @@ def process(
         _inject_entry_match_comments(
             section=section,
             matches=matches,
-            match_rules=section_specification.entry_match_rules,
+            match_rules=match_rules,
             namespaces=namespaces,
         )
 

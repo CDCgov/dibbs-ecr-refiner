@@ -1,12 +1,15 @@
+from dibbs_ecr.eicr import (
+    SectionSpecification,
+)
 from lxml.etree import _Element
 
 from app.core.models.configurations import NarrativeAction
+from app.services.ecr.specification import entry_match_rules_for
 from app.services.terminology import CodeSystemSets
 
 from ..model import (
     NamespaceMap,
     SectionRunResult,
-    SectionSpecification,
 )
 from ..narrative import append_section_provenance_footnote, create_minimal_section
 from . import entry_matching as _entry_matching
@@ -81,15 +84,17 @@ def process_section(
         by refine_eicr to compute the user-facing SectionOutcome.
     """
 
-    if (
-        section_specification is not None
-        and section_specification.has_match_rules
-        and code_system_sets is not None
-    ):
+    match_rules = (
+        entry_match_rules_for(section_specification.loinc_code)
+        if section_specification is not None
+        else []
+    )
+
+    if match_rules and code_system_sets is not None:
         return _entry_matching.process(
             section=section,
             code_system_sets=code_system_sets,
-            section_specification=section_specification,
+            match_rules=match_rules,
             namespaces=namespaces,
             augmentation_timestamp=augmentation_timestamp,
             narrative_action=narrative,
