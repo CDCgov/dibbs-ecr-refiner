@@ -35,7 +35,7 @@ This script does the following:
 
 ## Using the `ops` container
 
-The `ops` container image builds can be found in [Refiner's GHCR](https://github.com/CDCgov/dibbs-ecr-refiner/pkgs/container/dibbs-ecr-refiner%2Fops). Below commands are documented using dummy and/or local values, but should be swapped with the actual live ENV values in live envs. The `-e SSL_MODE='disable' \` is set for local runs where SSL isn't configured, but will probably need to be removed for live runs.
+The `ops` container image builds can be found in [Refiner's GHCR](https://github.com/CDCgov/dibbs-ecr-refiner/pkgs/container/dibbs-ecr-refiner%2Fops). Below commands are documented using dummy and/or local values, but should be swapped with the actual live ENV values in live envs. Not `-e SSL_MODE='disable' \` is set for local runs where SSL isn't configured, but will need to be removed for live runs.
 
 The most common production task will be to run migrations and seed the database. We can do that with this single command:
 
