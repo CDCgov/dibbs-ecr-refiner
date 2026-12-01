@@ -93,6 +93,10 @@ jobs:
       # from GHCR itself. HOME persists between steps, so the JSON step reuses
       # the vulnerability DB the SARIF step downloads. Bump the tag and digest
       # together (`docker buildx imagetools inspect aquasec/trivy:<tag>`).
+      #
+      # The SARIF report covers every severity, as trivy-action did (it ignored
+      # `severity` for SARIF output unless limit-severities-for-sarif was set).
+      # The severity_level input applies to the JSON report.
       - name: Run Trivy vulnerability scanner (SARIF)
         if: steps.check.outputs.exists == 'true'
         uses: docker://aquasec/trivy:0.70.0@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e
@@ -101,7 +105,7 @@ jobs:
             image
             --format sarif
             --output trivy-${{ matrix.image.name }}-results.sarif
-            --severity ${{ steps.params.outputs.severity }}
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
             --timeout 10m
             ${{ steps.check.outputs.image }}
 
