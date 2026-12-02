@@ -14,14 +14,17 @@ from app.services.ecr.policy import (
     narrative_requires_refine,
     normalize_section_processing,
 )
-from app.services.ecr.specification import get_trigger_code_sections, load_spec
+from app.services.ecr.specification import (
+    entry_match_rules_for,
+    get_trigger_code_sections,
+    load_spec,
+)
 
 
 class TestNarrativeOnlySectionSync:
     def test_every_enum_value_is_narrative_only_in_spec(self):
         """
-        Every code in NarrativeOnlySection must have has_match_rules=False
-        in the eICR specification catalog.
+        Every code in NarrativeOnlySection must have no entry match rules.
         """
         spec = load_spec("3.1.1")
 
@@ -31,14 +34,14 @@ class TestNarrativeOnlySectionSync:
                 f"NarrativeOnlySection code {section.value} ({section.name}) "
                 f"not found in the eICR specification catalog"
             )
-            assert not spec_entry.has_match_rules, (
+            assert not entry_match_rules_for(spec_entry.loinc_code), (
                 f"NarrativeOnlySection code {section.value} ({section.name}) "
-                f"has has_match_rules=True in the spec — it should be False"
+                f"has entry match rules for {spec_entry.loinc_code} — there should be none"
             )
 
     def test_every_narrative_only_spec_section_is_in_enum(self):
         """
-        Every spec section with has_match_rules=False must be listed in
+        Every spec section with no entry match rules must be listed in
         NarrativeOnlySection (unless it's in SECTION_PROCESSING_SKIP).
         This prevents new narrative-only sections from silently bypassing
         the policy constant.
@@ -48,10 +51,10 @@ class TestNarrativeOnlySectionSync:
         disabled_codes = set(SECTION_PROCESSING_SKIP)
 
         for loinc_code, spec_entry in spec.sections.items():
-            if not spec_entry.has_match_rules and loinc_code not in disabled_codes:
+            if not entry_match_rules_for(spec_entry.loinc_code) and loinc_code not in disabled_codes:
                 assert loinc_code in narrative_only_codes, (
                     f"Spec section {loinc_code} ({spec_entry.display_name}) "
-                    f"has has_match_rules=False but is not in NarrativeOnlySection"
+                    f"has no entry match rules but is not in NarrativeOnlySection"
                 )
 
 
@@ -86,26 +89,12 @@ class TestReconstructableSections:
 
     def test_every_reconstructable_section_has_entry_match_rules(self):
         """
-        Reconstruction only works on the entry-matching engine.
-
-        `process_section` routes a section to the generic engine when its
-        specification declares no entry match rules. The generic engine
-        supports "reconstruct" too, but it is the weaker path and not
-        where any reconstructor was designed to run--so a reconstructable
-        section arriving without match rules would be refined somewhere
-        nothing has verified it.
-
-        Today this holds for all five codes in every supported version,
-        which is the **only** reason the generic engine's reconstruct
-        branch is unreachable in production. It holds by coincidence of
-        which sections were chosen, not by construction; nothing else in
-        the codebase states it. This test is what turns the coincidence
-        into a guarantee, so adding a reconstructable section without
-        match rules fails here rather than silently downgrading at
-        runtime.
+        Each reconstructable section present in a tested version needs rules
+        in the Refiner's LOINC lookup. With code-system sets available, those
+        rules select the entry matcher for reconstruction.
         """
 
-        for version in ("1.1", "3.0", "3.1.1"):
+        for version in ("1.1", "3.1", "3.1.1"):
             spec = load_spec(version)
             for loinc_code in RECONSTRUCTABLE_SECTIONS:
                 # skip if the code is only available in 3.1.1.
@@ -120,7 +109,7 @@ class TestReconstructableSections:
                     f"reconstructable section {loinc_code} is missing from the "
                     f"eICR {version} specification catalog"
                 )
-                assert spec_entry.has_match_rules, (
+                assert entry_match_rules_for(spec_entry.loinc_code), (
                     f"reconstructable section {loinc_code} "
                     f"({spec_entry.display_name}) has no entry match rules in "
                     f"eICR {version}, so it would route to the generic engine"

@@ -575,9 +575,9 @@ class EICRRefinementPlan:
             processed. Records have placeholder `outcome` fields at plan
             creation time; refine_eicr finalizes the outcome before
             rendering each footnote.
-        specification: The fully resolved eICR specification for the
-            document's version. Provides section catalog and entry match
-            rules to the section-aware processing path.
+        specification: The shared EICRSpecification for the document's version.
+            Its sections provide metadata and version-specific trigger codes.
+            The dispatcher uses the section LOINC to look up Refiner match rules.
         config_version: The version number of the activated configuration
             used for this refinement run. None for legacy configurations
             that predate version tracking.

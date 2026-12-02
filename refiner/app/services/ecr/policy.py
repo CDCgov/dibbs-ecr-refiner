@@ -64,16 +64,12 @@ SECTION_PROCESSING_SKIP = [section.value for section in DisabledSection]
 
 class NarrativeOnlySection(StrEnum):
     """
-    These sections have no entry match rules in the eICR specification.
+    Section LOINCs whose content the Refiner handles as narrative only.
 
-    They are conveyed via the narrative block only. Configuring them for
-    "refine" is meaningless (there is nothing to match against), so the UI
-    disables the refine toggle for them and the refinement plan normalizes
-    "refine" -> "retain" for these codes (see refine.py). The Enum values
-    remain the single source of truth shipped to the frontend. A unit test
-    guards that this enum stays in sync with the spec catalog (every code
-    listed here has has_match_rules=False in the catalog, and every catalog
-    section with has_match_rules=False is listed here).
+    The UI disables entry refinement for these sections. The Refiner retains
+    or removes their narrative according to configuration. Each LOINC listed
+    here has an empty Refiner rule lookup. Other catalog sections with an
+    empty lookup must be listed here unless section processing is disabled.
     """
 
     CHIEF_COMPLAINT = "10154-3"

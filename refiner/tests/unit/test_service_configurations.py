@@ -6,13 +6,13 @@ from app.services.configurations import (
     get_default_sections,
 )
 from app.services.ecr.policy import NARRATIVE_ONLY_SECTIONS, SECTION_PROCESSING_SKIP
-from app.services.ecr.specification import load_spec
+from app.services.ecr.specification import entry_match_rules_for, load_spec
 
 
 class TestGetDefaultSections:
     def test_narrative_only_sections_default_to_retain(self):
         """
-        Tests that narrative-only sections (has_match_rules=False) default to action="retain".
+        Narrative-only sections default to action="retain" under Refiner policy.
         """
         sections = get_default_sections()
         section_map = {s.code: s for s in sections}
@@ -49,7 +49,7 @@ class TestGetDefaultSections:
             spec_entry = spec.sections.get(section.code)
             if (
                 spec_entry
-                and spec_entry.has_match_rules
+                and entry_match_rules_for(spec_entry.loinc_code)
                 and section.code not in SECTION_PROCESSING_SKIP
             ):
                 assert section.action == "refine", (
@@ -65,7 +65,7 @@ class TestGetDefaultSections:
 
         for section in sections:
             spec_entry = spec.sections.get(section.code)
-            if spec_entry and not spec_entry.has_match_rules:
+            if spec_entry and not entry_match_rules_for(spec_entry.loinc_code):
                 assert section.action != "refine", (
                     f"Narrative-only section {section.code} must not default to 'refine'"
                 )

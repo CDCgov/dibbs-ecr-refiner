@@ -12,7 +12,7 @@ from app.services.ecr.narrative.reconstruction import (
 )
 from app.services.ecr.section.entry_matching import process as entry_rule_refine_section
 from app.services.ecr.section.generic_matching import process as generic_refine_section
-from app.services.ecr.specification import load_spec
+from app.services.ecr.specification import entry_match_rules_for, load_spec
 from app.services.terminology import CodeSystemSets
 
 from ..fixtures.loader import load_fixture_str
@@ -36,7 +36,7 @@ def _refine_with_no_matches(section: _Element, loinc: str) -> SectionRunResult:
         return entry_rule_refine_section(
             section=section,
             code_system_sets=CodeSystemSets(),
-            section_specification=load_spec("1.1").sections[loinc],
+            match_rules=entry_match_rules_for(loinc),
             namespaces=HL7_NS,
             narrative_action="reconstruct",
             augmentation_timestamp=_RUN_TS,

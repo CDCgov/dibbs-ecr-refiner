@@ -33,22 +33,11 @@ def process_section(
     """
     Dispatch a section to the right matching engine.
 
-    Chooses between the section-aware and generic paths based on
-    whether the section's SectionSpecification declares entry match
-    rules:
-
-      - section-aware (entry_matching.process): used when the
-        specification is present and has non-empty entry_match_rules.
-        These are the IG-driven rules for sections where the eICR
-        Implementation Guide defines clear entry structure and code
-        constraints (Problems, Results, Medications, Immunizations,
-        Plan of Treatment, Encounters, Admission Diagnosis, Discharge
-        Diagnosis, Admission Medications, Past Medical History,
-        Vital Signs).
-
-      - generic (generic_matching.process): used for all other
-        sections — narrative-only sections, patient-context sections,
-        and sections whose structure has not yet been characterized.
+    Look up the section specification's LOINC with `entry_match_rules_for`.
+    Call `entry_matching.process` with the ordered rules when the lookup returns
+    rules and `code_system_sets` is available (even if empty). Use
+    `generic_matching.process` when the specification, rules, or code sets
+    are missing.
 
     Both engines mutate the section in place and return a
     `SectionRunResult` describing what happened. The dispatcher
@@ -61,9 +50,8 @@ def process_section(
         codes_to_match: Flat set of condition codes for the generic
             fallback engine.
         namespaces: HL7 namespace map for XPath evaluation.
-        section_specification: The section's specification, or None.
-            If present with entry_match_rules, routes to the
-            section-aware engine.
+        section_specification: Metadata for this section in the document's
+            eICR version, or None. Its LOINC code identifies the match rules.
         code_system_sets: Structured per-system code lookup used by
             the section-aware engine and for displayName enrichment
             in the generic engine.
