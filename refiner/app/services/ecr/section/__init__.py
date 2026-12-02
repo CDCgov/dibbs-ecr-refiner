@@ -33,11 +33,22 @@ def process_section(
     """
     Dispatch a section to the right matching engine.
 
-    Look up the section specification's LOINC with `entry_match_rules_for`.
-    Call `entry_matching.process` with the ordered rules when the lookup returns
-    rules and `code_system_sets` is available (even if empty). Use
-    `generic_matching.process` when the specification, rules, or code sets
-    are missing.
+    Chooses between the section-aware and generic paths based on
+    whether the section's LOINC has entry match rules in the Refiner
+    and code-system sets are available.
+
+      - section-aware (entry_matching.process) is used when the
+        specification is present, entry_match_rules_for returns
+        non-empty rules for its LOINC code, and code_system_sets is
+        not None. The ordered rules are passed directly to the engine.
+        These are the Refiner's IG-driven rules for sections such as
+        Problems, Results, Medications, Immunizations, Plan of Treatment,
+        Encounters, Admission Diagnosis, Discharge Diagnosis, Admission
+        Medications, Past Medical History, and Vital Signs.
+
+      - generic (generic_matching.process) is used when the section's
+        specification is missing, the LOINC lookup returns no rules,
+        or code_system_sets is None.
 
     Both engines mutate the section in place and return a
     `SectionRunResult` describing what happened. The dispatcher
@@ -50,11 +61,13 @@ def process_section(
         codes_to_match: Flat set of condition codes for the generic
             fallback engine.
         namespaces: HL7 namespace map for XPath evaluation.
-        section_specification: Metadata for this section in the document's
-            eICR version, or None. Its LOINC code identifies the match rules.
+        section_specification: The section's specification for the document's
+            eICR version, or None. Its LOINC code is used to look up the
+            Refiner's entry match rules.
         code_system_sets: Structured per-system code lookup used by
             the section-aware engine and for displayName enrichment
-            in the generic engine.
+            in the generic engine. None selects the generic engine.
+            An empty CodeSystemSets is accepted by the section-aware engine.
         augmentation_timestamp: The refinement run's HL7 V3 time value,
             threaded to narrative reconstruction so minted row IDs share
             the run stamp used by the section's provenance footnote.
