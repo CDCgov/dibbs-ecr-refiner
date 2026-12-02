@@ -15,19 +15,17 @@ Since the HL7 license prevents us from hosting the IG text in the repository, we
 3. Convert it into markdown using
 
 ```sh
-uvx --python 3.14 --from 'marker-pdf==1.10.2' marker_single sources/<ig>.pdf --output_dir=sources/
+uvx --python 3.14 --from 'marker-pdf==1.10.2' marker_single /path/to/pdf --output_dir=sources/
 ```
 
 After processing, run the provided script to generate a new cut of the OID catalogue.
 
 ```python
 python generate_template_oids.py \
-  --ig-md <ig>.md \
+  --ig-md /path/to/coverted/file \
   --out sources/template_oids.py
 
 # format the generated files
 ruff format sources/template_oids.py
 ruff check --fix sources/template_oids.py
 ```
-
-There may be a `ruff` issue that you can quickly fix if present but otherwise don't edit this doc by hand.

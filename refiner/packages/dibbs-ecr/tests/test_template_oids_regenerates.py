@@ -1,20 +1,51 @@
 """Tests OID regeneration."""
 
-import filecmp
+import ast
 from pathlib import Path
+
+import pytest
+
+
+def _extract_constants(filepath: Path) -> dict:
+    const_tree = ast.parse(filepath.read_text(encoding="utf-8"))
+    constants = {}
+
+    for node in const_tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                # check constant casing to determine if the value is a constant
+                if isinstance(target, ast.Name) and target.id.isupper():
+                    constants[target.id] = ast.literal_eval(node.value)
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and node.target.id.isupper()
+            and node.value is not None
+        ):
+            constants[node.target.id] = ast.literal_eval(node.value)
+    return constants
 
 
 def test_oid_regeneration_matches_commited_file() -> None:
     """Checks the output of the OID generation script matches the committed file"""
 
-    test_dir = Path(__file__).parent
-    commited_file = test_dir.parent / "src" / "dibbs_ecr" / "eicr" / "template_oids.py"
+    package_root = Path(__file__).parent.parent
+    commited_file = package_root / "src" / "dibbs_ecr" / "eicr" / "template_oids.py"
     if not commited_file:
-        raise ValueError("Missing committed OID output file")
+        raise ValueError("Missing committed OID output file to baseline against")
 
-    source_file = (
-        test_dir.parent / "scripts" / "oid_catalog" / "sources" / "template_oids.py"
+    generated_oids = (
+        package_root / "scripts" / "oid_catalog" / "sources" / "template_oids.py"
     )
 
-    if source_file.exists():
-        assert filecmp.cmp(source_file, commited_file, shallow=False)
+    if not generated_oids.exists():
+        pytest.skip(f"{generated_oids} does not exist")
+
+    committed_oids = _extract_constants(commited_file)
+    generated_oids = _extract_constants(generated_oids)
+
+    for name, committed_oid in committed_oids.items():
+        assert name in generated_oids, f"{name} missing in {commited_file}"
+        assert generated_oids[name] == committed_oid, (
+            f"{name} mismatch: {committed_oid!r} != {generated_oids[name]!r}"
+        )

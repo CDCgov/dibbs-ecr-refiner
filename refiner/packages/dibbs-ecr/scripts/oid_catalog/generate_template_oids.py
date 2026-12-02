@@ -3,7 +3,7 @@ Generate `template_oids.py` from the eICR STU 3.1.1 IG Volume 2 markdown.
 
 Usage:
     python generate_template_oids.py \\
-        --ig-md path/to/CDAR2_IG_PHCASERPT_R2_STU3_1_1_Vol2.md \\
+        --ig-md path/to/converted/md/file \\
         --out   path/to/template_oids.py
 
 Rationale (why root-only, why STU 3.1.1, etc.) lives in the rendered
