@@ -15,7 +15,7 @@ Since the HL7 license prevents us from hosting the IG text in the repository, we
 3. Convert it into markdown using
 
 ```sh
-uvx --python 3.14 --from 'marker-pdf==1.10.2' marker_single /path/to/pdf --output_dir=sources/
+uvx --python 3.12 --from 'marker-pdf==1.10.2' --with six marker_single /path/to/pdf --output_dir=sources/
 ```
 
 After processing, run the provided script to generate a new cut of the OID catalogue.
