@@ -1,13 +1,13 @@
 from typing import cast
 
-from lxml.etree import _Element
-
-from ...model import HL7_NS
-from ...specification.template_oids import (
+from dibbs_ecr.eicr.template_oids import (
     IMMUNIZATION_ACTIVITY_V3,
     LABORATORY_RESULT_STATUS_ID,
     PLANNED_IMMUNIZATION_ACTIVITY,
 )
+from lxml.etree import _Element
+
+from ...model import HL7_NS
 from .blocks import Block, DetailRow
 from .fields import (
     _GENERIC_COLUMNS,
