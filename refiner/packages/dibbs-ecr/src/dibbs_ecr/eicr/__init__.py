@@ -19,6 +19,7 @@ class TriggerCode:
     display_name: str
     element_tag: str
 
+
 @dataclass(frozen=True)
 class SectionSpecification:
     """

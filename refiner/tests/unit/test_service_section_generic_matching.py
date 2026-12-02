@@ -14,7 +14,7 @@ from app.services.ecr.section.generic_matching import (
 from app.services.ecr.section.generic_matching import (
     process as generic_process,
 )
-from app.services.ecr.specification import entry_match_rules_for, load_spec
+from app.services.ecr.specification import entry_match_rules_for
 from app.services.terminology import CodeSystemSets
 
 _RUN_TS = "20260101000000+0000"

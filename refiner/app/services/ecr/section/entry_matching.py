@@ -1,9 +1,6 @@
 from dataclasses import dataclass
 from typing import Final, cast
 
-from dibbs_ecr.eicr import (
-    SectionSpecification,
-)
 from lxml import etree
 from lxml.etree import _Element
 

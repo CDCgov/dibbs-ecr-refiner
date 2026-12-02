@@ -51,7 +51,10 @@ class TestNarrativeOnlySectionSync:
         disabled_codes = set(SECTION_PROCESSING_SKIP)
 
         for loinc_code, spec_entry in spec.sections.items():
-            if not entry_match_rules_for(spec_entry.loinc_code) and loinc_code not in disabled_codes:
+            if (
+                not entry_match_rules_for(spec_entry.loinc_code)
+                and loinc_code not in disabled_codes
+            ):
                 assert loinc_code in narrative_only_codes, (
                     f"Spec section {loinc_code} ({spec_entry.display_name}) "
                     f"has no entry match rules but is not in NarrativeOnlySection"
