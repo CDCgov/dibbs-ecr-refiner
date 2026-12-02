@@ -14,6 +14,7 @@ from dibbs_ecr.eicr import (
     EicrVersion,
     TriggerCode,
 )
+from dibbs_ecr.rr import JurisdictionReportableConditions, ReportableCondition
 
 from app.core.models.configurations import (
     NarrativeAction,
@@ -26,26 +27,6 @@ if TYPE_CHECKING:
 # NOTE:
 # REPORTABLE CONDITION MODELS
 # =============================================================================
-
-
-@dataclass
-class ReportableCondition:
-    """
-    Object to hold the properties of a reportable condition.
-    """
-
-    code: str
-    display_name: str
-
-
-@dataclass
-class JurisdictionReportableConditions:
-    """
-    Object to hold all reportable conditions for a given jurisdiction.
-    """
-
-    jurisdiction: str
-    conditions: list[ReportableCondition]
 
 
 class ProcessedRR(TypedDict):

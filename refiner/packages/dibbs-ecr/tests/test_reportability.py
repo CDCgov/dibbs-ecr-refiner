@@ -2,9 +2,9 @@ import pytest
 from lxml import etree
 from lxml.etree import _Element
 
-from app.core.exceptions import StructureValidationError
-from app.services.ecr.model import ReportableCondition
-from app.services.ecr.reportability import get_reportable_conditions_by_jurisdiction
+from dibbs_ecr.exceptions import StructureValidationError
+from dibbs_ecr.rr import ReportableCondition
+from dibbs_ecr.rr.reportability import get_reportable_conditions_by_jurisdiction
 
 
 def test_get_reportable_conditions_no_codes() -> None:
