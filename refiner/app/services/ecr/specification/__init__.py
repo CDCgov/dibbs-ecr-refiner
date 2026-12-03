@@ -10,6 +10,7 @@ from .constants import (
     RXNORM_OID,
     SNOMED_OID,
 )
+from .entry_match_rules import entry_match_rules_for
 from .loader import (
     detect_eicr_version,
     get_section_version_map,
@@ -25,6 +26,7 @@ __all__ = [
     "RXNORM_OID",
     "SNOMED_OID",
     "detect_eicr_version",
+    "entry_match_rules_for",
     "get_section_version_map",
     "get_trigger_code_sections",
     "load_spec",
