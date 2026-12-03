@@ -1,8 +1,6 @@
 from typing import Final
 
-from ..model import EntryMatchRule
-from .constants import ICD10_OID, LOINC_OID, SNOMED_OID
-from .template_oids import (
+from dibbs_ecr.eicr.template_oids import (
     ENCOUNTER_DIAGNOSIS_V3,
     IMMUNIZATION_ACTIVITY_V3,
     INDICATION_V2,
@@ -28,6 +26,9 @@ from .template_oids import (
     TRIGGER_CODE_PROCEDURE_ACTIVITY_PROCEDURE,
     VITAL_SIGN_OBSERVATION_V2,
 )
+
+from ..model import EntryMatchRule
+from .constants import ICD10_OID, LOINC_OID, SNOMED_OID
 
 # NOTE:
 # RULE TIER CONVENTION
