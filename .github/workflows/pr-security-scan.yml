@@ -60,9 +60,12 @@ jobs:
       # one downloads. Bump the tag and digest together
       # (`docker buildx imagetools inspect aquasec/trivy:<tag>`).
       #
-      # The runner passes workflow env into the container and Trivy reads
-      # TRIVY_SEVERITY, so the table step sets every severity explicitly, as
-      # trivy-action did by default.
+      # Severities match what trivy-action did. The SARIF report covers every
+      # severity: trivy-action ignored `severity` for SARIF output unless
+      # limit-severities-for-sarif was set. The JSON report for the PR comment
+      # uses TRIVY_SEVERITY. The table step has no flag, so Trivy reads
+      # TRIVY_SEVERITY from the workflow env, which the runner passes into the
+      # container.
       - name: Run Trivy vulnerability scanner (SARIF)
         uses: docker://aquasec/trivy:0.70.0@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e
         with:
@@ -70,7 +73,7 @@ jobs:
             image
             --format sarif
             --output trivy-${{ matrix.image.name }}-results.sarif
-            --severity ${{ env.TRIVY_SEVERITY }}
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
             --ignore-unfixed
             --timeout 10m
             local-scan/${{ matrix.image.name }}:${{ github.sha }}
@@ -95,7 +98,6 @@ jobs:
             image
             --skip-db-update
             --format table
-            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
             local-scan/${{ matrix.image.name }}:${{ github.sha }}
 
       - name: Upload Trivy scan results to GitHub Security tab
