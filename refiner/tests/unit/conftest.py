@@ -28,6 +28,7 @@ from zipfile import ZipFile
 
 import pytest
 import pytest_asyncio
+from dibbs_ecr.cda import HL7_NS
 from httpx import ASGITransport, AsyncClient
 from lxml import etree
 from lxml.etree import _Element
@@ -42,7 +43,6 @@ from app.db.configurations.model import DbConfiguration
 from app.db.pool import get_db
 from app.db.users.model import DbUser
 from app.main import create_fastapi_app
-from app.services.ecr.model import HL7_NS
 from tests.fixtures.loader import load_fixture_str, load_fixture_xml
 
 # User info

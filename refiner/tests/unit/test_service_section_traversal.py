@@ -1,7 +1,8 @@
 import pytest
+from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.eicr import EICRSpecification
 from lxml import etree
 
-from app.services.ecr.model import HL7_NS, EICRSpecification
 from app.services.ecr.section import get_section_by_code, get_section_loinc_codes
 from app.services.ecr.specification import load_spec
 

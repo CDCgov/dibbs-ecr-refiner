@@ -1,10 +1,13 @@
 from typing import cast
 
+from dibbs_ecr.cda import (
+    HL7_NS,
+    NamespaceMap,
+)
 from lxml import etree
 from lxml.etree import _Element
 
 from app.core.exceptions import XMLParsingError
-from app.services.ecr.model import HL7_NS, NamespaceMap
 
 # NOTE:
 # SECTION LOOKUP

@@ -20,10 +20,10 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from zipfile import ZipFile
 
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 
 from app.core.models.types import XMLFiles
-from app.services.ecr.model import HL7_NS
 from app.services.ecr.section import process_section
 from app.services.ecr.specification import load_spec
 from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP

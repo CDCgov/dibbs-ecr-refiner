@@ -13,6 +13,7 @@ from typing import Any, TypedDict
 import boto3
 from aws_lambda_powertools import Logger
 from botocore.exceptions import ClientError
+from dibbs_ecr.rr import JurisdictionReportableConditions, ReportableCondition
 
 from app.core.config import get_env_variable
 from app.core.exceptions import ExternalServiceError, ResourceNotFoundError
@@ -28,7 +29,6 @@ from app.services.aws.s3_keys import (
     get_current_file_key,
     get_rsg_cg_mapping_file_key,
 )
-from app.services.ecr.model import JurisdictionReportableConditions, ReportableCondition
 from app.services.ecr.refine import get_file_size_in_mib
 from app.services.pipeline import (
     AugmentationRun,
