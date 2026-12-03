@@ -3,10 +3,11 @@ from contextlib import contextmanager
 from copy import deepcopy
 from typing import cast
 
+from dibbs_ecr.exceptions import StructureValidationError
 from lxml import etree
 from lxml.etree import _Element
 
-from app.core.exceptions import StructureValidationError, XMLParsingError
+from app.core.exceptions import XMLParsingError
 from app.core.models.configurations import NarrativeAction
 from app.services.format import remove_element
 from app.services.terminology import CodeSystemSets

@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import StrEnum
-from typing import TYPE_CHECKING, Literal, TypedDict
+from typing import TYPE_CHECKING, Literal
 
 from dibbs_ecr.cda import (
     HL7_NAMESPACE,
@@ -13,6 +13,11 @@ from dibbs_ecr.cda import (
 from dibbs_ecr.eicr import (
     EicrVersion,
     TriggerCode,
+)
+from dibbs_ecr.rr import (
+    JurisdictionReportableConditions,
+    ProcessedRR,
+    ReportableCondition,
 )
 
 from app.core.models.configurations import (
@@ -26,34 +31,6 @@ if TYPE_CHECKING:
 # NOTE:
 # REPORTABLE CONDITION MODELS
 # =============================================================================
-
-
-@dataclass
-class ReportableCondition:
-    """
-    Object to hold the properties of a reportable condition.
-    """
-
-    code: str
-    display_name: str
-
-
-@dataclass
-class JurisdictionReportableConditions:
-    """
-    Object to hold all reportable conditions for a given jurisdiction.
-    """
-
-    jurisdiction: str
-    conditions: list[ReportableCondition]
-
-
-class ProcessedRR(TypedDict):
-    """
-    The returned result of processing an RR.
-    """
-
-    reportable_conditions: list[JurisdictionReportableConditions]
 
 
 @dataclass
