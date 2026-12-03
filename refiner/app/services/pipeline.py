@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from dibbs_ecr.rr.reportability import get_reportable_conditions_by_jurisdiction
 from lxml import etree
 
 from app.services.conditions.parsing import extract_uuid_from_canonical_url
@@ -24,7 +25,6 @@ from .ecr.refine import (
     refine_eicr,
     refine_rr,
 )
-from .ecr.reportability import get_reportable_conditions_by_jurisdiction
 from .format import format_xml_document_for_display
 from .terminology import ProcessedConfiguration
 

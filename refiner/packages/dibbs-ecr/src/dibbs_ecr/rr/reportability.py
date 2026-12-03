@@ -2,8 +2,9 @@ from typing import cast
 
 from lxml.etree import _Element
 
-from ...core.exceptions import StructureValidationError
-from .model import HL7_NS, JurisdictionReportableConditions, ReportableCondition
+from ..cda import HL7_NS
+from ..exceptions import StructureValidationError
+from ..rr import JurisdictionReportableConditions, ReportableCondition
 
 # NOTE:
 # =============================================================================
