@@ -38,5 +38,6 @@ class ProcessedRR(TypedDict):
 
 __all__ = [
     "JurisdictionReportableConditions",
+    "ProcessedRR",
     "ReportableCondition",
 ]

@@ -14,7 +14,11 @@ from dibbs_ecr.eicr import (
     EicrVersion,
     TriggerCode,
 )
-from dibbs_ecr.rr import JurisdictionReportableConditions, ReportableCondition
+from dibbs_ecr.rr import (
+    JurisdictionReportableConditions,
+    ProcessedRR,
+    ReportableCondition,
+)
 
 from app.core.models.configurations import (
     NarrativeAction,
