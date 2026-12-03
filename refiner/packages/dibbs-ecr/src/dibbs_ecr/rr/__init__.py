@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TypedDict
 
 # NOTE:
 # REPORTABLE CONDITION MODELS
@@ -25,6 +26,14 @@ class JurisdictionReportableConditions:
 
     jurisdiction: str
     conditions: list[ReportableCondition]
+
+
+class ProcessedRR(TypedDict):
+    """
+    The returned result of processing an RR.
+    """
+
+    reportable_conditions: list[JurisdictionReportableConditions]
 
 
 __all__ = [
