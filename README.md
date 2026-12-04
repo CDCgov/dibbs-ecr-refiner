@@ -18,7 +18,7 @@ For more detailed information about the relationship between the eICR and RR doc
 > GiB_. These changes will ensure that all scripting and application code run
 > correctly without issues.
 
-The Refiner is a containerized application and can be easily run using [Docker](https://www.docker.com/). With Docker installed, run the following command from the top-level directory containing the `docker-compose.yml` file:
+The Refiner is a containerized application and can be run using [Docker](https://www.docker.com/). With Docker installed, run the following command from the top-level directory containing the `docker-compose.yml` file:
 
 ```sh
 just dev up -d
@@ -79,19 +79,19 @@ The eCR Refiner requires the following environment variables to be specified in 
 
 ### Web application
 
-| Name | Description | Required | Default value |
-| --- | --- | --- | --- |
-| ENV | The environment name (`local`, `dev`, `test`, `prod`, etc.) | Yes | N/A |
-| DB_URL | The PostgreSQL connection string | Yes | N/A |
-| DB_PASSWORD | The PostgreSQL password | Yes | N/A |
-| SESSION_SECRET_KEY | Used to compute user session hashes stored in the `sessions` table | Yes | N/A |
-| AUTH_PROVIDER | Name of the OIDC authentication provider (`keycloak`, `google`, `fusionauth`, etc.) | Yes | N/A |
-| AUTH_CLIENT_ID | OIDC client ID | Yes | N/A |
-| AUTH_CLIENT_SECRET | OIDC client secret string | Yes | N/A |
-| AUTH_ISSUER | OIDC authentication issuer string | Yes | N/A |
-| AWS_REGION | The AWS region to use | Yes | N/A |
-| S3_BUCKET_CONFIG | Name of the S3 bucket holding condition configurations | Yes | N/A |
-| LOG_LEVEL | Controls application log output verbosity | No | N/A |
+| Name               | Description                                                                         | Required | Default value |
+| ------------------ | ----------------------------------------------------------------------------------- | -------- | ------------- |
+| ENV                | The environment name (`local`, `dev`, `test`, `prod`, etc.)                         | Yes      | N/A           |
+| DB_URL             | The PostgreSQL connection string                                                    | Yes      | N/A           |
+| DB_PASSWORD        | The PostgreSQL password                                                             | Yes      | N/A           |
+| SESSION_SECRET_KEY | Used to compute user session hashes stored in the `sessions` table                  | Yes      | N/A           |
+| AUTH_PROVIDER      | Name of the OIDC authentication provider (`keycloak`, `google`, `fusionauth`, etc.) | Yes      | N/A           |
+| AUTH_CLIENT_ID     | OIDC client ID                                                                      | Yes      | N/A           |
+| AUTH_CLIENT_SECRET | OIDC client secret string                                                           | Yes      | N/A           |
+| AUTH_ISSUER        | OIDC authentication issuer string                                                   | Yes      | N/A           |
+| AWS_REGION         | The AWS region to use                                                               | Yes      | N/A           |
+| S3_BUCKET_CONFIG   | Name of the S3 bucket holding condition configurations                              | Yes      | N/A           |
+| LOG_LEVEL          | Controls application log output verbosity                                           | No       | N/A           |
 
 Examples of the required environment variables can be seen in the project's [docker-compose.yaml](./docker-compose.yaml) file under `server`.
 
