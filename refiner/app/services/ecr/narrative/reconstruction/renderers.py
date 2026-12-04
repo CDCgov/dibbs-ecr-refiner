@@ -1,12 +1,12 @@
 import re
 
-from lxml.etree import _Element
-
-from ...model import HL7_NS, HL7_XSI_NS
-from ...specification.constants import (
+from dibbs_ecr.vocab import (
     CODE_SYSTEM_DISPLAY_NAMES,
     OBSERVATION_INTERPRETATION_DISPLAY,
 )
+from lxml.etree import _Element
+
+from ...model import HL7_NS, HL7_XSI_NS
 
 # NOTE:
 # STRINGIFY ONE CDA ELEMENT FOR DISPLAY
