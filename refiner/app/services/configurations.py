@@ -5,6 +5,9 @@ from logging import Logger
 from typing import Any
 from uuid import UUID
 
+from dibbs_ecr.eicr.loader import get_section_version_map, load_spec
+from dibbs_ecr.vocab import OID_TO_SYSTEM_KEY_MAP, OTHER_OID
+
 from app.core.models.configurations import ConfiguredSection, SectionAction
 from app.core.models.payloads import (
     CURRENT_ACTIVE_CONFIG_SCHEMA_VERSION,
@@ -32,11 +35,6 @@ from app.services.ecr.policy import (
     SECTION_PROCESSING_SKIP,
     normalize_section_processing,
 )
-from app.services.ecr.specification import (
-    get_section_version_map,
-    load_spec,
-)
-from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP, OTHER_OID
 from app.services.terminology import (
     CodeSystemKey,
     CodeSystemSets,

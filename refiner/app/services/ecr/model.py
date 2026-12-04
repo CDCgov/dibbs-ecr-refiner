@@ -12,7 +12,6 @@ from dibbs_ecr.cda import (
 )
 from dibbs_ecr.eicr import (
     EICRSpecification,
-    EicrVersion,
     TriggerCode,
 )
 from dibbs_ecr.rr import (
@@ -656,7 +655,6 @@ __all__ = [
     "HL7_NS",
     "HL7_XSI_NS",
     "EICRRefinementPlan",
-    "EicrVersion",
     "EntryMatchRule",
     "JurisdictionReportableConditions",
     "NamespaceMap",
