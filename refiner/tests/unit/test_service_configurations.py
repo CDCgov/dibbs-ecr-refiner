@@ -1,3 +1,5 @@
+from dibbs_ecr.eicr.loader import load_spec
+
 from app.api.v1.configurations.model import SectionUpdateInput
 from app.api.v1.configurations.sections import _build_section_update
 from app.core.models.configurations import ConfiguredSection
@@ -6,7 +8,7 @@ from app.services.configurations import (
     get_default_sections,
 )
 from app.services.ecr.policy import NARRATIVE_ONLY_SECTIONS, SECTION_PROCESSING_SKIP
-from app.services.ecr.specification import entry_match_rules_for, load_spec
+from app.services.ecr.specification.entry_match_rules import entry_match_rules_for
 
 
 class TestGetDefaultSections:

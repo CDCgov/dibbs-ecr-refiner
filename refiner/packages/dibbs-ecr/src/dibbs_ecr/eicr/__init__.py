@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Final, Literal
+from typing import Final
 
-type EicrVersion = Literal["1.1", "3.1", "3.1.1"]
-
+from dibbs_ecr.eicr.versions import (
+    _VERSION_3X_TRIGGERS,
+    TriggerCode,
+)
 
 # NOTE:
 # VERSION MAPPING
@@ -13,27 +15,6 @@ type EicrVersion = Literal["1.1", "3.1", "3.1.1"]
 # the extensions are dated according to the eICR Implementation Guide
 # release schedule and identify which version of the IG a document
 # conforms to
-
-
-EICR_VERSION_MAP: Final[dict[str, EicrVersion]] = {
-    "2016-12-01": "1.1",
-    "2021-01-01": "3.1",
-    "2022-05-01": "3.1.1",
-}
-
-
-@dataclass(frozen=True)
-class TriggerCode:
-    """
-    Represents a specific trigger code definition within a section.
-
-    `element_tag` here means something like: "observation", "act",
-    "manufacturedProduct"
-    """
-
-    oid: str
-    display_name: str
-    element_tag: str
 
 
 @dataclass(frozen=True)
@@ -81,12 +62,17 @@ class EICRSpecification:
 # SECTION CATALOG
 # =============================================================================
 
+# All trigger code references use the Version 3X trigger codes, even for sections that have
+# codes defined for 1.1 as well, since version 3 codes are a superset of the version
+# 1.1 codes.
+
 _SECTION_CATALOG: Final[dict[str, SectionSpecification]] = {
     # sections present in all versions (1.1, 3.1, 3.1.1)
     "46240-8": SectionSpecification(
         loinc_code="46240-8",
         display_name="Encounters Section",
         template_id="2.16.840.1.113883.10.20.22.2.22.1:2015-08-01",
+        trigger_codes=_VERSION_3X_TRIGGERS["46240-8"],
     ),
     "10164-2": SectionSpecification(
         loinc_code="10164-2",
@@ -97,21 +83,25 @@ _SECTION_CATALOG: Final[dict[str, SectionSpecification]] = {
         loinc_code="11369-6",
         display_name="Immunizations Section",
         template_id="2.16.840.1.113883.10.20.22.2.2.1:2015-08-01",
+        trigger_codes=_VERSION_3X_TRIGGERS["11369-6"],
     ),
     "29549-3": SectionSpecification(
         loinc_code="29549-3",
         display_name="Medications Administered Section",
         template_id="2.16.840.1.113883.10.20.22.2.38:2014-06-09",
+        trigger_codes=_VERSION_3X_TRIGGERS["29549-3"],
     ),
     "18776-5": SectionSpecification(
         loinc_code="18776-5",
         display_name="Plan of Treatment Section",
         template_id="2.16.840.1.113883.10.20.22.2.10:2014-06-09",
+        trigger_codes=_VERSION_3X_TRIGGERS["18776-5"],
     ),
     "11450-4": SectionSpecification(
         loinc_code="11450-4",
         display_name="Problem Section",
         template_id="2.16.840.1.113883.10.20.22.2.5.1:2015-08-01",
+        trigger_codes=_VERSION_3X_TRIGGERS["11450-4"],
     ),
     "29299-5": SectionSpecification(
         loinc_code="29299-5",
@@ -122,6 +112,7 @@ _SECTION_CATALOG: Final[dict[str, SectionSpecification]] = {
         loinc_code="30954-2",
         display_name="Results Section",
         template_id="2.16.840.1.113883.10.20.22.2.3.1:2015-08-01",
+        trigger_codes=_VERSION_3X_TRIGGERS["30954-2"],
     ),
     "29762-2": SectionSpecification(
         loinc_code="29762-2",
@@ -143,11 +134,13 @@ _SECTION_CATALOG: Final[dict[str, SectionSpecification]] = {
         loinc_code="10160-0",
         display_name="Medications Section",
         template_id="2.16.840.1.113883.10.20.22.2.1.1:2014-06-09",
+        trigger_codes=_VERSION_3X_TRIGGERS["10160-0"],
     ),
     "47519-4": SectionSpecification(
         loinc_code="47519-4",
         display_name="Procedures Section",
         template_id="2.16.840.1.113883.10.20.22.2.7.1:2014-06-09",
+        trigger_codes=_VERSION_3X_TRIGGERS["47519-4"],
     ),
     "46241-6": SectionSpecification(
         loinc_code="46241-6",
@@ -163,6 +156,7 @@ _SECTION_CATALOG: Final[dict[str, SectionSpecification]] = {
         loinc_code="42346-7",
         display_name="Admission Medications Section",
         template_id="2.16.840.1.113883.10.20.22.2.44:2015-08-01",
+        trigger_codes=_VERSION_3X_TRIGGERS["42346-7"],
     ),
     "11348-0": SectionSpecification(
         loinc_code="11348-0",
@@ -195,7 +189,6 @@ _SECTION_CATALOG: Final[dict[str, SectionSpecification]] = {
 __all__ = [
     "_SECTION_CATALOG",
     "EICRSpecification",
-    "EicrVersion",
     "SectionSpecification",
     "TriggerCode",
 ]

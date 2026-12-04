@@ -1,6 +1,28 @@
-from typing import Final
+from dataclasses import dataclass
+from typing import Final, Literal
 
-from dibbs_ecr.eicr import EicrVersion, TriggerCode
+type EicrVersion = Literal["1.1", "3.1", "3.1.1"]
+
+EICR_VERSION_MAP: Final[dict[str, EicrVersion]] = {
+    "2016-12-01": "1.1",
+    "2021-01-01": "3.1",
+    "2022-05-01": "3.1.1",
+}
+
+
+@dataclass(frozen=True)
+class TriggerCode:
+    """
+    Represents a specific trigger code definition within a section.
+
+    `element_tag` here means something like: "observation", "act",
+    "manufacturedProduct"
+    """
+
+    oid: str
+    display_name: str
+    element_tag: str
+
 
 # NOTE:
 # TYPE ALIAS

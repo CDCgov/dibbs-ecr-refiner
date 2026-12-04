@@ -2,6 +2,7 @@ import dataclasses
 from typing import cast
 
 from dibbs_ecr.eicr import EICRSpecification
+from dibbs_ecr.eicr.loader import detect_eicr_version, load_spec
 from dibbs_ecr.exceptions import StructureValidationError
 from lxml import etree
 from lxml.etree import _Element
@@ -26,7 +27,6 @@ from app.services.ecr.section import (
     get_section_loinc_codes,
     process_section,
 )
-from app.services.ecr.specification import detect_eicr_version, load_spec
 from app.services.format import remove_element
 from app.services.terminology import ProcessedConfiguration
 

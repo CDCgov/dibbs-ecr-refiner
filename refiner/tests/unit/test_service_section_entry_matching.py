@@ -2,6 +2,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 import pytest
+from dibbs_ecr.eicr.loader import load_spec
 from lxml import etree
 from lxml.etree import _Element
 
@@ -17,7 +18,9 @@ from app.services.ecr.section.entry_matching import (
     _try_match_entry,
     process,
 )
-from app.services.ecr.specification import entry_match_rules_for, load_spec
+from app.services.ecr.specification.entry_match_rules import (
+    entry_match_rules_for,
+)
 from app.services.terminology import CodeSystemKey, CodeSystemSets, Oid
 from tests.unit.conftest import create_mock_systems, load_section
 

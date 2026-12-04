@@ -12,8 +12,10 @@ from dibbs_ecr.cda import (
 )
 from dibbs_ecr.eicr import (
     EICRSpecification,
-    EicrVersion,
     TriggerCode,
+)
+from dibbs_ecr.eicr.versions import (
+    EicrVersion,
 )
 from dibbs_ecr.rr import (
     JurisdictionReportableConditions,

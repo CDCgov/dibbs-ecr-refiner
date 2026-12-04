@@ -5,12 +5,15 @@ from lxml.etree import _Element
 from dibbs_ecr.cda import HL7_NS
 from dibbs_ecr.eicr import (
     _SECTION_CATALOG,
-    EICR_VERSION_MAP,
     EICRSpecification,
-    EicrVersion,
     SectionSpecification,
 )
-from dibbs_ecr.eicr.versions import _VERSION_SECTIONS, _VERSION_TRIGGERS
+from dibbs_ecr.eicr.versions import (
+    _VERSION_SECTIONS,
+    _VERSION_TRIGGERS,
+    EICR_VERSION_MAP,
+    EicrVersion,
+)
 
 # NOTE:
 # VERSION DETECTION
