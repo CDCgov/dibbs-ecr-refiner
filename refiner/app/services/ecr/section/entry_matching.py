@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Final, cast
 
+from dibbs_ecr.cda import HL7_XSI_NS, NamespaceMap
 from lxml import etree
 from lxml.etree import _Element
 
@@ -11,9 +12,7 @@ from app.services.format import remove_element
 from app.services.terminology import CodeSystemSets
 
 from ..model import (
-    HL7_XSI_NS,
     EntryMatchRule,
-    NamespaceMap,
     SectionRunResult,
 )
 from ..narrative import (

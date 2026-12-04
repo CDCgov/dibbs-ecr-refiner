@@ -1,10 +1,10 @@
 from typing import NamedTuple
 
+from dibbs_ecr.cda import HL7_NS
 from lxml.etree import _Element
 
 from app.services.ecr.policy import ReconstructableSection
 
-from ...model import HL7_NS
 from .blocks import (
     Block,
     DetailRow,

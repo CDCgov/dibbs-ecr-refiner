@@ -1,5 +1,6 @@
 from typing import Final
 
+from dibbs_ecr.eicr import EicrVersion
 from dibbs_ecr.vocab import (
     CODE_SYSTEM_DISPLAY_NAMES,
     CPT4_OID,
@@ -14,8 +15,6 @@ from dibbs_ecr.vocab import (
     RXNORM_OID,
     SNOMED_OID,
 )
-
-from ..model import EicrVersion
 
 # NOTE:
 # VERSION MAPPING

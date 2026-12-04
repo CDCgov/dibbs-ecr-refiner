@@ -1,9 +1,9 @@
 from unittest.mock import patch
 
 import pytest
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 
-from app.services.ecr.model import HL7_NS
 from app.services.ecr.section import entry_matching, generic_matching, process_section
 from app.services.ecr.specification import entry_match_rules_for, load_spec
 from app.services.terminology import CodeSystemSets

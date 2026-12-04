@@ -1,13 +1,13 @@
 from unittest.mock import AsyncMock
 
 import pytest
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 
 from app.db.codes.model import DbConditionCode
 from app.db.conditions.model import DbCondition
 from app.db.configurations.model import DbConfiguration
 from app.services.ecr.model import (
-    HL7_NS,
     EICRRefinementPlan,
     SectionInstructions,
     SectionOutcome,

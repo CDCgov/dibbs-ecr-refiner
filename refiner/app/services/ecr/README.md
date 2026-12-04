@@ -79,7 +79,7 @@ The user-facing labels for the configuration source and the runtime outcome live
 
 ## Supporting modules
 
-**`model.py`** — Shared data structures and namespace constants. Re-exports `HL7_NS`, `HL7_NAMESPACE`, and `HL7_XSI_NS` used by all `ecr` service modules. Also contains the plan dataclasses (`EICRRefinementPlan`, `RRRefinementPlan`), the provenance dataclasses, the section run result that the matching engines return, and the enums (`SectionSource`, `SectionOutcome`) that drive the provenance footnote.
+**`model.py`** — Shared data structures and namespace constants. Also contains the plan dataclasses (`EICRRefinementPlan`, `RRRefinementPlan`), the provenance dataclasses, the section run result that the matching engines return, and the enums (`SectionSource`, `SectionOutcome`) that drive the provenance footnote.
 
 **`specification/`** — `loader.detect_eicr_version` identifies the document version. `loader.load_spec` selects that version's sections from the shared `dibbs_ecr.eicr` catalog, applies the version's trigger codes, and returns an `EICRSpecification` keyed by section LOINC in its `sections` field. The Refiner keeps its ordered entry match rules in `specification/entry_match_rules.py`.
 

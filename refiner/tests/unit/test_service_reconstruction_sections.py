@@ -1,6 +1,6 @@
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 
-from app.services.ecr.model import HL7_NS
 from app.services.ecr.narrative.constants import RECONSTRUCTED_EMPTY_MESSAGE
 from app.services.ecr.narrative.reconstruction import (
     reconstruct_immunizations,

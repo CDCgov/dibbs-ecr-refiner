@@ -1,10 +1,10 @@
 from collections.abc import Callable
 from typing import Literal, NamedTuple
 
+from dibbs_ecr.cda import HL7_XSI_NS
 from dibbs_ecr.eicr.template_oids import LABORATORY_RESULT_STATUS_ID
 from lxml.etree import _Element
 
-from ...model import HL7_XSI_NS
 from .renderers import (
     _normalize,
     render_code_display,

@@ -8,10 +8,10 @@ from io import BytesIO
 from logging import Logger
 from pathlib import Path
 
+from dibbs_ecr.rr import ReportableCondition
 from lxml import etree
 
 from app.services.assets import get_asset_path
-from app.services.ecr.model import ReportableCondition
 from app.services.file_io import ZipFileItem
 
 
