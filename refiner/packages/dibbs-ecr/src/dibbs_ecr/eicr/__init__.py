@@ -6,6 +6,22 @@ from typing import Final, Literal
 type EicrVersion = Literal["1.1", "3.1", "3.1.1"]
 
 
+# NOTE:
+# VERSION MAPPING
+# =============================================================================
+# map of templateId extensions to their semantic version strings.
+# the extensions are dated according to the eICR Implementation Guide
+# release schedule and identify which version of the IG a document
+# conforms to
+
+
+EICR_VERSION_MAP: Final[dict[str, EicrVersion]] = {
+    "2016-12-01": "1.1",
+    "2021-01-01": "3.1",
+    "2022-05-01": "3.1.1",
+}
+
+
 @dataclass(frozen=True)
 class TriggerCode:
     """

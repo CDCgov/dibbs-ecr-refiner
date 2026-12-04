@@ -1,6 +1,6 @@
 from typing import Final
 
-from ..model import EicrVersion, TriggerCode
+from dibbs_ecr.eicr import EicrVersion, TriggerCode
 
 # NOTE:
 # TYPE ALIAS
