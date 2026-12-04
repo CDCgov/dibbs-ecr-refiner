@@ -1,12 +1,15 @@
+from dibbs_ecr.eicr import (
+    SectionSpecification,
+)
 from lxml.etree import _Element
 
 from app.core.models.configurations import NarrativeAction
+from app.services.ecr.specification import entry_match_rules_for
 from app.services.terminology import CodeSystemSets
 
 from ..model import (
     NamespaceMap,
     SectionRunResult,
-    SectionSpecification,
 )
 from ..narrative import append_section_provenance_footnote, create_minimal_section
 from . import entry_matching as _entry_matching
@@ -31,21 +34,21 @@ def process_section(
     Dispatch a section to the right matching engine.
 
     Chooses between the section-aware and generic paths based on
-    whether the section's SectionSpecification declares entry match
-    rules:
+    whether the section's LOINC has entry match rules in the Refiner
+    and code-system sets are available.
 
-      - section-aware (entry_matching.process): used when the
-        specification is present and has non-empty entry_match_rules.
-        These are the IG-driven rules for sections where the eICR
-        Implementation Guide defines clear entry structure and code
-        constraints (Problems, Results, Medications, Immunizations,
-        Plan of Treatment, Encounters, Admission Diagnosis, Discharge
-        Diagnosis, Admission Medications, Past Medical History,
-        Vital Signs).
+      - section-aware (entry_matching.process) is used when the
+        specification is present, entry_match_rules_for returns
+        non-empty rules for its LOINC code, and code_system_sets is
+        not None. The ordered rules are passed directly to the engine.
+        These are the Refiner's IG-driven rules for sections such as
+        Problems, Results, Medications, Immunizations, Plan of Treatment,
+        Encounters, Admission Diagnosis, Discharge Diagnosis, Admission
+        Medications, Past Medical History, and Vital Signs.
 
-      - generic (generic_matching.process): used for all other
-        sections — narrative-only sections, patient-context sections,
-        and sections whose structure has not yet been characterized.
+      - generic (generic_matching.process) is used when the section's
+        specification is missing, the LOINC lookup returns no rules,
+        or code_system_sets is None.
 
     Both engines mutate the section in place and return a
     `SectionRunResult` describing what happened. The dispatcher
@@ -58,12 +61,13 @@ def process_section(
         codes_to_match: Flat set of condition codes for the generic
             fallback engine.
         namespaces: HL7 namespace map for XPath evaluation.
-        section_specification: The section's specification, or None.
-            If present with entry_match_rules, routes to the
-            section-aware engine.
+        section_specification: The section's specification for the document's
+            eICR version, or None. Its LOINC code is used to look up the
+            Refiner's entry match rules.
         code_system_sets: Structured per-system code lookup used by
             the section-aware engine and for displayName enrichment
-            in the generic engine.
+            in the generic engine. None selects the generic engine.
+            An empty CodeSystemSets is accepted by the section-aware engine.
         augmentation_timestamp: The refinement run's HL7 V3 time value,
             threaded to narrative reconstruction so minted row IDs share
             the run stamp used by the section's provenance footnote.
@@ -81,15 +85,17 @@ def process_section(
         by refine_eicr to compute the user-facing SectionOutcome.
     """
 
-    if (
-        section_specification is not None
-        and section_specification.has_match_rules
-        and code_system_sets is not None
-    ):
+    match_rules = (
+        entry_match_rules_for(section_specification.loinc_code)
+        if section_specification is not None
+        else []
+    )
+
+    if match_rules and code_system_sets is not None:
         return _entry_matching.process(
             section=section,
             code_system_sets=code_system_sets,
-            section_specification=section_specification,
+            match_rules=match_rules,
             namespaces=namespaces,
             augmentation_timestamp=augmentation_timestamp,
             narrative_action=narrative,

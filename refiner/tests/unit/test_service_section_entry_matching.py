@@ -9,7 +9,6 @@ from app.services.ecr.model import (
     HL7_NS,
     HL7_XSI_NS,
     EntryMatchRule,
-    SectionSpecification,
 )
 from app.services.ecr.narrative.constants import RECONSTRUCTED_EMPTY_MESSAGE
 from app.services.ecr.section import get_section_by_code
@@ -18,7 +17,7 @@ from app.services.ecr.section.entry_matching import (
     _try_match_entry,
     process,
 )
-from app.services.ecr.specification import load_spec
+from app.services.ecr.specification import entry_match_rules_for, load_spec
 from app.services.terminology import CodeSystemKey, CodeSystemSets, Oid
 from tests.unit.conftest import create_mock_systems, load_section
 
@@ -93,35 +92,12 @@ def _make_code_system_sets(codes_by_system: dict[str, list[str]]) -> CodeSystemS
     )
 
 
-def _make_spec_with_rules(
-    rules: list[EntryMatchRule],
-    loinc: str = "00000-0",
-    template_id: str = "2.16.840.1.113883.10.20.22.2.99",
-) -> SectionSpecification:
-    return SectionSpecification(
-        loinc_code=loinc,
-        display_name="Test Section",
-        template_id=template_id,
-        entry_match_rules=rules,
-    )
-
-
-@pytest.fixture(scope="session")
-def spec_v1_1():
-    return load_spec("1.1")
-
-
-@pytest.fixture(scope="session")
-def spec_v3_1_1():
-    return load_spec("3.1.1")
-
-
 # NOTE:
 # CATEGORY 1: CRITICAL — protect known-correct behavior from regression
 # =============================================================================
 
 
-def test_empty_section_is_stubbed_when_no_entries(spec_v1_1) -> None:
+def test_empty_section_is_stubbed_when_no_entries() -> None:
     """
     Section with no entries at all should be stubbed.
     """
@@ -132,14 +108,14 @@ def test_empty_section_is_stubbed_when_no_entries(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["1234"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is False
     assert section.get("nullFlavor") == "NI"
 
 
-def test_nonmatching_entries_stub_section(spec_v1_1) -> None:
+def test_nonmatching_entries_stub_section() -> None:
     """
     Entries that don't match the configured set should cause stubbing.
     """
@@ -165,14 +141,14 @@ def test_nonmatching_entries_stub_section(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is False
     assert section.get("nullFlavor") == "NI"
 
 
-def test_matching_entry_is_preserved(spec_v1_1) -> None:
+def test_matching_entry_is_preserved() -> None:
     """
     Matching entry survives; section is not stubbed.
     """
@@ -198,7 +174,7 @@ def test_matching_entry_is_preserved(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -206,7 +182,7 @@ def test_matching_entry_is_preserved(spec_v1_1) -> None:
     assert _find_one(section, ".//hl7:value[@code='840539006']") is not None
 
 
-def test_enrichment_populates_displayName(spec_v1_1) -> None:
+def test_enrichment_populates_displayName() -> None:
     """
     After matching, displayName is populated from the CodeSystemSets.
     """
@@ -232,7 +208,7 @@ def test_enrichment_populates_displayName(spec_v1_1) -> None:
     process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     val = _find_one(section, ".//hl7:value[@code='840539006']")
@@ -240,7 +216,7 @@ def test_enrichment_populates_displayName(spec_v1_1) -> None:
     assert val.get("displayName") == "SNOMED 840539006 display"
 
 
-def test_narrative_retention_when_narrative_retain(spec_v1_1) -> None:
+def test_narrative_retention_when_narrative_retain() -> None:
     """
     narrative="retain" leaves the original <text> intact.
     """
@@ -267,7 +243,7 @@ def test_narrative_retention_when_narrative_retain(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
         narrative_action="retain",
     )
@@ -276,7 +252,7 @@ def test_narrative_retention_when_narrative_retain(spec_v1_1) -> None:
     assert text is not None and "Original narrative" in (text.text or "")
 
 
-def test_narrative_removal_when_narrative_remove(spec_v1_1) -> None:
+def test_narrative_removal_when_narrative_remove() -> None:
     """
     narrative="remove" replaces the narrative with a removal notice.
     """
@@ -303,7 +279,7 @@ def test_narrative_removal_when_narrative_remove(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
         narrative_action="remove",
     )
@@ -313,7 +289,7 @@ def test_narrative_removal_when_narrative_remove(spec_v1_1) -> None:
     assert "Original narrative" not in etree.tostring(text, encoding="unicode")
 
 
-def test_narrative_reconstruct_results_rebuilds_text(spec_v1_1) -> None:
+def test_narrative_reconstruct_results_rebuilds_text() -> None:
     """
     narrative="reconstruct" on Results swaps the stale source narrative for
     a machine-derived table built from the surviving result entries.
@@ -346,7 +322,7 @@ def test_narrative_reconstruct_results_rebuilds_text(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
         narrative_action="reconstruct",
     )
@@ -365,9 +341,9 @@ def test_narrative_reconstruct_results_rebuilds_text(spec_v1_1) -> None:
     assert len(detail_rows) == 1
 
 
-def test_narrative_reconstruct_without_matches_reconstructs_an_empty_narrative(
-    spec_v1_1,
-) -> None:
+def test_narrative_reconstruct_without_matches_reconstructs_an_empty_narrative() -> (
+    None
+):
     """
     narrative="reconstruct" with nothing matching still reconstructs.
 
@@ -404,7 +380,7 @@ def test_narrative_reconstruct_without_matches_reconstructs_an_empty_narrative(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
         narrative_action="reconstruct",
     )
@@ -433,9 +409,7 @@ def test_narrative_reconstruct_without_matches_reconstructs_an_empty_narrative(
     assert section.get("nullFlavor") == "NI"
 
 
-def test_narrative_reconstruct_without_reconstructor_falls_back_to_retain(
-    spec_v1_1,
-) -> None:
+def test_narrative_reconstruct_without_reconstructor_falls_back_to_retain() -> None:
     """
     narrative="reconstruct" on a refinable section with no registered
     reconstructor (Social History — not reconstructable) falls back to
@@ -461,7 +435,7 @@ def test_narrative_reconstruct_without_reconstructor_falls_back_to_retain(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["229819007"]}),
-        section_specification=spec_v1_1.sections["29762-2"],
+        match_rules=entry_match_rules_for("29762-2"),
         namespaces=HL7_NS,
         narrative_action="reconstruct",
     )
@@ -477,7 +451,7 @@ def test_narrative_reconstruct_without_reconstructor_falls_back_to_retain(
 # =============================================================================
 
 
-def test_problems_rule_matches_snomed_on_value(spec_v1_1) -> None:
+def test_problems_rule_matches_snomed_on_value() -> None:
     """
     Problems T1: SNOMED code on Problem Observation value (CONF:1098-31526).
     """
@@ -503,15 +477,13 @@ def test_problems_rule_matches_snomed_on_value(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
 
 
-def test_problems_icd10_primary_matches_via_t3_same_location_rule(
-    spec_v1_1,
-) -> None:
+def test_problems_icd10_primary_matches_via_t3_same_location_rule() -> None:
     """
     T1 (SNOMED) and T3 (ICD-10) read the SAME Problem Observation value, so
     they form one precedence group and both are evaluated before the entry
@@ -539,13 +511,13 @@ def test_problems_icd10_primary_matches_via_t3_same_location_rule(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"icd10": ["U07.1"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
 
 
-def test_problems_icd10_primary_with_snomed_translation_matches(spec_v1_1) -> None:
+def test_problems_icd10_primary_with_snomed_translation_matches() -> None:
     """
     The reversed sender pattern: billing code (ICD-10) as the primary value,
     clinical concept (SNOMED) in translation, with only the SNOMED code
@@ -578,13 +550,13 @@ def test_problems_icd10_primary_with_snomed_translation_matches(spec_v1_1) -> No
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["426403007"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
 
 
-def test_problems_unconfigured_code_still_does_not_match(spec_v1_1) -> None:
+def test_problems_unconfigured_code_still_does_not_match() -> None:
     """
     Grouping widens WHICH rules run, not what counts as a match: an entry
     whose codes are in no configured set is still pruned.
@@ -613,13 +585,13 @@ def test_problems_unconfigured_code_still_does_not_match(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is False
 
 
-def test_problems_rule_matches_code_in_translation(spec_v1_1) -> None:
+def test_problems_rule_matches_code_in_translation() -> None:
     """
     Problems translation path: configured ICD-10 code in value/translation.
     Primary value element has an unconfigured SNOMED code; the ICD-10
@@ -650,13 +622,13 @@ def test_problems_rule_matches_code_in_translation(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"icd10": ["U07.1"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
 
 
-def test_immunizations_rule_matches_cvx_as_primary(spec_v1_1) -> None:
+def test_immunizations_rule_matches_cvx_as_primary() -> None:
     """
     Immunizations: CVX on manufacturedMaterial/code — IG-conformant shape.
     """
@@ -684,13 +656,13 @@ def test_immunizations_rule_matches_cvx_as_primary(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"cvx": ["207"]}),
-        section_specification=spec_v1_1.sections["11369-6"],
+        match_rules=entry_match_rules_for("11369-6"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
 
 
-def test_immunizations_rule_matches_rxnorm_as_primary(spec_v1_1) -> None:
+def test_immunizations_rule_matches_rxnorm_as_primary() -> None:
     """
     Immunizations: RxNorm as the primary vaccine code — no nullFlavor,
     no CVX translation. This is the non-conformant pattern that was the
@@ -726,13 +698,13 @@ def test_immunizations_rule_matches_rxnorm_as_primary(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"rxnorm": ["2563008"]}),
-        section_specification=spec_v1_1.sections["11369-6"],
+        match_rules=entry_match_rules_for("11369-6"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
 
 
-def test_immunizations_nullFlavor_primary_with_translation(spec_v1_1) -> None:
+def test_immunizations_nullFlavor_primary_with_translation() -> None:
     """
     Immunizations nullFlavor pattern: primary has nullFlavor="NA",
     actual vaccine code is in a <translation>. Primary loop skips
@@ -764,13 +736,13 @@ def test_immunizations_nullFlavor_primary_with_translation(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"rxnorm": ["798302"]}),
-        section_specification=spec_v1_1.sections["11369-6"],
+        match_rules=entry_match_rules_for("11369-6"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
 
 
-def test_results_rule_matches_loinc_on_code(spec_v1_1) -> None:
+def test_results_rule_matches_loinc_on_code() -> None:
     """
     Results T1: LOINC on Result Observation code (CONF:1098-7133).
     """
@@ -795,13 +767,13 @@ def test_results_rule_matches_loinc_on_code(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
 
 
-def test_results_rule_matches_snomed_on_value(spec_v1_1) -> None:
+def test_results_rule_matches_snomed_on_value() -> None:
     """
     Results T2 (rule 3): SNOMED on Result Observation value[@xsi:type='CD'].
     This rule requires sdtc:valueSet on the value element — it targets
@@ -835,7 +807,7 @@ def test_results_rule_matches_snomed_on_value(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["260373001"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -903,9 +875,7 @@ def _result_codes(section: _Element) -> list[str]:
     )
 
 
-def test_results_specimen_and_labstatus_survive_with_matched_result(
-    spec_v1_1,
-) -> None:
+def test_results_specimen_and_labstatus_survive_with_matched_result() -> None:
     """
     The carve-out retains non-result siblings alongside a matched result.
 
@@ -932,7 +902,7 @@ def test_results_specimen_and_labstatus_survive_with_matched_result(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -952,9 +922,7 @@ def test_results_specimen_and_labstatus_survive_with_matched_result(
     ), "Laboratory Result Status was pruned — guard is over-broad"
 
 
-def test_results_unmatched_organizer_drops_its_specimen_procedure(
-    spec_v1_1,
-) -> None:
+def test_results_unmatched_organizer_drops_its_specimen_procedure() -> None:
     """
     Regression guard: the carve-out fires only within a MATCHED organizer.
 
@@ -991,7 +959,7 @@ def test_results_unmatched_organizer_drops_its_specimen_procedure(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is False
@@ -1000,7 +968,7 @@ def test_results_unmatched_organizer_drops_its_specimen_procedure(
     ), "A fully-pruned organizer leaked its specimen procedure"
 
 
-def test_results_specimen_retained_only_in_matched_organizer(spec_v1_1) -> None:
+def test_results_specimen_retained_only_in_matched_organizer() -> None:
     """
     With two organizers, the specimen procedure survives only where a result
     was retained; the fully-pruned organizer emits nothing.
@@ -1057,7 +1025,7 @@ def test_results_specimen_retained_only_in_matched_organizer(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1084,16 +1052,10 @@ def test_rule_with_candidates_claims_entry_blocking_subsequent_rules() -> None:
     If this returns True, structural precedence is broken.
     """
 
-    custom_spec = _make_spec_with_rules(
-        rules=[
-            EntryMatchRule(
-                code_xpath=".//hl7:observation/hl7:code", code_system_oid=None
-            ),
-            EntryMatchRule(
-                code_xpath=".//hl7:observation/hl7:code", code_system_oid=None
-            ),
-        ],
-    )
+    match_rules = [
+        EntryMatchRule(code_xpath=".//hl7:observation/hl7:code", code_system_oid=None),
+        EntryMatchRule(code_xpath=".//hl7:observation/hl7:code", code_system_oid=None),
+    ]
     section = _build_section(
         """
         <section xmlns="urn:hl7-org:v3">
@@ -1109,7 +1071,7 @@ def test_rule_with_candidates_claims_entry_blocking_subsequent_rules() -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["CONFIGURED"]}),
-        section_specification=custom_spec,
+        match_rules=match_rules,
         namespaces=HL7_NS,
     )
     assert result.matches_found is False
@@ -1124,16 +1086,10 @@ def test_rule_with_no_candidates_does_not_claim_entry() -> None:
     Rule 2 targets observation/value — finds and matches.
     """
 
-    custom_spec = _make_spec_with_rules(
-        rules=[
-            EntryMatchRule(
-                code_xpath=".//hl7:observation/hl7:code", code_system_oid=None
-            ),
-            EntryMatchRule(
-                code_xpath=".//hl7:observation/hl7:value", code_system_oid=None
-            ),
-        ],
-    )
+    match_rules = [
+        EntryMatchRule(code_xpath=".//hl7:observation/hl7:code", code_system_oid=None),
+        EntryMatchRule(code_xpath=".//hl7:observation/hl7:value", code_system_oid=None),
+    ]
     section = _build_section(
         """
         <section xmlns="urn:hl7-org:v3">
@@ -1149,7 +1105,7 @@ def test_rule_with_no_candidates_does_not_claim_entry() -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["CONFIGURED"]}),
-        section_specification=custom_spec,
+        match_rules=match_rules,
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1165,13 +1121,9 @@ def test_whitespace_in_code_is_stripped_before_match() -> None:
     Trailing whitespace on @code is stripped before comparing.
     """
 
-    custom_spec = _make_spec_with_rules(
-        rules=[
-            EntryMatchRule(
-                code_xpath=".//hl7:observation/hl7:code", code_system_oid=None
-            )
-        ],
-    )
+    match_rules = [
+        EntryMatchRule(code_xpath=".//hl7:observation/hl7:code", code_system_oid=None)
+    ]
     section = _build_section(
         """
         <section xmlns="urn:hl7-org:v3">
@@ -1187,7 +1139,7 @@ def test_whitespace_in_code_is_stripped_before_match() -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94310-0"]}),
-        section_specification=custom_spec,
+        match_rules=match_rules,
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1200,15 +1152,13 @@ def test_nullFlavor_primary_falls_through_to_translation() -> None:
     This is the immunization nullFlavor mechanism at the unit level.
     """
 
-    custom_spec = _make_spec_with_rules(
-        rules=[
-            EntryMatchRule(
-                code_xpath=".//hl7:manufacturedMaterial/hl7:code",
-                code_system_oid=None,
-                translation_xpath=".//hl7:manufacturedMaterial/hl7:code/hl7:translation",
-            ),
-        ],
-    )
+    match_rules = [
+        EntryMatchRule(
+            code_xpath=".//hl7:manufacturedMaterial/hl7:code",
+            code_system_oid=None,
+            translation_xpath=".//hl7:manufacturedMaterial/hl7:code/hl7:translation",
+        ),
+    ]
     section = _build_section(
         """
         <section xmlns="urn:hl7-org:v3">
@@ -1232,7 +1182,7 @@ def test_nullFlavor_primary_falls_through_to_translation() -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"rxnorm": ["798302"]}),
-        section_specification=custom_spec,
+        match_rules=match_rules,
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1243,7 +1193,7 @@ def test_nullFlavor_primary_falls_through_to_translation() -> None:
 # =============================================================================
 
 
-def test_container_pruning_preserves_only_matching_container(spec_v1_1) -> None:
+def test_container_pruning_preserves_only_matching_container() -> None:
     """
     Problem Concern Act with two Problem Observations. Only one matches.
     Matching entryRelationship survives; non-matching one is pruned.
@@ -1277,7 +1227,7 @@ def test_container_pruning_preserves_only_matching_container(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1286,7 +1236,7 @@ def test_container_pruning_preserves_only_matching_container(spec_v1_1) -> None:
     assert _find_one(section, ".//hl7:act") is not None
 
 
-def test_container_pruning_removes_nonmatching_components(spec_v1_1) -> None:
+def test_container_pruning_removes_nonmatching_components() -> None:
     """
     Results organizer: matching component survives, non-matching pruned.
     """
@@ -1317,7 +1267,7 @@ def test_container_pruning_removes_nonmatching_components(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1325,7 +1275,7 @@ def test_container_pruning_removes_nonmatching_components(spec_v1_1) -> None:
     assert _find_one(section, ".//hl7:code[@code='OTHER']") is None
 
 
-def test_two_matching_containers_both_survive(spec_v1_1) -> None:
+def test_two_matching_containers_both_survive() -> None:
     """
     Multiple matching containers in one entry all survive (union pruning).
     """
@@ -1362,7 +1312,7 @@ def test_two_matching_containers_both_survive(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7", "94534-5"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1376,7 +1326,7 @@ def test_two_matching_containers_both_survive(spec_v1_1) -> None:
 # =============================================================================
 
 
-def test_preserve_whole_entry_keeps_reaction_chain(spec_v1_1) -> None:
+def test_preserve_whole_entry_keeps_reaction_chain() -> None:
     """
     Rules with preserve_whole_entry=True keep the entire matched entry
     intact — including entryRelationship chains carrying unconfigured codes.
@@ -1416,7 +1366,7 @@ def test_preserve_whole_entry_keeps_reaction_chain(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"rxnorm": ["2563008"]}),
-        section_specification=spec_v1_1.sections["11369-6"],
+        match_rules=entry_match_rules_for("11369-6"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1425,7 +1375,7 @@ def test_preserve_whole_entry_keeps_reaction_chain(spec_v1_1) -> None:
     ), "Reaction entryRelationship was pruned — preserve_whole_entry not honored"
 
 
-def test_preserve_whole_entry_scope_does_not_protect_sibling_entries(spec_v1_1) -> None:
+def test_preserve_whole_entry_scope_does_not_protect_sibling_entries() -> None:
     """
     preserve_whole_entry=True applies to the matched entry only.
     Non-matching sibling entries are still removed normally.
@@ -1470,7 +1420,7 @@ def test_preserve_whole_entry_scope_does_not_protect_sibling_entries(spec_v1_1) 
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"rxnorm": ["2563008"]}),
-        section_specification=spec_v1_1.sections["11369-6"],
+        match_rules=entry_match_rules_for("11369-6"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1485,7 +1435,7 @@ def test_preserve_whole_entry_scope_does_not_protect_sibling_entries(spec_v1_1) 
 # =============================================================================
 
 
-def test_provenance_comment_injected_with_rule_and_code(spec_v1_1) -> None:
+def test_provenance_comment_injected_with_rule_and_code() -> None:
     """
     Provenance comment injected after matching, citing rule tier and code.
     """
@@ -1511,7 +1461,7 @@ def test_provenance_comment_injected_with_rule_and_code(spec_v1_1) -> None:
     process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     comments = _get_refiner_comments(section)
@@ -1520,7 +1470,7 @@ def test_provenance_comment_injected_with_rule_and_code(spec_v1_1) -> None:
     assert "(T1)" in comments[0]
 
 
-def test_source_comments_stripped_before_matching(spec_v1_1) -> None:
+def test_source_comments_stripped_before_matching() -> None:
     """
     Pre-existing eCR Refiner comments are stripped at STEP 1.
     Output contains only the new comment, preventing accumulation
@@ -1549,7 +1499,7 @@ def test_source_comments_stripped_before_matching(spec_v1_1) -> None:
     process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     comments = _get_refiner_comments(section)
@@ -1564,7 +1514,7 @@ def test_source_comments_stripped_before_matching(spec_v1_1) -> None:
 
 
 def test_real_v1_1_problems_section_matches_covid(
-    structured_body_v1_1: _Element, spec_v1_1
+    structured_body_v1_1: _Element,
 ) -> None:
     """
     COVID code 840539006 found in real v1.1 Problems fixture.
@@ -1575,7 +1525,7 @@ def test_real_v1_1_problems_section_matches_covid(
     result = process(
         section=problems,
         code_system_sets=_make_code_system_sets({"snomed": ["840539006"]}),
-        section_specification=spec_v1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1583,7 +1533,7 @@ def test_real_v1_1_problems_section_matches_covid(
 
 
 def test_real_v1_1_results_section_with_no_matches_stubs(
-    structured_body_v1_1: _Element, spec_v1_1
+    structured_body_v1_1: _Element,
 ) -> None:
     """
     Absent LOINC code on real fixture stubs the Results section.
@@ -1594,7 +1544,7 @@ def test_real_v1_1_results_section_with_no_matches_stubs(
     result = process(
         section=results,
         code_system_sets=_make_code_system_sets({"loinc": ["99999-9"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is False
@@ -1602,7 +1552,7 @@ def test_real_v1_1_results_section_with_no_matches_stubs(
 
 
 def test_real_v3_1_1_problems_section_is_processable(
-    structured_body_v3_1_1: _Element, spec_v3_1_1
+    structured_body_v3_1_1: _Element,
 ) -> None:
     """
     v3.1.1 Problems section processes without raising.
@@ -1614,7 +1564,7 @@ def test_real_v3_1_1_problems_section_is_processable(
     result = process(
         section=problems,
         code_system_sets=_make_code_system_sets({"snomed": ["NONEXISTENT"]}),
-        section_specification=spec_v3_1_1.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is False
@@ -1631,7 +1581,7 @@ def test_real_v3_1_1_problems_section_is_processable(
 # tests below pin the distinction from both sides
 
 
-def test_matched_entry_without_containers_survives_results(spec_v1_1) -> None:
+def test_matched_entry_without_containers_survives_results() -> None:
     """
     A bare Result Observation under <entry>, with no organizer, is retained.
 
@@ -1663,7 +1613,7 @@ def test_matched_entry_without_containers_survives_results(spec_v1_1) -> None:
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
 
@@ -1674,9 +1624,7 @@ def test_matched_entry_without_containers_survives_results(spec_v1_1) -> None:
     )
 
 
-def test_matched_entry_with_containers_pruned_to_nothing_is_removed(
-    spec_v1_1,
-) -> None:
+def test_matched_entry_with_containers_pruned_to_nothing_is_removed() -> None:
     """
     The other side of the invariant: pruning every container does delete.
 
@@ -1690,7 +1638,7 @@ def test_matched_entry_with_containers_pruned_to_nothing_is_removed(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1701,9 +1649,7 @@ def test_matched_entry_with_containers_pruned_to_nothing_is_removed(
     assert _result_codes(section) == ["94533-7"]
 
 
-def test_results_proprietary_component_is_pruned_not_treated_as_context(
-    spec_v1_1,
-) -> None:
+def test_results_proprietary_component_is_pruned_not_treated_as_context() -> None:
     """
     A vendor-proprietary component is an ordinary prunable candidate.
 
@@ -1744,7 +1690,7 @@ def test_results_proprietary_component_is_pruned_not_treated_as_context(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
 
@@ -1780,12 +1726,12 @@ _VENDOR_ORGANIZER_COMPONENTS: list[tuple[str, bool]] = [
 
 
 @pytest.fixture
-def refined_vendor_organizer(spec_v3_1_1) -> _Element:
+def refined_vendor_organizer() -> _Element:
     section = _build_section(load_section("results_vendor_organizer_components"))
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94500-6"]}),
-        section_specification=spec_v3_1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
     )
     assert result.matches_found is True
@@ -1880,18 +1826,18 @@ def problems_icd10_primary() -> _Element:
 _CONFIGURED_SNOMED = ["426403007", "1621000119101", "76272004"]
 
 
-def _process_problems(section: _Element, spec, **kwargs) -> object:
+def _process_problems(section: _Element, **kwargs) -> object:
     return process(
         section=section,
         code_system_sets=_make_code_system_sets({"snomed": _CONFIGURED_SNOMED}),
-        section_specification=spec.sections["11450-4"],
+        match_rules=entry_match_rules_for("11450-4"),
         namespaces=HL7_NS,
         **kwargs,
     )
 
 
 def test_icd10_primary_problems_survive_when_their_snomed_is_configured(
-    problems_icd10_primary, spec_v1_1
+    problems_icd10_primary,
 ) -> None:
     """
     The reported regression, end to end through the section processor.
@@ -1903,7 +1849,7 @@ def test_icd10_primary_problems_survive_when_their_snomed_is_configured(
     were pruned as non-matching.
     """
 
-    result = _process_problems(problems_icd10_primary, spec_v1_1)
+    result = _process_problems(problems_icd10_primary)
 
     assert result.matches_found is True
     surviving = problems_icd10_primary.xpath(
@@ -1912,9 +1858,7 @@ def test_icd10_primary_problems_survive_when_their_snomed_is_configured(
     assert surviving == ["O09.32", "O98.812", "76272004"]
 
 
-def test_unconfigured_problems_are_still_pruned(
-    problems_icd10_primary, spec_v1_1
-) -> None:
+def test_unconfigured_problems_are_still_pruned(problems_icd10_primary) -> None:
     """
     Widening WHICH rules run must not widen what counts as a match.
 
@@ -1924,7 +1868,7 @@ def test_unconfigured_problems_are_still_pruned(
     discriminates inside an entry that DID match.
     """
 
-    _process_problems(problems_icd10_primary, spec_v1_1)
+    _process_problems(problems_icd10_primary)
 
     remaining = problems_icd10_primary.xpath(
         ".//hl7:entryRelationship/hl7:observation/hl7:value/hl7:translation/@code",
@@ -1937,7 +1881,7 @@ def test_unconfigured_problems_are_still_pruned(
 
 
 def test_reconstructed_rows_carry_the_labels_from_the_source_narrative(
-    problems_icd10_primary, spec_v1_1
+    problems_icd10_primary,
 ) -> None:
     """
     Every value in this fixture gives `originalText` BY REFERENCE, the shape
@@ -1948,7 +1892,6 @@ def test_reconstructed_rows_carry_the_labels_from_the_source_narrative(
 
     result = _process_problems(
         problems_icd10_primary,
-        spec_v1_1,
         augmentation_timestamp="20260101000000",
         narrative_action="reconstruct",
     )
@@ -1968,7 +1911,7 @@ def test_reconstructed_rows_carry_the_labels_from_the_source_narrative(
 
 
 def test_original_text_is_converted_to_by_value_not_blanked(
-    problems_icd10_primary, spec_v1_1
+    problems_icd10_primary,
 ) -> None:
     """
     The shipped structured data keeps the sender's coding provenance.
@@ -1980,7 +1923,6 @@ def test_original_text_is_converted_to_by_value_not_blanked(
 
     _process_problems(
         problems_icd10_primary,
-        spec_v1_1,
         augmentation_timestamp="20260101000000",
         narrative_action="reconstruct",
     )
@@ -2364,7 +2306,7 @@ def test_every_match_rule_can_claim_an_entry(case: ReachabilityCase) -> None:
     sender pattern it exists to catch is being pruned in production.
     """
 
-    rules = load_spec(case.version).sections[case.section].entry_match_rules
+    rules = entry_match_rules_for(case.section)
     entry = _build_section(
         f"""
         <entry xmlns="urn:hl7-org:v3"
@@ -2401,12 +2343,10 @@ def test_every_multi_rule_section_appears_in_the_reachability_table() -> None:
     """
 
     claimed = {case.section for case in _REACHABILITY_CASES}
-    for version in ("1.1", "3.1.1"):
+    for version in ("1.1", "3.1", "3.1.1"):
         spec = load_spec(version)
         multi_rule = {
-            code
-            for code, section in spec.sections.items()
-            if len(section.entry_match_rules) > 1
+            code for code in spec.sections if len(entry_match_rules_for(code)) > 1
         }
         assert multi_rule <= claimed, (
             f"spec {version}: multi-rule sections missing from the "
@@ -2427,7 +2367,8 @@ def test_reachability_table_covers_every_rule_of_the_sections_it_claims() -> Non
         covered.setdefault((case.version, case.section), set()).add(case.rule_index)
 
     for (version, section), indices in covered.items():
-        rule_count = len(load_spec(version).sections[section].entry_match_rules)
+        assert section in load_spec(version).sections
+        rule_count = len(entry_match_rules_for(section))
         assert indices == set(range(rule_count)), (
             f"{section} (spec {version}) has {rule_count} rules but the "
             f"reachability table covers {sorted(indices)}"
@@ -2447,9 +2388,7 @@ def test_reachability_table_covers_every_rule_of_the_sections_it_claims() -> Non
 # section's typeCode="DRIV" a lie
 
 
-def test_immunization_matches_on_a_cvx_code_carried_in_translation(
-    spec_v1_1,
-) -> None:
+def test_immunization_matches_on_a_cvx_code_carried_in_translation() -> None:
     section = _build_section(
         """
         <section xmlns="urn:hl7-org:v3">
@@ -2470,7 +2409,7 @@ def test_immunization_matches_on_a_cvx_code_carried_in_translation(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"cvx": ["141"]}),
-        section_specification=spec_v1_1.sections["11369-6"],
+        match_rules=entry_match_rules_for("11369-6"),
         namespaces=HL7_NS,
     )
 
@@ -2478,9 +2417,7 @@ def test_immunization_matches_on_a_cvx_code_carried_in_translation(
     assert section.findall("hl7:entry", HL7_NS), "the matched entry was pruned"
 
 
-def test_immunization_row_renders_the_translation_rather_than_a_blank_cell(
-    spec_v1_1,
-) -> None:
+def test_immunization_row_renders_the_translation_rather_than_a_blank_cell() -> None:
     section = _build_section(
         """
         <section xmlns="urn:hl7-org:v3">
@@ -2504,7 +2441,7 @@ def test_immunization_row_renders_the_translation_rather_than_a_blank_cell(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"cvx": ["141"]}),
-        section_specification=spec_v1_1.sections["11369-6"],
+        match_rules=entry_match_rules_for("11369-6"),
         namespaces=HL7_NS,
         augmentation_timestamp="20260101000000",
         narrative_action="reconstruct",
@@ -2517,9 +2454,7 @@ def test_immunization_row_renders_the_translation_rather_than_a_blank_cell(
     assert "UNK" not in rendered
 
 
-def test_partial_reconstruction_is_reported_in_the_section_outcome(
-    spec_v1_1,
-) -> None:
+def test_partial_reconstruction_is_reported_in_the_section_outcome() -> None:
     """
     A reduced-form entry changes the outcome the provenance footnote shows.
 
@@ -2554,7 +2489,7 @@ def test_partial_reconstruction_is_reported_in_the_section_outcome(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
         augmentation_timestamp="20260101000000",
         narrative_action="reconstruct",
@@ -2564,9 +2499,7 @@ def test_partial_reconstruction_is_reported_in_the_section_outcome(
     assert result.narrative_disposition == "reconstructed_reduced"
 
 
-def test_a_fully_reconstructed_section_reports_the_plain_outcome(
-    spec_v1_1,
-) -> None:
+def test_a_fully_reconstructed_section_reports_the_plain_outcome() -> None:
     section = _build_section(
         """
         <section xmlns="urn:hl7-org:v3"
@@ -2588,7 +2521,7 @@ def test_a_fully_reconstructed_section_reports_the_plain_outcome(
     result = process(
         section=section,
         code_system_sets=_make_code_system_sets({"loinc": ["94533-7"]}),
-        section_specification=spec_v1_1.sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
         augmentation_timestamp="20260101000000",
         narrative_action="reconstruct",

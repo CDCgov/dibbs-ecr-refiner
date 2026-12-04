@@ -58,8 +58,7 @@ def get_default_sections() -> list[ConfiguredSection]:
     # we should try to keep `db` related models out of the
     # ecr service as much as practicable
 
-    # Narrative-only sections (has_match_rules=False) should default to "retain"
-    # since there is nothing to match against
+    # Narrative-only and disabled sections default to "retain" by policy.
     section_processing_defaults = [
         ConfiguredSection(
             display_name=section_spec.display_name,

@@ -14,7 +14,7 @@ from app.services.ecr.section.generic_matching import (
 from app.services.ecr.section.generic_matching import (
     process as generic_process,
 )
-from app.services.ecr.specification import load_spec
+from app.services.ecr.specification import entry_match_rules_for
 from app.services.terminology import CodeSystemSets
 
 _RUN_TS = "20260101000000+0000"
@@ -789,7 +789,7 @@ def test_generic_reconstruct_no_match_matches_the_entry_engine() -> None:
     entry_result = entry_process(
         section=entry_section,
         code_system_sets=CodeSystemSets(),
-        section_specification=load_spec("1.1").sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
         narrative_action="reconstruct",
     )
