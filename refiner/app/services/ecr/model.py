@@ -14,9 +14,6 @@ from dibbs_ecr.eicr import (
     EICRSpecification,
     TriggerCode,
 )
-from dibbs_ecr.eicr.versions import (
-    EicrVersion,
-)
 from dibbs_ecr.rr import (
     JurisdictionReportableConditions,
     ProcessedRR,
@@ -658,7 +655,6 @@ __all__ = [
     "HL7_NS",
     "HL7_XSI_NS",
     "EICRRefinementPlan",
-    "EicrVersion",
     "EntryMatchRule",
     "JurisdictionReportableConditions",
     "NamespaceMap",
