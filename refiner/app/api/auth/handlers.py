@@ -11,7 +11,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 
-from app.core.config import AppConfig, get_app_config
+from app.core.config import AppConfig, AuthConfig, get_app_config, get_auth_config
 from app.db.tes.db import get_loaded_tes_versions_db
 from app.services.tes import get_latest_tes_version
 
@@ -36,10 +36,39 @@ from .session import (
 auth_router = APIRouter()
 
 
+def get_login_redirect_uri(request: Request, env: str, app_base_url: str | None) -> str:
+    """
+    Builds the URI the OAuth provider sends the user back to after login.
+
+    Outside of local development the URI is built from `APP_BASE_URL` when it
+    is set. Otherwise it falls back to the host the request arrived on, which
+    is only correct when the proxy in front of the app passes the public
+    hostname through in the `Host` header.
+
+    Args:
+        request (Request): The incoming HTTP/S request.
+        env (str): The environment name.
+        app_base_url (str | None): The public origin of the app, if configured.
+
+    Returns:
+        str: The absolute URI of the auth callback route.
+    """
+    if env == "local":
+        return "http://localhost:8080/api/auth/callback"
+
+    callback_url = request.url_for("auth_callback")
+    if app_base_url:
+        return f"{app_base_url.rstrip('/')}{callback_url.path}"
+
+    # Assumes https in non-local env
+    return str(callback_url.replace(scheme="https"))
+
+
 @auth_router.get("/login", tags=["auth", "internal"], include_in_schema=False)
 async def login(
     request: Request,
     app_config: AppConfig = Depends(get_app_config),
+    auth_config: AuthConfig = Depends(get_auth_config),
     logger: Logger = Depends(get_logger),
 ) -> RedirectResponse:
     """
@@ -48,19 +77,16 @@ async def login(
     Args:
         request (Request): The incoming HTTP/S request.
         app_config (AppConfig): The required application environment variables
+        auth_config (AuthConfig): The auth environment variables.
         logger (Logger): The standard logger.
 
     Returns:
         RedirectResponse: A redirect response that sends the user to the OAuth provider's login page.
     """
-    env = app_config.ENV
-
-    redirect_uri = (
-        request.url_for("auth_callback").replace(
-            scheme="https"
-        )  # Assumes https in non-local env
-        if env != "local"
-        else "http://localhost:8080/api/auth/callback"
+    redirect_uri = get_login_redirect_uri(
+        request=request,
+        env=app_config.ENV,
+        app_base_url=auth_config.APP_BASE_URL,
     )
 
     logger.info(f"Login redirect URI: {redirect_uri}")
