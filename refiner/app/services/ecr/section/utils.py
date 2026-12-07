@@ -12,11 +12,12 @@ if TYPE_CHECKING:
     from app.services.terminology import CodeSystemSets
 
 
+from dibbs_ecr.cda import NamespaceMap
+
 from app.services.format import remove_element
 
 from ..model import (
     EntryMatchRule,
-    NamespaceMap,
     SectionRunResult,
 )
 from ..narrative import (

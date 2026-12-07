@@ -2,12 +2,11 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 import pytest
+from dibbs_ecr.cda import HL7_NS, HL7_XSI_NS
 from lxml import etree
 from lxml.etree import _Element
 
 from app.services.ecr.model import (
-    HL7_NS,
-    HL7_XSI_NS,
     EntryMatchRule,
 )
 from app.services.ecr.narrative.constants import RECONSTRUCTED_EMPTY_MESSAGE

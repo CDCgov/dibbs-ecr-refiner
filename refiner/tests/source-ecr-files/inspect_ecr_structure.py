@@ -4,6 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 from typing import Final
 
+from dibbs_ecr.cda import NamespaceMap
 from eicr_trigger_codes import EICR_TRIGGER_CODES
 from lxml import etree
 from lxml.etree import _Element
@@ -12,10 +13,6 @@ from rich.panel import Panel
 from rich.syntax import Syntax
 from rich.table import Table
 from rich.text import Text
-
-# namespace map of:
-# prefix -> uri
-type NamespaceMap = dict[str, str]
 
 SOURCE_DIR: Final[Path] = Path(__file__).parent.resolve()
 

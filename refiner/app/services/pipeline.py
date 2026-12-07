@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 
+from dibbs_ecr.rr import JurisdictionReportableConditions
 from dibbs_ecr.rr.reportability import get_reportable_conditions_by_jurisdiction
 from lxml import etree
 
@@ -16,7 +17,7 @@ from .ecr.augment import (
     create_augmentation_run,
     update_rr_eicr_external_document_reference,
 )
-from .ecr.model import JurisdictionReportableConditions, RRRefinementPlan
+from .ecr.model import RRRefinementPlan
 from .ecr.refine import (
     create_eicr_refinement_plan,
     create_rr_refinement_plan,

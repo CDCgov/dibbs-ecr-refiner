@@ -3,6 +3,7 @@ from dataclasses import asdict, dataclass
 from logging import Logger
 from uuid import UUID
 
+from dibbs_ecr.rr import ReportableCondition
 from packaging.version import parse
 
 from app.core.models.configurations import ConfigurationStatus
@@ -22,7 +23,6 @@ from ..db.pool import AsyncDatabaseConnection
 from ..services.terminology import ProcessedConfiguration
 from .ecr.model import (
     RefinedDocument,
-    ReportableCondition,
 )
 from .pipeline import (
     AugmentationRun,

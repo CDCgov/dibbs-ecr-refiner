@@ -1,3 +1,4 @@
+from dibbs_ecr.cda import NamespaceMap
 from dibbs_ecr.eicr import (
     SectionSpecification,
 )
@@ -8,7 +9,6 @@ from app.services.ecr.specification import entry_match_rules_for
 from app.services.terminology import CodeSystemSets
 
 from ..model import (
-    NamespaceMap,
     SectionRunResult,
 )
 from ..narrative import append_section_provenance_footnote, create_minimal_section

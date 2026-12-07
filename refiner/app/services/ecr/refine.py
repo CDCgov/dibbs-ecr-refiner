@@ -1,6 +1,7 @@
 import dataclasses
 from typing import cast
 
+from dibbs_ecr.cda import HL7_NS
 from dibbs_ecr.eicr import EICRSpecification
 from dibbs_ecr.exceptions import StructureValidationError
 from lxml import etree
@@ -8,7 +9,6 @@ from lxml.etree import _Element
 
 from app.core.models.types import XMLFiles
 from app.services.ecr.model import (
-    HL7_NS,
     EICRRefinementPlan,
     RRRefinementPlan,
     SectionInstructions,
