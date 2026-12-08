@@ -189,18 +189,9 @@ def reconstruct_admissions(section: _Element) -> list[Block]:
     for act in section.findall("hl7:entry/hl7:act", HL7_NS):
         context = extract_fields(act, DIAGNOSIS_FIELDS)
 
-        # only the Problem Observation is a problem row. a Problem Concern Act
-        # also permits entryRelationship[@typeCode='REFR'] carrying a Priority
-        # Preference (...22.4.143), itself an <observation>; unfiltered it renders
-        # as a phantom problem row. the Problem Observation SHALL sit under
-        # typeCode='SUBJ' (CONF:1198-9035), so require it
-        #
-        # - this requires the expected discriminator, the opposite of the Results
-        # row filter's exclude-the-known-noise stance--and deliberately.
-        # - there the discriminator is a templateId senders frequently omit, so
-        # requiring it would blank the table (a DRIV lie)
-        # - here it is a positional SHALL conformant senders reliably emit,
-        # so requiring it drops the noise without that risk
+        # only the Problem Observation is a problem row, so we need to create
+        # the context once per act block and then append all the relevant problem
+        # observations afterwards.
         rows = [
             DetailRow(source=obs, values=extract_fields(obs, PROBLEM_FIELDS))
             for obs in act.findall(

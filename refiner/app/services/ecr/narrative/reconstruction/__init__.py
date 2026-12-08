@@ -52,7 +52,7 @@ __all__ = [
     "extract_fields",
     "format_ts",
     "reconstruct_admission_medications",
-    "reconstruct_hospital_admission_diagnosis",
+    "reconstruct_admissions",
     "reconstruct_immunizations",
     "reconstruct_medications",
     "reconstruct_medications_administered",
