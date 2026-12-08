@@ -31,6 +31,9 @@ ICD10_OID: Final[str] = "2.16.840.1.113883.6.90"
 LOINC_OID: Final[str] = "2.16.840.1.113883.6.1"
 NCI_OID: Final[str] = "2.16.840.1.113883.3.26.1.1"
 NDC_OID: Final[str] = "2.16.840.1.113883.6.69"
+# HL7 NullFlavor: a sender writing `code="OTH" codeSystem="...5.1008"` is saying
+# "no code" in code-system form, so reconstruction never renders it as a code
+NULL_FLAVOR_OID: Final[str] = "2.16.840.1.113883.5.1008"
 RXNORM_OID: Final[str] = "2.16.840.1.113883.6.88"
 SNOMED_OID: Final[str] = "2.16.840.1.113883.6.96"
 OTHER_OID: Final[str] = "Other"
@@ -84,3 +87,12 @@ OID_TO_SYSTEM_KEY_MAP: Final[dict[str, str]] = {
     CVX_OID: "cvx",
     OTHER_OID: "other",
 }
+
+# the code systems a configuration can hold a code in, and so the seam between
+# what refinement can and cannot judge. `OTHER_OID` is left out because it is a
+# routing key for custom codes, not a system a sender writes. derived from the
+# map above so storing more systems for custom codes widens it too; see
+# DIBBs-eCR-Refiner-Uncoded-Data-Guide.md
+CONFIGURABLE_CODE_SYSTEM_OIDS: Final[frozenset[str]] = frozenset(
+    OID_TO_SYSTEM_KEY_MAP
+) - {OTHER_OID}

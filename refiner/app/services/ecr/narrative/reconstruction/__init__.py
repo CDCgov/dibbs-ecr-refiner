@@ -9,9 +9,9 @@ from .blocks import (
     Block,
     DetailRow,
     SectionReconstructor,
-    _inline_original_text_references,
     _mark_entries_derived,
     _strip_row_references,
+    inline_original_text_references,
     render_section_text,
 )
 from .fields import PANEL_FIELDS, RESULT_FIELDS, FieldSource, FieldSpec, extract_fields
@@ -49,6 +49,7 @@ __all__ = [
     "SectionReconstructor",
     "extract_fields",
     "format_ts",
+    "inline_original_text_references",
     "reconstruct_admission_medications",
     "reconstruct_immunizations",
     "reconstruct_medications",
@@ -150,7 +151,7 @@ def reconstruct_narrative(
     # in the narrative behind an originalText reference, and the field
     # extractor can only read it once it is by-value. lossless, so it is safe
     # on the path where nothing turns out to be reconstructable
-    _inline_original_text_references(section)
+    inline_original_text_references(section)
 
     blocks = reconstruct(section)
 

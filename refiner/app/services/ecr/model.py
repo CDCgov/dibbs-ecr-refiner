@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Final, Literal, TypedDict
 from app.core.models.configurations import (
     NarrativeAction,
     SectionAction,
+    UncodedAction,
 )
 
 if TYPE_CHECKING:
@@ -587,6 +588,9 @@ class SectionProvenanceRecord:
                         section processing completes; defaults to a
                         sentinel that should never appear in a rendered
                         footnote.
+        uncoded:        The configured handling for uncoded entries, "keep"
+                        or "remove"; None when the section has no entry
+                        match rules, which are what define uncoded.
     """
 
     loinc_code: str
@@ -597,6 +601,7 @@ class SectionProvenanceRecord:
     config_version: int | None
     source: SectionSource
     outcome: SectionOutcome = SectionOutcome.REFINED_WITH_MATCHES
+    uncoded: UncodedAction | None = None
 
 
 # NOTE:
@@ -618,6 +623,7 @@ class SectionInstructions:
     include: bool
     narrative: NarrativeAction
     action: SectionAction
+    uncoded: UncodedAction = "remove"
 
 
 @dataclass

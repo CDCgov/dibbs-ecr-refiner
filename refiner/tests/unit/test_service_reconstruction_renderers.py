@@ -1,14 +1,17 @@
 import pytest
 
+from app.services.ecr.narrative.constants import UNCODED_SUBJECT_PLACEHOLDER
 from app.services.ecr.narrative.reconstruction import (
     format_ts,
     render_code_display,
     render_coded_concept,
+    render_entry_concept,
     render_interpretation,
     render_performer,
     render_performer_org,
     render_typed_value,
 )
+from app.services.ecr.narrative.reconstruction.renderers import render_subject_concept
 from tests.unit.conftest import NSDECL, parse_element
 
 # NOTE:
@@ -596,3 +599,42 @@ def test_a_flat_timestamp_gains_no_interval_wording():
         parse_element(f'<effectiveTime {NSDECL} value="20260803"/>')
     )
     assert rendered == "2026-08-03"
+
+
+# NOTE:
+# NAMING CONCEPTS -- the row's subject, and the generic fallback's concept
+# =============================================================================
+
+_NULL_FLAVOR_OTH = 'code="OTH" codeSystem="2.16.840.1.113883.5.1008"'
+
+
+@pytest.mark.parametrize(
+    ("code_attrs", "expected"),
+    [
+        ('nullFlavor="UNK"', UNCODED_SUBJECT_PLACEHOLDER),
+        (_NULL_FLAVOR_OTH, UNCODED_SUBJECT_PLACEHOLDER),
+        (f'{_NULL_FLAVOR_OTH} displayName="Other vaccine"', "Other vaccine"),
+    ],
+)
+def test_a_naming_concept_that_says_nothing_is_placeheld(code_attrs, expected):
+    code = parse_element(f"<code {NSDECL} {code_attrs}/>")
+    assert render_subject_concept(code) == expected
+
+
+@pytest.mark.parametrize(
+    ("code_attrs", "expected"),
+    [
+        ('nullFlavor="UNK"', UNCODED_SUBJECT_PLACEHOLDER),
+        (_NULL_FLAVOR_OTH, UNCODED_SUBJECT_PLACEHOLDER),
+    ],
+)
+def test_the_generic_concept_placeholds_like_the_subject(code_attrs, expected):
+    statement = parse_element(
+        f'<observation {NSDECL} classCode="OBS"><code {code_attrs}/></observation>'
+    )
+    assert render_entry_concept(statement) == expected
+
+
+def test_a_statement_with_no_concept_location_renders_nothing():
+    statement = parse_element(f'<observation {NSDECL} classCode="OBS"/>')
+    assert render_entry_concept(statement) == ""

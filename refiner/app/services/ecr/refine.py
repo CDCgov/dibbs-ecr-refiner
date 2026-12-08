@@ -108,6 +108,7 @@ def _build_section_rules_map(
             include=section.include,
             narrative=section.narrative,
             action=section.action,
+            uncoded=section.uncoded,
         )
         for section in processed_configuration.section_processing
     }
@@ -234,6 +235,10 @@ def _build_section_provenance(
             narrative=instructions.narrative,
             config_version=config_version,
             source=source,
+            uncoded=instructions.uncoded
+            if (section_spec := specification.sections.get(code))
+            and section_spec.has_match_rules
+            else None,
         )
 
     return provenance
@@ -338,22 +343,24 @@ def _interpret_run_result(
 
     Mapping:
 
-        matches found:
-            "retained"                       → REFINED_WITH_MATCHES
-            "removed"                        → REFINED_NARRATIVE_REMOVED
+        either way:
             "reconstructed"                  → REFINED_NARRATIVE_RECONSTRUCTED
             "reconstructed_reduced"          → REFINED_NARRATIVE_RECONSTRUCTED_REDUCED
             "reconstruct_unavailable"        → REFINED_RECONSTRUCT_UNAVAILABLE_FALLBACK_RETAINED
+
+        matches found:
+            "retained"                       → REFINED_WITH_MATCHES
+            "removed"                        → REFINED_NARRATIVE_REMOVED
 
         no matches:
             "retained"                       → REFINED_NO_MATCHES_NARRATIVE_RETAINED
             "removed"                        → REFINED_NO_MATCHES_NARRATIVE_REMOVED
             "reconstructed_empty"            → REFINED_NARRATIVE_RECONSTRUCTED_EMPTY
 
-    "reconstruct_unavailable" appears only under "matches found": it
-    means the section has no registered reconstructor, and on the
-    no-match branch the engines write the removal notice instead rather
-    than hand back a narrative describing entries that are gone.
+    The reconstruction dispositions need surviving entries, so without a
+    match they come only from entries kept by `uncoded="keep"`. Without
+    either, the engines write the removal notice or an empty reconstruction
+    rather than hand back a narrative describing entries that are gone.
 
     Contract: this function is only ever called for sections that
     actually went through the refinement engine (i.e., the section has
@@ -370,11 +377,15 @@ def _interpret_run_result(
         The SectionOutcome describing what happened to this section.
     """
 
-    # reconstruct fallback means the engine had matches to rebuild from but no
+    # reconstruct fallback means the engine had entries to rebuild from but no
     # registered reconstructor for the section, so it kept the original
-    # narrative. no-match runs never produce this — see the docstring
+    # narrative
     if run_result.narrative_disposition == "reconstruct_unavailable":
         return SectionOutcome.REFINED_RECONSTRUCT_UNAVAILABLE_FALLBACK_RETAINED
+    if run_result.narrative_disposition == "reconstructed":
+        return SectionOutcome.REFINED_NARRATIVE_RECONSTRUCTED
+    if run_result.narrative_disposition == "reconstructed_reduced":
+        return SectionOutcome.REFINED_NARRATIVE_RECONSTRUCTED_REDUCED
 
     if not run_result.matches_found:
         if run_result.narrative_disposition == "retained":
@@ -389,10 +400,6 @@ def _interpret_run_result(
     # matches were found; outcome reflects what happened to the narrative
     if run_result.narrative_disposition == "removed":
         return SectionOutcome.REFINED_NARRATIVE_REMOVED
-    if run_result.narrative_disposition == "reconstructed":
-        return SectionOutcome.REFINED_NARRATIVE_RECONSTRUCTED
-    if run_result.narrative_disposition == "reconstructed_reduced":
-        return SectionOutcome.REFINED_NARRATIVE_RECONSTRUCTED_REDUCED
     return SectionOutcome.REFINED_WITH_MATCHES
 
 
@@ -539,6 +546,7 @@ def refine_eicr(
                 code_system_sets=plan.code_system_sets,
                 augmentation_timestamp=plan.augmentation_timestamp,
                 narrative=section_rules.narrative,
+                uncoded=section_rules.uncoded,
             )
             outcome = _interpret_run_result(run_result=run_result)
 
