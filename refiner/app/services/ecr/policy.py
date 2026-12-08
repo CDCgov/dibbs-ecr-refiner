@@ -85,8 +85,8 @@ class ReconstructableSection(StrEnum):
     """
     These sections support the "reconstruct" narrative action.
 
-    Results, Problems, Immunizations, Medications Administered, Medications, Admissions Medications, Plan of Treatment, and Past Medical History are enabled. Make sure to update unit tests to ensure only
-    certain sections are reconstructable.
+    The below constant list represents the sections that are enabled, as identified by their LOINC code.
+    Make sure to update unit tests to ensure only certain sections are reconstructable.
     """
 
     RESULTS = "30954-2"
@@ -97,12 +97,13 @@ class ReconstructableSection(StrEnum):
     ADMISSION_MEDICATIONS = "42346-7"
     PLAN_OF_TREATMENT = "18776-5"
     PAST_MEDICAL_HISTORY = "11348-0"
+    HOSPITAL_ADMISSION_DIAGNOSIS = "46241-6"
 
 
 # TODO: Update the correspondig list in test_service_policy when adding codes
 
 RECONSTRUCTABLE_SECTIONS = [section.value for section in ReconstructableSection]
-RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = ["10160-0", "42346-7", "11348-0"]
+RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = ["10160-0", "42346-7", "11348-0", "46241-6"]
 
 
 class TriggerCodeSection(StrEnum):

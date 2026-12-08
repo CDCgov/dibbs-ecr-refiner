@@ -13,6 +13,7 @@ from .fields import (
     _GENERIC_COLUMNS,
     _GENERIC_ITEM_COLUMN,
     CONCERN_FIELDS,
+    DIAGNOSIS_FIELDS,
     GENERIC_FIELDS,
     IMMUNIZATION_FIELDS,
     MEDICATION_ADMINISTERED_FIELDS,
@@ -137,6 +138,56 @@ def reconstruct_problems(section: _Element) -> list[Block]:
 
     for act in section.findall("hl7:entry/hl7:act", HL7_NS):
         context = extract_fields(act, CONCERN_FIELDS)
+
+        # only the Problem Observation is a problem row. a Problem Concern Act
+        # also permits entryRelationship[@typeCode='REFR'] carrying a Priority
+        # Preference (...22.4.143), itself an <observation>; unfiltered it renders
+        # as a phantom problem row. the Problem Observation SHALL sit under
+        # typeCode='SUBJ' (CONF:1198-9035), so require it
+        #
+        # - this requires the expected discriminator, the opposite of the Results
+        # row filter's exclude-the-known-noise stance--and deliberately.
+        # - there the discriminator is a templateId senders frequently omit, so
+        # requiring it would blank the table (a DRIV lie)
+        # - here it is a positional SHALL conformant senders reliably emit,
+        # so requiring it drops the noise without that risk
+        rows = [
+            DetailRow(source=obs, values=extract_fields(obs, PROBLEM_FIELDS))
+            for obs in act.findall(
+                "hl7:entryRelationship[@typeCode='SUBJ']/hl7:observation", HL7_NS
+            )
+        ]
+        if rows:
+            blocks.append(
+                Block(
+                    context=context,
+                    columns=[spec.label for spec in PROBLEM_FIELDS],
+                    rows=rows,
+                )
+            )
+
+    return blocks
+
+def reconstruct_admissions(section: _Element) -> list[Block]:
+    """
+    Reconstruct the Admissions section as one block per concern.
+
+    JOIN section, mirroring Problems section: each act
+    is a self-contained block whose context is the concern (status + noted
+    date) and whose detail rows are the Problem Observations reached DOWN
+    through entryRelationship. Context renders once per block, not per row.
+
+    Args:
+        section: The post-prune, post-enrich Problems <section>.
+
+    Returns:
+        One Block per concern act that has surviving problem observations.
+    """
+
+    blocks: list[Block] = []
+
+    for act in section.findall("hl7:entry/hl7:act", HL7_NS):
+        context = extract_fields(act, DIAGNOSIS_FIELDS)
 
         # only the Problem Observation is a problem row. a Problem Concern Act
         # also permits entryRelationship[@typeCode='REFR'] carrying a Priority
@@ -293,6 +344,7 @@ def reconstruct_past_medical_history(section: _Element) -> list[Block]:
         anchor_xpath="hl7:entry/hl7:observation",
         fields=PROBLEM_FIELDS,
     )
+
 
 
 # NOTE:
