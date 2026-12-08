@@ -40,10 +40,11 @@ def get_login_redirect_uri(request: Request, env: str, app_base_url: str | None)
     """
     Builds the URI the OAuth provider sends the user back to after login.
 
-    Outside of local development the URI is built from `APP_BASE_URL` when it
-    is set. Otherwise it falls back to the host the request arrived on, which
-    is only correct when the proxy in front of the app passes the public
-    hostname through in the `Host` header.
+    The URI is built from `APP_BASE_URL` when it is set. Otherwise local
+    development uses the address the server is published on, and every other
+    environment falls back to the host the request arrived on, which is only
+    correct when the proxy in front of the app passes the public hostname
+    through in the `Host` header.
 
     Args:
         request (Request): The incoming HTTP/S request.
@@ -53,12 +54,14 @@ def get_login_redirect_uri(request: Request, env: str, app_base_url: str | None)
     Returns:
         str: The absolute URI of the auth callback route.
     """
-    if env == "local":
-        return "http://localhost:8080/api/auth/callback"
-
     callback_url = request.url_for("auth_callback")
     if app_base_url:
         return f"{app_base_url.rstrip('/')}{callback_url.path}"
+
+    if env == "local":
+        # The client dev server proxies to the server under its container
+        # hostname, so the request host is not one the browser can reach.
+        return "http://localhost:8080/api/auth/callback"
 
     # Assumes https in non-local env
     return str(callback_url.replace(scheme="https"))

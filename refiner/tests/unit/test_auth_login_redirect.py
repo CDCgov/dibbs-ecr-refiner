@@ -28,12 +28,18 @@ def _request(host: str = INTERNAL_HOST) -> Request:
     )
 
 
-def test_local_env_uses_localhost() -> None:
-    uri = get_login_redirect_uri(
-        _request(), env="local", app_base_url="https://refiner.example.com"
-    )
+def test_local_env_defaults_to_localhost() -> None:
+    uri = get_login_redirect_uri(_request(), env="local", app_base_url=None)
 
     assert uri == "http://localhost:8080/api/auth/callback"
+
+
+def test_app_base_url_overrides_local_default() -> None:
+    uri = get_login_redirect_uri(
+        _request(), env="local", app_base_url="http://localhost:9090"
+    )
+
+    assert uri == "http://localhost:9090/api/auth/callback"
 
 
 def test_falls_back_to_request_host_over_https() -> None:
