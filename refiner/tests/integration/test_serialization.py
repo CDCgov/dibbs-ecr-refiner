@@ -1,11 +1,11 @@
 from dataclasses import replace
 
 import pytest
+from dibbs_ecr.vocab import OID_TO_SYSTEM_KEY_MAP
 from fastapi import status
 
 from app.db.configurations.db import get_configuration_by_id_db
 from app.services.configurations import convert_config_to_storage_payload
-from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP
 from app.services.logger import get_logger
 
 

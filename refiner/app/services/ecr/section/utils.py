@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Final
 
+from dibbs_ecr.vocab import CODE_SYSTEM_DISPLAY_NAMES
 from lxml import etree
 from lxml.etree import _Element
 
@@ -25,7 +26,6 @@ from ..narrative import (
     replace_narrative_with_reconstruction,
     replace_narrative_with_removal_notice,
 )
-from ..specification.constants import CODE_SYSTEM_DISPLAY_NAMES
 
 # NOTE:
 # NAMESPACE CONSTANTS

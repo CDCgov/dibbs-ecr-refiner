@@ -3,11 +3,11 @@ from __future__ import annotations
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 
+from dibbs_ecr.vocab import OID_TO_SYSTEM_KEY_MAP
 from pydantic import BaseModel, ConfigDict
 
 from app.core.models.configurations import NarrativeAction, SectionAction
 from app.core.models.terminology import Coding
-from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP
 
 # NOTE:
 # This file establishes a consistent pattern for handling terminology data:
