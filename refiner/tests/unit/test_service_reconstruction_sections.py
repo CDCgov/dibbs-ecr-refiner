@@ -3,6 +3,7 @@ from lxml import etree
 
 from app.services.ecr.narrative.constants import RECONSTRUCTED_EMPTY_MESSAGE
 from app.services.ecr.narrative.reconstruction import (
+    reconstruct_discharge_diagnosis,
     reconstruct_immunizations,
     reconstruct_medications,
     reconstruct_medications_administered,
@@ -178,6 +179,37 @@ def test_reconstruct_past_medical_history_is_flat_single_block():
         "Problem Type": "Condition",
         "Problem": "Post-acute COVID-19 (disorder) (SNOMED CT 1119303003)",
         "Date(s)": "2021-03-10 to 2021-04-05",
+    }
+
+_DISCHARGE_DIAGNOSIS_SECTION = load_section("hospital_discharge_diagnosis_with_two_observations")
+
+
+def test_reconstruct_discharge_diagnosis_one_block_per_act():
+    blocks = reconstruct_problems(parse_element(_DISCHARGE_DIAGNOSIS_SECTION))
+    assert len(blocks) == 1
+    assert blocks[0].columns == ["Problem Type", "Problem", "Date(s)"]
+
+
+def test_reconstruct_discharge_diagnosis_rows():
+    blocks = reconstruct_discharge_diagnosis(parse_element(_DISCHARGE_DIAGNOSIS_SECTION))
+
+    # context is empty for this section
+    assert blocks[0].context == {}
+
+    # the two problem observations are the detail rows
+    assert len(blocks[0].rows) == 2
+    # Problem Type (assertion code) is display-only; the Problem surfaces system
+    assert blocks[0].rows[0].values == {
+        "Problem Type": "Symptom",
+        "Problem": "Dark stools (finding) (SNOMED CT 35064005)",
+        # onset recorded, never resolved
+        "Date(s)": "2025-11-01 onward",
+    }
+    # second problem: display via originalText, resolved range (low to high)
+    assert blocks[0].rows[1].values == {
+        "Problem Type": "Complaint",
+        "Problem": "Paroxysmal cough (finding) (SNOMED CT 409586006)",
+        "Date(s)": "2025-11-04 to 2025-11-10",
     }
 
 

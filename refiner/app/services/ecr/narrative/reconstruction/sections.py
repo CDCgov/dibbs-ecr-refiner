@@ -188,7 +188,7 @@ def reconstruct_discharge_diagnosis(section: _Element) -> list[Block]:
 
     blocks: list[Block] = []
 
-    for act in section.xpath(f"hl7:entry/hl7:act[hl7:templateId[@root='{HOSPITAL_DISCHARGE_DIAGNOSIS_V3}']]", HL7_NS):
+    for act in section.xpath(f"hl7:entry/hl7:act[hl7:templateId[@root='{HOSPITAL_DISCHARGE_DIAGNOSIS_V3}']]", namespaces=HL7_NS):
         # Hospital Discharge Diagnosis links to Problem Observations through
         # entryRelationship[@typeCode='SUBJ'] (CONF:1198-7666, 7667, 15536).
         # Select those direct children so other relationships and nested
