@@ -8,7 +8,10 @@ import {
 import { useQueryClient } from '@tanstack/react-query';
 
 export type SectionPatch = Partial<
-  Pick<ConfiguredSection, 'action' | 'include' | 'narrative' | 'code'>
+  Pick<
+    ConfiguredSection,
+    'action' | 'include' | 'narrative' | 'code' | 'uncoded'
+  >
 >;
 
 export function useSectionUpdater(configurationId: string) {
@@ -26,6 +29,7 @@ export function useSectionUpdater(configurationId: string) {
           current_code: patch.code ?? currentSection.code,
           include: patch.include ?? currentSection.include,
           narrative: patch.narrative ?? currentSection.narrative,
+          uncoded: patch.uncoded ?? currentSection.uncoded,
         },
       },
       {

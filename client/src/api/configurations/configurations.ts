@@ -2196,7 +2196,8 @@ export const useDeleteCustomSection = <TError = AxiosError<HTTPValidationError>,
  *         action="retain"), narrative "reconstruct" targets a
  *         section without a registered reconstructor, or the
  *         section can carry a trigger code and was sent with
- *         include=False
+ *         include=False, or uncoded="keep" targets a section without
+ *         entry match rules
  *     HTTPException: 404 if configuration isn't found
  *     HTTPException: 409 if configuration is not a draft and therefore not editable
  *     HTTPException: 500 if section processing can't be updated
@@ -2285,7 +2286,8 @@ const {mutation: mutationOptions, axios: axiosOptions} = options ?
  *         action="retain"), narrative "reconstruct" targets a
  *         section without a registered reconstructor, or the
  *         section can carry a trigger code and was sent with
- *         include=False
+ *         include=False, or uncoded="keep" targets a section without
+ *         entry match rules
  *     HTTPException: 404 if configuration isn't found
  *     HTTPException: 409 if configuration is not a draft and therefore not editable
  *     HTTPException: 500 if section processing can't be updated
