@@ -7,9 +7,6 @@ from typing import TYPE_CHECKING, Literal
 from dibbs_ecr.eicr import (
     EICRSpecification,
 )
-from dibbs_ecr.rr import (
-    ReportableCondition,
-)
 
 from app.core.models.configurations import (
     NarrativeAction,
