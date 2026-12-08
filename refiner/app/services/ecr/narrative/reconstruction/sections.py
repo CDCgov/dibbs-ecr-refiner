@@ -2,6 +2,7 @@ from typing import cast
 
 from dibbs_ecr.cda import HL7_NS
 from dibbs_ecr.eicr.template_oids import (
+    HOSPITAL_DISCHARGE_DIAGNOSIS_V3,
     IMMUNIZATION_ACTIVITY_V3,
     LABORATORY_RESULT_STATUS_ID,
     PLANNED_IMMUNIZATION_ACTIVITY,
@@ -160,6 +161,48 @@ def reconstruct_problems(section: _Element) -> list[Block]:
             blocks.append(
                 Block(
                     context=context,
+                    columns=[spec.label for spec in PROBLEM_FIELDS],
+                    rows=rows,
+                )
+            )
+
+    return blocks
+
+
+def reconstruct_discharge_diagnosis(section: _Element) -> list[Block]:
+    """
+    Reconstruct Discharge Diagnosis as one block per discharge diagnosis act.
+
+    Each block contains the act's surviving subject Problem Observations,
+    preserving the act-to-observation grouping used by Problems. All displayed
+    fields come from the observations; context is empty because no parent-act
+    fields are included, so the renderer emits only the detail table.
+
+    Args:
+        section: The post-prune, post-enrich Discharge Diagnosis <section>.
+
+    Returns:
+        One Block per discharge diagnosis act with surviving subject Problem
+        Observations, or [] when none remain.
+    """
+
+    blocks: list[Block] = []
+
+    for act in section.xpath(f"hl7:entry/hl7:act[hl7:templateId[@root='{HOSPITAL_DISCHARGE_DIAGNOSIS_V3}']]", HL7_NS):
+        # Hospital Discharge Diagnosis links to Problem Observations through
+        # entryRelationship[@typeCode='SUBJ'] (CONF:1198-7666, 7667, 15536).
+        # Select those direct children so other relationships and nested
+        # observations do not become separate diagnosis rows.
+        rows = [
+            DetailRow(source=obs, values=extract_fields(obs, PROBLEM_FIELDS))
+            for obs in act.findall(
+                "hl7:entryRelationship[@typeCode='SUBJ']/hl7:observation", HL7_NS
+            )
+        ]
+        if rows:
+            blocks.append(
+                Block(
+                    context={},
                     columns=[spec.label for spec in PROBLEM_FIELDS],
                     rows=rows,
                 )
