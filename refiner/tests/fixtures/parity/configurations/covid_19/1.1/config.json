@@ -7785,63 +7785,72 @@
       "code": "10164-2",
       "include": true,
       "name": "History of Present Illness Section",
-      "narrative": "reconstruct"
+      "narrative": "reconstruct",
+      "uncoded": "remove"
     },
     {
       "action": "refine",
       "code": "11369-6",
       "include": true,
       "name": "Immunizations Section",
-      "narrative": "reconstruct"
+      "narrative": "reconstruct",
+      "uncoded": "remove"
     },
     {
       "action": "refine",
       "code": "11450-4",
       "include": true,
       "name": "Problem Section",
-      "narrative": "reconstruct"
+      "narrative": "reconstruct",
+      "uncoded": "remove"
     },
     {
       "action": "refine",
       "code": "18776-5",
       "include": true,
       "name": "Plan of Treatment Section",
-      "narrative": "reconstruct"
+      "narrative": "reconstruct",
+      "uncoded": "remove"
     },
     {
       "action": "refine",
       "code": "29299-5",
       "include": true,
       "name": "Reason for Visit Section",
-      "narrative": "reconstruct"
+      "narrative": "reconstruct",
+      "uncoded": "remove"
     },
     {
       "action": "refine",
       "code": "29549-3",
       "include": true,
       "name": "Medications Administered Section",
-      "narrative": "reconstruct"
+      "narrative": "reconstruct",
+      "uncoded": "remove"
     },
     {
       "action": "refine",
       "code": "29762-2",
       "include": true,
       "name": "Social History Section",
-      "narrative": "reconstruct"
+      "narrative": "reconstruct",
+      "uncoded": "remove"
     },
     {
       "action": "refine",
       "code": "30954-2",
       "include": true,
       "name": "Results Section",
-      "narrative": "reconstruct"
+      "narrative": "reconstruct",
+      "uncoded": "remove"
     },
     {
       "action": "refine",
       "code": "46240-8",
       "include": true,
       "name": "Encounters Section",
-      "narrative": "reconstruct"
+      "narrative": "reconstruct",
+      "uncoded": "remove"
     }
   ]
 }

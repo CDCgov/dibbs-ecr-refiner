@@ -5,7 +5,11 @@ from dataclasses import dataclass, field
 
 from pydantic import BaseModel, ConfigDict
 
-from app.core.models.configurations import NarrativeAction, SectionAction
+from app.core.models.configurations import (
+    NarrativeAction,
+    SectionAction,
+    UncodedAction,
+)
 from app.core.models.terminology import Coding
 from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP
 
@@ -224,6 +228,7 @@ class ActiveSection(BaseModel):
     action: SectionAction
     narrative: NarrativeAction
     include: bool
+    uncoded: UncodedAction
 
 
 class ProcessedConfigurationData(BaseModel):

@@ -98,6 +98,16 @@ CREATE TYPE public.section_narrative AS ENUM (
 
 
 --
+-- Name: section_uncoded; Type: TYPE; Schema: public; Owner: -
+--
+
+CREATE TYPE public.section_uncoded AS ENUM (
+    'keep',
+    'remove'
+);
+
+
+--
 -- Name: configurations_set_last_activated_at_on_status_change(); Type: FUNCTION; Schema: public; Owner: -
 --
 
@@ -276,7 +286,8 @@ CREATE TABLE public.configurations_sections (
     created_at timestamp with time zone DEFAULT now() NOT NULL,
     updated_at timestamp with time zone DEFAULT now() NOT NULL,
     section_type public.configurations_sections_type NOT NULL,
-    narrative public.section_narrative CONSTRAINT configurations_sections_narrative_new_not_null NOT NULL
+    narrative public.section_narrative CONSTRAINT configurations_sections_narrative_new_not_null NOT NULL,
+    uncoded public.section_uncoded DEFAULT 'remove'::public.section_uncoded NOT NULL
 );
 
 
@@ -1109,4 +1120,5 @@ INSERT INTO public.schema_migrations (version) VALUES
     ('20260903182620'),
     ('20260909225054'),
     ('20260916173742'),
-    ('20261019163101');
+    ('20261019163101'),
+    ('20261130090000');

@@ -4,6 +4,7 @@ from typing import Final, Literal, get_args
 from app.core.models.configurations import (
     NarrativeAction,
     SectionAction,
+    UncodedAction,
 )
 
 # NOTE:
@@ -28,12 +29,16 @@ RefineLiteral = Literal["Refine"]
 ExcludeLiteral = Literal["Exclude"]
 ReconstructLiteral = Literal["Reconstruct"]
 KeepOnMatchLiteral = Literal["Keep on match"]
+KeepLiteral = Literal["Keep"]
+RemoveLiteral = Literal["Remove"]
 
 RETAIN_LABEL = get_args(KeepOriginalLiteral)[0]
 REFINE_LABEL = get_args(RefineLiteral)[0]
 KEEP_ON_MATCH_LABEL = get_args(KeepOnMatchLiteral)[0]
 RECONSTRUCT_LABEL = get_args(ReconstructLiteral)[0]
 REMOVE_LABEL = get_args(ExcludeLiteral)[0]
+UNCODED_KEEP_LABEL = get_args(KeepLiteral)[0]
+UNCODED_REMOVE_LABEL = get_args(RemoveLiteral)[0]
 
 
 @dataclass
@@ -58,6 +63,16 @@ class CodedDataLabels:
     refine: RefineLiteral = REFINE_LABEL
 
 
+@dataclass
+class UncodedDataLabels:
+    """
+    Enum class to type the uncoded data actions possible for the frontend.
+    """
+
+    keep: KeepLiteral = UNCODED_KEEP_LABEL
+    remove: RemoveLiteral = UNCODED_REMOVE_LABEL
+
+
 NARRATIVE_DATA_LABELS: Final[dict[NarrativeAction, str]] = {
     "retain": RETAIN_LABEL,
     "keep_on_match": KEEP_ON_MATCH_LABEL,
@@ -68,4 +83,9 @@ NARRATIVE_DATA_LABELS: Final[dict[NarrativeAction, str]] = {
 CODED_DATA_LABELS: Final[dict[SectionAction, str]] = {
     "retain": RETAIN_LABEL,
     "refine": REFINE_LABEL,
+}
+
+UNCODED_DATA_LABELS: Final[dict[UncodedAction, str]] = {
+    "keep": UNCODED_KEEP_LABEL,
+    "remove": UNCODED_REMOVE_LABEL,
 }

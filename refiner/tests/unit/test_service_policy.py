@@ -13,6 +13,8 @@ from app.services.ecr.policy import (
     is_trigger_code_section,
     narrative_requires_refine,
     normalize_section_processing,
+    normalize_uncoded,
+    uncoded_keep_supported,
 )
 from app.services.ecr.specification import get_trigger_code_sections, load_spec
 
@@ -318,3 +320,22 @@ class TestNormalizeSectionProcessing:
         assert action1 == action2
         assert narrative1 == narrative2
         assert notes2 == []
+
+
+class TestUncodedPolicy:
+    def test_keep_is_supported_on_standard_refinable_sections(self):
+        assert uncoded_keep_supported("10160-0", "standard") is True
+        assert uncoded_keep_supported("30954-2", "standard") is True
+
+    def test_keep_is_unsupported_without_match_rules(self):
+        assert uncoded_keep_supported("10160-0", "custom") is False
+        assert uncoded_keep_supported(NARRATIVE_ONLY_SECTIONS[0], "standard") is False
+        assert uncoded_keep_supported(SECTION_PROCESSING_SKIP[0], "standard") is False
+
+    def test_normalize_coerces_only_unsupported_keep(self):
+        assert normalize_uncoded("10160-0", "standard", "keep") == ("keep", [])
+        assert normalize_uncoded("10160-0", "custom", "remove") == ("remove", [])
+
+        coerced, notes = normalize_uncoded("10160-0", "custom", "keep")
+        assert coerced == "remove"
+        assert len(notes) == 1
