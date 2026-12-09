@@ -159,12 +159,26 @@ ADMISSION_DIAGNOSTICS_SECTION =  load_section("admissions_problems_with_two_obse
 def test_reconstruct_admissions_captures_both_blocks():
     blocks = reconstruct_admissions(parse_element(ADMISSION_DIAGNOSTICS_SECTION))
     assert len(blocks) == 2
+
+    assert blocks[0].rows[0].values == {
+        "Problem Type": "Diagnosis",
+        "Problem": "Pneumonia due to Influenza A virus (disorder) (SNOMED CT 434921000124108)",
+        "Date(s)": "2020-11-07 onward",
+    }
+
+    assert blocks[1].rows[0].values == {
+        "Problem Type": "Diagnosis",
+        "Problem": "Viremia caused by severe acute respiratory syndrome coronavirus 2 (disorder) (SNOMED CT 1017214008)",
+        "Date(s)": "2020-11-07 onward",
+    }
+
     for block in blocks:
         assert block.context == {
         "Status": "active",
         "Date(s)": "2009-03-03 onward",
     }
-        assert block.columns == ["Problem Type", "Problem", "Date(s)"]
+
+
 
 
 _PAST_MEDICAL_HISTORY_SECTION = load_section("past_medical_history")

@@ -160,6 +160,10 @@ SECTION_FIXTURES: list[SectionFixture] = [
         "name": "past_medical_history",
         "path": "sections/past_medical_history.xml",
     },
+    {
+        "name": "admissions_problems_with_two_observations",
+        "path": "sections/admissions_problems_with_two_observations.xml",
+    },
 ]
 
 IGNORED_ARCHIVE_MEMBER_PATTERNS: tuple[str, ...] = ("__MACOSX/*",)
