@@ -1,15 +1,16 @@
 import dataclasses
 from typing import cast
 
+from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.eicr import EICRSpecification
+from dibbs_ecr.eicr.loader import detect_eicr_version, load_spec
+from dibbs_ecr.exceptions import StructureValidationError
 from lxml import etree
 from lxml.etree import _Element
 
-from app.core.exceptions import StructureValidationError
 from app.core.models.types import XMLFiles
 from app.services.ecr.model import (
-    HL7_NS,
     EICRRefinementPlan,
-    EICRSpecification,
     RRRefinementPlan,
     SectionInstructions,
     SectionOutcome,
@@ -26,7 +27,7 @@ from app.services.ecr.section import (
     get_section_loinc_codes,
     process_section,
 )
-from app.services.ecr.specification import detect_eicr_version, load_spec
+from app.services.ecr.specification.entry_match_rules import entry_match_rules_for
 from app.services.format import remove_element
 from app.services.terminology import ProcessedConfiguration
 
@@ -235,10 +236,7 @@ def _build_section_provenance(
             narrative=instructions.narrative,
             config_version=config_version,
             source=source,
-            uncoded=instructions.uncoded
-            if (section_spec := specification.sections.get(code))
-            and section_spec.has_match_rules
-            else None,
+            uncoded=instructions.uncoded if entry_match_rules_for(code) else None,
         )
 
     return provenance
@@ -362,13 +360,9 @@ def _interpret_run_result(
     either, the engines write the removal notice or an empty reconstruction
     rather than hand back a narrative describing entries that are gone.
 
-    Contract: this function is only ever called for sections that
-    actually went through the refinement engine (i.e., the section has
-    entry match rules in the spec). Narrative-only sections are short-
-    circuited upstream in `refine_eicr` and never reach this code path;
-    their outcomes (NARRATIVE_ONLY_RETAINED / NARRATIVE_ONLY_REMOVED)
-    are assigned directly by `refine_eicr` because the refinement
-    engine is bypassed for them.
+    Both matching engines return results for this function to interpret.
+    For narrative-only sections, `refine_eicr` assigns NARRATIVE_ONLY_RETAINED
+    or NARRATIVE_ONLY_REMOVED directly according to configuration.
 
     Args:
         run_result: What the matching engine reported about the run.
@@ -427,16 +421,16 @@ def refine_eicr(
     - It iterates through the instructions in the plan.
     - For each section, it executes one of four branches based on the
       configured (include, action, narrative) combination and whether
-      the section is narrative-only in the eICR spec:
+      the section LOINC is in NARRATIVE_ONLY_SECTIONS:
 
         - `include=False`                              -> remove (stub)
         - `include=True, narrative-only section`       -> narrative-only branch
         - `include=True, action="retain", refinable`   -> retain branch
         - `include=True, action="refine", refinable`   -> refine via `process_section`
 
-    - The narrative-only branch is reached when the section has no
-      entry match rules in the spec. There is no coded data to
-      refine, so the only decision is what to do with the narrative.
+    - The narrative-only branch handles included sections whose LOINC is in
+      NARRATIVE_ONLY_SECTIONS. The narrative setting determines whether to
+      retain or remove the section's text.
       The outcome is `NARRATIVE_ONLY_RETAINED` or `NARRATIVE_ONLY_REMOVED`
       depending on the configured narrative setting — distinct from
       the configured-retain outcomes below because this reflects the
@@ -445,11 +439,11 @@ def refine_eicr(
       jurisdiction has configured narrative removal on a retained
       section, the narrative is replaced with the removal notice
       while the entries are left untouched.
-    - The refine branch delegates to process_section, which dispatches
-      to the section-aware or generic matching engine based on the
-      section specification. The engine returns a `SectionRunResult`
-      which is then interpreted into a `SectionOutcome` via
-      `_interpret_run_result`.
+    - The refine branch passes the version's section specification to
+      process_section. If its LOINC has Refiner entry match rules and code
+      system sets are available, the dispatcher passes those rules to the
+      entry matcher. Otherwise it uses the generic matcher. Both return a
+      SectionRunResult for `_interpret_run_result`.
     - After each branch, the section's provenance record is finalized
       with the runtime outcome via `dataclasses.replace`, and an
       unanchored provenance footnote is appended to the section's
@@ -495,11 +489,8 @@ def refine_eicr(
             outcome = SectionOutcome.REMOVED_BY_CONFIG
 
         elif section_code in NARRATIVE_ONLY_SECTIONS:
-            # BRANCH 2a: narrative-only section. the eICR spec defines
-            # no entry match rules for this section, so there is no
-            # coded data to refine — the section is conveyed entirely
-            # through its <text> element. the only decision is what to
-            # do with the narrative.
+            # BRANCH 2a: policy identifies this section as narrative-only.
+            # Apply its configured narrative action directly.
             #
             # these outcomes are distinct from RETAINED /
             # RETAINED_NARRATIVE_REMOVED below because this branch

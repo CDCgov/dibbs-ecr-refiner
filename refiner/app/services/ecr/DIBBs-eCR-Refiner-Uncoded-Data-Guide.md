@@ -39,7 +39,7 @@ The line is a property of the configuration, not of where a code sits in the XML
 "Judgeable" (`_judgeable` in `section/entry_matching.py`) means matching could have matched the code where it sits:
 
 1. a non-empty `@code`
-2. whose `@codeSystem` is in `CONFIGURABLE_CODE_SYSTEM_OIDS` (`specification/constants.py`) -- derived from `OID_TO_SYSTEM_KEY_MAP`, the systems the terminology data and custom codes can be stored in, so it widens automatically when that map does
+2. whose `@codeSystem` is in `CONFIGURABLE_CODE_SYSTEM_OIDS` (`app/services/terminology.py`) -- derived from `OID_TO_SYSTEM_KEY_MAP`, the systems the terminology data and custom codes can be stored in, so it widens automatically when that map does
 3. at a location whose rule looks codes up in that system -- a rule pinned to LOINC never looks up a SNOMED code
 4. carrying anything else the rule requires -- the Results organism rule reads a SNOMED `<value>` only when it has `sdtc:valueSet`
 
@@ -107,7 +107,7 @@ In Plan of Treatment, an order's own code claims the entry before the Indication
 
 | File | What it holds |
 |---|---|
-| `specification/constants.py` | `CONFIGURABLE_CODE_SYSTEM_OIDS`, `OID_TO_SYSTEM_KEY_MAP` |
+| `app/services/terminology.py` | `CONFIGURABLE_CODE_SYSTEM_OIDS` (from `dibbs_ecr.vocab`'s `OID_TO_SYSTEM_KEY_MAP`) |
 | `section/entry_matching.py` | detection (`UNCODED DETECTION` block), anchors, narrative handling |
 | `policy.py` | `uncoded_keep_supported`, `normalize_uncoded` |
 | `narrative/footnote.py` | the "Uncoded data" column |

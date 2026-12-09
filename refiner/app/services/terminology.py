@@ -2,7 +2,9 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from dataclasses import dataclass, field
+from typing import Final
 
+from dibbs_ecr.vocab import OID_TO_SYSTEM_KEY_MAP, OTHER_OID
 from pydantic import BaseModel, ConfigDict
 
 from app.core.models.configurations import (
@@ -11,7 +13,6 @@ from app.core.models.configurations import (
     UncodedAction,
 )
 from app.core.models.terminology import Coding
-from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP
 
 # NOTE:
 # This file establishes a consistent pattern for handling terminology data:
@@ -25,6 +26,15 @@ type Oid = str
 
 
 type Code = str
+
+# the code systems a configuration can hold a code in, and so the seam between
+# what refinement can and cannot judge. `OTHER_OID` is left out because it is a
+# routing key for custom codes, not a system a sender writes. derived from
+# `OID_TO_SYSTEM_KEY_MAP` so storing more systems for custom codes widens it too;
+# see DIBBs-eCR-Refiner-Uncoded-Data-Guide.md
+CONFIGURABLE_CODE_SYSTEM_OIDS: Final[frozenset[str]] = frozenset(
+    OID_TO_SYSTEM_KEY_MAP
+) - {OTHER_OID}
 
 
 @dataclass(frozen=True)

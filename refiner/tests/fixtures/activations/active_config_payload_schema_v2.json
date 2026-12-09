@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Active configuration payload schema v2",
+  "title": "Active configuration payload schema v1",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -19,14 +19,7 @@
       "items": {
         "type": "object",
         "additionalProperties": false,
-        "required": [
-          "code",
-          "name",
-          "action",
-          "narrative",
-          "include",
-          "uncoded"
-        ],
+        "required": ["code", "name", "action", "narrative", "include"],
         "properties": {
           "code": {
             "type": "string"
@@ -42,13 +35,6 @@
           },
           "include": {
             "type": "boolean"
-          },
-          "uncoded": {
-            "type": "string",
-            "enum": [
-              "keep",
-              "remove"
-            ]
           }
         }
       }
@@ -66,10 +52,7 @@
         "items": {
           "type": "object",
           "additionalProperties": false,
-          "required": [
-            "code",
-            "display"
-          ],
+          "required": ["code", "display"],
           "properties": {
             "code": {
               "type": "string"

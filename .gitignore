@@ -46,3 +46,6 @@ refined-ecr
 test-results/
 playwright-report/
 client/e2e/downloads/
+
+# package artifacts
+refiner/packages/dibbs-ecr/scripts/oid_catalog/sources

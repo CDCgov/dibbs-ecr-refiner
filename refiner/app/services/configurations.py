@@ -5,6 +5,9 @@ from logging import Logger
 from typing import Any
 from uuid import UUID
 
+from dibbs_ecr.eicr.loader import get_section_version_map, load_spec
+from dibbs_ecr.vocab import OID_TO_SYSTEM_KEY_MAP, OTHER_OID
+
 from app.core.models.configurations import ConfiguredSection, SectionAction
 from app.core.models.payloads import (
     CURRENT_ACTIVE_CONFIG_SCHEMA_VERSION,
@@ -33,11 +36,6 @@ from app.services.ecr.policy import (
     normalize_section_processing,
     normalize_uncoded,
 )
-from app.services.ecr.specification import (
-    get_section_version_map,
-    load_spec,
-)
-from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP, OTHER_OID
 from app.services.terminology import (
     CodeSystemKey,
     CodeSystemSets,
@@ -59,8 +57,7 @@ def get_default_sections() -> list[ConfiguredSection]:
     # we should try to keep `db` related models out of the
     # ecr service as much as practicable
 
-    # Narrative-only sections (has_match_rules=False) should default to "retain"
-    # since there is nothing to match against
+    # Narrative-only and disabled sections default to "retain" by policy.
     section_processing_defaults = [
         ConfiguredSection(
             display_name=section_spec.display_name,

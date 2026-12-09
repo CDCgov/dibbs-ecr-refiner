@@ -66,16 +66,12 @@ SECTION_PROCESSING_SKIP = [section.value for section in DisabledSection]
 
 class NarrativeOnlySection(StrEnum):
     """
-    These sections have no entry match rules in the eICR specification.
+    Section LOINCs whose content the Refiner handles as narrative only.
 
-    They are conveyed via the narrative block only. Configuring them for
-    "refine" is meaningless (there is nothing to match against), so the UI
-    disables the refine toggle for them and the refinement plan normalizes
-    "refine" -> "retain" for these codes (see refine.py). The Enum values
-    remain the single source of truth shipped to the frontend. A unit test
-    guards that this enum stays in sync with the spec catalog (every code
-    listed here has has_match_rules=False in the catalog, and every catalog
-    section with has_match_rules=False is listed here).
+    The UI disables entry refinement for these sections. The Refiner retains
+    or removes their narrative according to configuration. Each LOINC listed
+    here has an empty Refiner rule lookup. Other catalog sections with an
+    empty lookup must be listed here unless section processing is disabled.
     """
 
     CHIEF_COMPLAINT = "10154-3"
@@ -91,8 +87,7 @@ class ReconstructableSection(StrEnum):
     """
     These sections support the "reconstruct" narrative action.
 
-    Results, Problems, Immunizations, Medications Administered, Medications, Admissions Medications, and Plan of
-    Treatment are enabled. Make sure to update unit tests to ensure only
+    Results, Problems, Immunizations, Medications Administered, Medications, Admissions Medications, Plan of Treatment, and Past Medical History are enabled. Make sure to update unit tests to ensure only
     certain sections are reconstructable.
     """
 
@@ -103,12 +98,13 @@ class ReconstructableSection(StrEnum):
     MEDICATIONS = "10160-0"
     ADMISSION_MEDICATIONS = "42346-7"
     PLAN_OF_TREATMENT = "18776-5"
+    PAST_MEDICAL_HISTORY = "11348-0"
 
 
 # TODO: Update the correspondig list in test_service_policy when adding codes
 
 RECONSTRUCTABLE_SECTIONS = [section.value for section in ReconstructableSection]
-RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = ["10160-0", "42346-7"]
+RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = ["10160-0", "42346-7", "11348-0"]
 
 
 class TriggerCodeSection(StrEnum):

@@ -2,15 +2,18 @@ from collections import defaultdict
 
 from lxml.etree import _Element
 
-from ..model import (
-    HL7_NS,
+from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.eicr import (
+    _SECTION_CATALOG,
     EICRSpecification,
-    EicrVersion,
     SectionSpecification,
 )
-from .catalog import _SECTION_CATALOG
-from .constants import EICR_VERSION_MAP
-from .versions import _VERSION_SECTIONS, _VERSION_TRIGGERS
+from dibbs_ecr.eicr.versions import (
+    _VERSION_SECTIONS,
+    _VERSION_TRIGGERS,
+    EICR_VERSION_MAP,
+    EicrVersion,
+)
 
 # NOTE:
 # VERSION DETECTION
@@ -64,8 +67,8 @@ def load_spec(version: EicrVersion) -> EICRSpecification:
 
     Merges the stable section catalog with version-specific trigger
     codes to produce a fully-resolved ``EICRSpecification``. The
-    catalog provides invariant C-CDA structural data (templateIds,
-    display names, entry match rules); the version manifest provides
+    catalog provides invariant C-CDA structural data (templateIds and
+    display names); the version manifest provides
     which sections exist in this version and which trigger code OIDs
     apply per section.
 
@@ -116,7 +119,6 @@ def load_spec(version: EicrVersion) -> EICRSpecification:
                 display_name=catalog_entry.display_name,
                 template_id=catalog_entry.template_id,
                 trigger_codes=version_triggers,
-                entry_match_rules=catalog_entry.entry_match_rules,
             )
         else:
             # no trigger codes for this section in this version — use catalog as-is

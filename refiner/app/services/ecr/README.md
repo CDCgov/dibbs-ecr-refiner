@@ -79,11 +79,11 @@ The user-facing labels for the configuration source and the runtime outcome live
 
 ## Supporting modules
 
-**`model.py`** — Shared data structures and namespace constants. Defines `HL7_NS`, `HL7_NAMESPACE`, and `HL7_XSI_NS` used by all `ecr` service modules. Also contains the plan dataclasses (`EICRRefinementPlan`, `RRRefinementPlan`), the provenance dataclasses, the section run result that the matching engines return, and the enums (`SectionSource`, `SectionOutcome`) that drive the provenance footnote.
+**`model.py`** — Shared data structures and namespace constants. Also contains the plan dataclasses (`EICRRefinementPlan`, `RRRefinementPlan`), the provenance dataclasses, the section run result that the matching engines return, and the enums (`SectionSource`, `SectionOutcome`) that drive the provenance footnote.
 
-**`specification/`** — Static IG knowledge as a small package. Section LOINC codes, C-CDA template IDs, IG-verified entry match rules, and per-version trigger code overlays drawn from the eICR IG volumes. This is the source of truth for "what does the eICR specification say about this version." `loader.detect_eicr_version` reads a document and returns the version; `loader.load_spec` assembles a fully resolved specification.
+**`specification/`** — `loader.detect_eicr_version` identifies the document version. `loader.load_spec` selects that version's sections from the shared `dibbs_ecr.eicr` catalog, applies the version's trigger codes, and returns an `EICRSpecification` keyed by section LOINC in its `sections` field. The Refiner keeps its ordered entry match rules in `specification/entry_match_rules.py`.
 
-**`section/`** — The mechanics of applying refinement to a section, also a package. The `process_section` dispatcher picks between the IG-driven section-aware engine (`entry_matching`) and the unscoped fallback engine (`generic_matching`) based on whether the section's specification declares entry match rules. The narrative writers (`narrative`) handle every kind of `<text>` element the refiner produces — refined clinical tables, removal notices, minimal stubs, and the per-section provenance footnotes.
+**`section/`** — The mechanics of applying refinement to a section, also a package. The `process_section` dispatcher picks between the IG-driven section-aware engine (`entry_matching`) and the unscoped fallback engine (`generic_matching`) by looking up the section specification's LOINC with `entry_match_rules_for`. If it finds rules and code-system sets are available, it passes the rules to `entry_matching.process`. Otherwise it uses `generic_matching.process`. The narrative writers (`narrative`) handle every kind of `<text>` element the refiner produces — refined clinical tables, removal notices, minimal stubs, and the per-section provenance footnotes.
 
 **`reportability.py`** — RR document traversal. Extracts reportable conditions grouped by jurisdiction from the RR11 Coded Information Organizer.
 

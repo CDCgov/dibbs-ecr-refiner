@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 from typing import Final, cast
 
+from dibbs_ecr.cda import HL7_NS, HL7_XSI_NS, NamespaceMap
 from lxml import etree
 from lxml.etree import _Element
 
@@ -8,15 +9,11 @@ from app.core.exceptions import XMLParsingError
 from app.core.models.configurations import NarrativeAction, UncodedAction
 from app.core.models.terminology import Coding
 from app.services.format import remove_element
-from app.services.terminology import CodeSystemSets
+from app.services.terminology import CONFIGURABLE_CODE_SYSTEM_OIDS, CodeSystemSets
 
 from ..model import (
-    HL7_NS,
-    HL7_XSI_NS,
     EntryMatchRule,
-    NamespaceMap,
     SectionRunResult,
-    SectionSpecification,
 )
 from ..narrative import (
     ReconstructedNarrative,
@@ -26,7 +23,6 @@ from ..narrative import (
     replace_narrative_with_reconstruction,
     replace_narrative_with_removal_notice,
 )
-from ..specification.constants import CONFIGURABLE_CODE_SYSTEM_OIDS
 from .utils import (
     SDTC_NAMESPACE,
     _enrich_display_name,
@@ -111,7 +107,7 @@ type RetentionAnchor = EntryMatch | UncodedAnchor
 def process(
     section: _Element,
     code_system_sets: CodeSystemSets,
-    section_specification: SectionSpecification,
+    match_rules: list[EntryMatchRule],
     namespaces: NamespaceMap,
     augmentation_timestamp: str = "",
     narrative_action: NarrativeAction = "retain",
@@ -176,13 +172,13 @@ def process(
         matches = _find_matching_entries(
             section=section,
             code_system_sets=code_system_sets,
-            match_rules=section_specification.entry_match_rules,
+            match_rules=match_rules,
         )
 
         uncoded_anchors = (
             _find_uncoded_anchors(
                 section=section,
-                match_rules=section_specification.entry_match_rules,
+                match_rules=match_rules,
                 matches=matches,
                 namespaces=_MATCH_NAMESPACES,
             )
@@ -228,7 +224,7 @@ def process(
         _inject_entry_match_comments(
             section=section,
             matches=matches,
-            match_rules=section_specification.entry_match_rules,
+            match_rules=match_rules,
             namespaces=namespaces,
         )
         for anchor in uncoded_anchors:

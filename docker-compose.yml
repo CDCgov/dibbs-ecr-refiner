@@ -90,7 +90,7 @@ services:
       retries: 10
 
   auth:
-    image: quay.io/keycloak/keycloak:26.8.2-3
+    image: quay.io/keycloak/keycloak:26.8.2-4
     command:
       - "start-dev"
       - "--import-realm"

@@ -1,12 +1,12 @@
 from collections.abc import Callable
 from typing import NamedTuple
 
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 from lxml.etree import _Element
 
 from app.services.format import remove_element
 
-from ...model import HL7_NS
 from ..constants import RECONSTRUCTED_EMPTY_MESSAGE
 from ..elements import _make_element, _sub_element
 from ..identifiers import REFINER_ID_PREFIX, run_id_digits

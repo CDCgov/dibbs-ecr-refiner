@@ -1,7 +1,7 @@
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 from lxml.etree import _Element
 
-from app.services.ecr.model import HL7_NS
 from app.services.ecr.narrative import reconstruction
 from app.services.ecr.narrative.constants import RECONSTRUCTED_EMPTY_MESSAGE
 from app.services.ecr.section import get_section_by_code, process_section
@@ -14,7 +14,7 @@ from app.services.ecr.section.generic_matching import (
 from app.services.ecr.section.generic_matching import (
     process as generic_process,
 )
-from app.services.ecr.specification import load_spec
+from app.services.ecr.specification.entry_match_rules import entry_match_rules_for
 from app.services.terminology import CodeSystemSets
 
 _RUN_TS = "20260101000000+0000"
@@ -789,7 +789,7 @@ def test_generic_reconstruct_no_match_matches_the_entry_engine() -> None:
     entry_result = entry_process(
         section=entry_section,
         code_system_sets=CodeSystemSets(),
-        section_specification=load_spec("1.1").sections["30954-2"],
+        match_rules=entry_match_rules_for("30954-2"),
         namespaces=HL7_NS,
         narrative_action="reconstruct",
     )

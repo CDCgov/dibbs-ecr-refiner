@@ -6,6 +6,7 @@ from unittest.mock import AsyncMock
 from uuid import UUID, uuid4
 
 import pytest
+from dibbs_ecr.rr import ReportableCondition
 from fastapi import status
 
 import app.api.v1.configurations.custom_codes.custom_codes as custom_codes_module
@@ -27,7 +28,7 @@ from app.db.configurations.model import (
     DbConfigurationSummary,
     DbConfigurationVersion,
 )
-from app.services.ecr.model import RefinedDocument, ReportableCondition
+from app.services.ecr.model import RefinedDocument
 from app.services.testing import InlineTestingResult
 from tests.unit.conftest import create_mock_systems, get_mock_system_id_by_name
 

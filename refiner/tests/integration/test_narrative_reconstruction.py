@@ -1,10 +1,12 @@
 from pathlib import Path
 
 import pytest
+from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.eicr.loader import load_spec
 from lxml import etree
 from lxml.etree import _Element
 
-from app.services.ecr.model import HL7_NS, SectionRunResult
+from app.services.ecr.model import SectionRunResult
 from app.services.ecr.narrative.constants import RECONSTRUCTED_EMPTY_MESSAGE
 from app.services.ecr.narrative.reconstruction import (
     ReconstructedNarrative,
@@ -12,7 +14,9 @@ from app.services.ecr.narrative.reconstruction import (
 )
 from app.services.ecr.section.entry_matching import process as entry_rule_refine_section
 from app.services.ecr.section.generic_matching import process as generic_refine_section
-from app.services.ecr.specification import load_spec
+from app.services.ecr.specification.entry_match_rules import (
+    entry_match_rules_for,
+)
 from app.services.terminology import CodeSystemSets
 
 from ..fixtures.loader import load_fixture_str
@@ -36,7 +40,7 @@ def _refine_with_no_matches(section: _Element, loinc: str) -> SectionRunResult:
         return entry_rule_refine_section(
             section=section,
             code_system_sets=CodeSystemSets(),
-            section_specification=load_spec("1.1").sections[loinc],
+            match_rules=entry_match_rules_for(loinc),
             namespaces=HL7_NS,
             narrative_action="reconstruct",
             augmentation_timestamp=_RUN_TS,
@@ -222,6 +226,7 @@ _RECONSTRUCTABLE_FIXTURES: list[tuple[str, str]] = [
     ("medications", "10160-0"),
     ("admission_medications", "42346-7"),
     ("plan_of_treatment_all_kinds", "18776-5"),
+    ("past_medical_history", "11450-4"),
 ]
 
 

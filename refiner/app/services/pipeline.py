@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from dibbs_ecr.rr import JurisdictionReportableConditions
+from dibbs_ecr.rr.reportability import get_reportable_conditions_by_jurisdiction
 from lxml import etree
 
 from app.services.conditions.parsing import extract_uuid_from_canonical_url
@@ -15,7 +17,7 @@ from .ecr.augment import (
     create_augmentation_run,
     update_rr_eicr_external_document_reference,
 )
-from .ecr.model import JurisdictionReportableConditions, RRRefinementPlan
+from .ecr.model import RRRefinementPlan
 from .ecr.refine import (
     create_eicr_refinement_plan,
     create_rr_refinement_plan,
@@ -24,7 +26,6 @@ from .ecr.refine import (
     refine_eicr,
     refine_rr,
 )
-from .ecr.reportability import get_reportable_conditions_by_jurisdiction
 from .format import format_xml_document_for_display
 from .terminology import ProcessedConfiguration
 

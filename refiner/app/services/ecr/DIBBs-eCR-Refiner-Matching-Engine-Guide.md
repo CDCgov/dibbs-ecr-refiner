@@ -4,11 +4,11 @@ This document explains how the matching engine works, how rules are structured a
 
 ## The two engines
 
-Sections go through one of two matching engines, selected by the dispatcher in `section/__init__.py` based on whether the section's specification declares `entry_match_rules`:
+For sections configured for refinement, `process_section` in `section/__init__.py` selects one of two matching engines. When a section specification is available, the dispatcher looks up its LOINC code with `entry_match_rules_for`. It passes the returned rules to `entry_matching.process` if the list is nonempty and `code_system_sets is not None`. Otherwise it calls `generic_matching.process`.
 
 1. **`entry_matching`**: IG-driven. Uses ordered rules with templateId-scoped xpaths to find specific coded elements within specific clinical statement templates. Supports intra-entry pruning (removing non-matching containers within a preserved entry) or whole-entry preservation depending on the rule. Used for Problems, Results, Immunizations, Vital Signs, Social History, Plan of Treatment, and others.
 
-2. **`generic_matching`**: Unscoped fallback. Scans all `code`, `value`, and `translation` elements across all entries, preserves entries that contain a match, and does entry-level pruning only (no intra-entry pruning). Used for sections with no IG-verified structural rules — Chief Complaint, History of Present Illness, and others.
+2. **`generic_matching`**: Unscoped fallback. Scans all `code`, `value`, and `translation` elements across all entries, preserves entries that contain a match, and does entry-level pruning only (no intra-entry pruning). The Refiner handles sections listed in `NARRATIVE_ONLY_SECTIONS`, such as Chief Complaint, before calling the dispatcher.
 
 > [!IMPORTANT]
 > It's important to understand **where** the matching engine can and cannot search when debugging whether or not it is working as expected. `generic_matching` will only look inside the elements **and** attributes listed in the script. Likewise, `entry_matching` will match in the locations that are added to the rules. If you need to match something that is not exactly standard; that is unique, it's important to understand the trade offs involved in creating a rule that looks in a very specific, non-standard way. We will develop this further below but it's important to highlight as we dig in to this more.
@@ -129,19 +129,16 @@ If the rule is missing or wrong, check the IG volume for the section:
 - What element does the IG say SHALL or SHOULD carry the condition-relevant code?
 - Is there a CONF citation you can reference in the rule comment?
 
-### Step 6: Check that the rule is wired into the catalog
+### Step 6: Check the rule lookup for the section's LOINC code
 
-New `_*_MATCH_RULES` lists need to be connected in `specification/catalog.py`. Verify that the section's `SectionSpecification` references your rule list:
+Register the list in `entry_match_rules_for` in `specification/entry_match_rules.py`. For example, the Problem section uses this case inside `match loinc_code`:
 
 ```python
-SectionSpecification(
-    loinc_code="11450-4",
-    ...
-    entry_match_rules=_PROBLEM_MATCH_RULES,
-)
+case "11450-4":
+    return _PROBLEM_MATCH_RULES
 ```
 
-If `entry_match_rules` is absent or `None`, `process_section` routes to `generic_matching` instead of `entry_matching`.
+The lookup returns an empty list for an unregistered LOINC. The shared catalog in `dibbs_ecr.eicr` supplies section metadata, and the Refiner owns the rule list and its evaluation order.
 
 ## Adding a new rule
 
@@ -197,10 +194,10 @@ The default path-based pruner in `generic_matching` walks ancestor chains from t
 
 | File                                 | Purpose                                                                          |
 | ------------------------------------ | -------------------------------------------------------------------------------- |
-| `specification/entry_match_rules.py` | All `_*_MATCH_RULES` lists with inline CONF citations and tier rationale         |
-| `specification/catalog.py`           | Wires rule lists into `SectionSpecification` objects; the dispatcher reads these |
+| `specification/entry_match_rules.py` | Ordered rule lists, CONF citations, and the LOINC lookup `entry_match_rules_for` |
+| `dibbs_ecr.eicr`                     | Shared `SectionSpecification`, `EICRSpecification`, and `_SECTION_CATALOG` |
 | `specification/loader.py`            | Detects eICR version from document; assembles the full spec for a version        |
 | `section/entry_matching.py`          | Rule evaluation engine--`_try_match_entry` is the core loop                      |
 | `section/generic_matching.py`        | Unscoped fallback engine                                                         |
-| `section/__init__.py`                | Dispatcher--picks engine based on whether `entry_match_rules` is set             |
+| `section/__init__.py`                | Looks up rules by section LOINC and dispatches using the available code sets     |
 | `model.py`                           | `EntryMatchRule` dataclass — field definitions and semantics                     |

@@ -1,6 +1,7 @@
 import uuid
 
 import pytest
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 
 from app.services.ecr.augment import (
@@ -16,7 +17,6 @@ from app.services.ecr.augment import (
     create_augmentation_run,
     update_rr_eicr_external_document_reference,
 )
-from app.services.ecr.model import HL7_NS
 
 # NOTE:
 # HELPERS

@@ -20,13 +20,13 @@ from fnmatch import fnmatchcase
 from pathlib import Path
 from zipfile import ZipFile
 
+from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.eicr.loader import load_spec
+from dibbs_ecr.vocab import OID_TO_SYSTEM_KEY_MAP
 from lxml import etree
 
 from app.core.models.types import XMLFiles
-from app.services.ecr.model import HL7_NS
 from app.services.ecr.section import process_section
-from app.services.ecr.specification import load_spec
-from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP
 from app.services.pipeline import (
     RefinementContext,
     create_augmentation_run_from_xml_files,

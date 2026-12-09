@@ -37,13 +37,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@v4.4.1
 
       - name: Build image locally (no push)
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@v7.4.0
         with:
           context: .
           file: ${{ matrix.image.dockerfile }}
@@ -52,41 +52,63 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # Trivy runs from its container image rather than aquasecurity/trivy-action:
+      # the lockfile check can't read aquasecurity repos from Actions
+      # (github/gh-actions-lock#274). The runner mounts the workspace and the
+      # Docker socket, so Trivy sees the image loaded above, and HOME persists
+      # between steps, so the later steps reuse the vulnerability DB the first
+      # one downloads. Bump the tag and digest together
+      # (`docker buildx imagetools inspect aquasec/trivy:<tag>`).
+      #
+      # Severities match what trivy-action did. The SARIF report covers every
+      # severity: trivy-action ignored `severity` for SARIF output unless
+      # limit-severities-for-sarif was set. The JSON report for the PR comment
+      # uses TRIVY_SEVERITY. The table step has no flag, so Trivy reads
+      # TRIVY_SEVERITY from the workflow env, which the runner passes into the
+      # container.
       - name: Run Trivy vulnerability scanner (SARIF)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        uses: docker://aquasec/trivy:0.70.0@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e
         with:
-          image-ref: local-scan/${{ matrix.image.name }}:${{ github.sha }}
-          format: "sarif"
-          output: "trivy-${{ matrix.image.name }}-results.sarif"
-          severity: ${{ env.TRIVY_SEVERITY }}
-          ignore-unfixed: true
-          timeout: "10m"
+          args: >-
+            image
+            --format sarif
+            --output trivy-${{ matrix.image.name }}-results.sarif
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+            --ignore-unfixed
+            --timeout 10m
+            local-scan/${{ matrix.image.name }}:${{ github.sha }}
 
       - name: Run Trivy vulnerability scanner (JSON for PR comment)
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        uses: docker://aquasec/trivy:0.70.0@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e
         with:
-          image-ref: local-scan/${{ matrix.image.name }}:${{ github.sha }}
-          format: "json"
-          output: "trivy-${{ matrix.image.name }}-results.json"
-          severity: ${{ env.TRIVY_SEVERITY }}
-          ignore-unfixed: true
-          timeout: "10m"
+          args: >-
+            image
+            --skip-db-update
+            --format json
+            --output trivy-${{ matrix.image.name }}-results.json
+            --severity ${{ env.TRIVY_SEVERITY }}
+            --ignore-unfixed
+            --timeout 10m
+            local-scan/${{ matrix.image.name }}:${{ github.sha }}
 
       - name: Display Trivy results as table
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        uses: docker://aquasec/trivy:0.70.0@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e
         with:
-          image-ref: local-scan/${{ matrix.image.name }}:${{ github.sha }}
-          format: "table"
+          args: >-
+            image
+            --skip-db-update
+            --format table
+            local-scan/${{ matrix.image.name }}:${{ github.sha }}
 
       - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v4
+        uses: github/codeql-action/upload-sarif@v4.39.5
         if: always()
         with:
           sarif_file: "trivy-${{ matrix.image.name }}-results.sarif"
           category: "pr-scan-${{ matrix.image.name }}"
 
       - name: Upload JSON results as artifact
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         if: always()
         with:
           name: trivy-results-${{ matrix.image.name }}
@@ -113,16 +135,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
 
       - name: Download scan results
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@v8.0.2
         with:
           pattern: trivy-results-*
           merge-multiple: true
 
       - name: PR Security Summary with Details
-        uses: actions/github-script@v9
+        uses: actions/github-script@v9.0.0
         with:
           script: |
             const script = require('./.github/vulnerabilities/security-summary.js');

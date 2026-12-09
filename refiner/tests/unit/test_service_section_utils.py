@@ -1,15 +1,15 @@
+from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.vocab import SNOMED_OID
 from lxml import etree
 from lxml.etree import _Element
 
 from app.core.models.terminology import Coding
-from app.services.ecr.model import HL7_NS
 from app.services.ecr.narrative.reconstruction import reconstruct_narrative
 from app.services.ecr.section.utils import (
     _index_narrative_display_ids,
     _resolve_reference_display,
     enrich_surviving_entries,
 )
-from app.services.ecr.specification.constants import SNOMED_OID
 from app.services.terminology import CodeSystemSets
 
 _NSDECL = 'xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"'

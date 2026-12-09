@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Final
 
+from dibbs_ecr.vocab import CODE_SYSTEM_DISPLAY_NAMES
 from lxml import etree
 from lxml.etree import _Element
 
@@ -12,11 +13,12 @@ if TYPE_CHECKING:
     from app.services.terminology import CodeSystemSets
 
 
+from dibbs_ecr.cda import NamespaceMap
+
 from app.services.format import remove_element
 
 from ..model import (
     EntryMatchRule,
-    NamespaceMap,
     SectionRunResult,
 )
 from ..narrative import (
@@ -24,7 +26,6 @@ from ..narrative import (
     replace_narrative_with_reconstruction,
     replace_narrative_with_removal_notice,
 )
-from ..specification.constants import CODE_SYSTEM_DISPLAY_NAMES
 
 # NOTE:
 # NAMESPACE CONSTANTS

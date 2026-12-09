@@ -8,17 +8,18 @@ Fixtures follow the shapes in the data science uncoded-frequency analysis
 from collections import defaultdict
 
 import pytest
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 from lxml.etree import _Element
 
-from app.services.ecr.model import HL7_NS, SectionOutcome
+from app.services.ecr.model import SectionOutcome
 from app.services.ecr.narrative.constants import (
     PROVENANCE_OUTCOME_NOTES,
     UNCODED_SUBJECT_PLACEHOLDER,
 )
 from app.services.ecr.refine import create_eicr_refinement_plan, refine_eicr
 from app.services.ecr.section.entry_matching import process
-from app.services.ecr.specification import load_spec
+from app.services.ecr.specification.entry_match_rules import entry_match_rules_for
 from app.services.terminology import (
     CodeSystemKey,
     CodeSystemSets,
@@ -56,11 +57,6 @@ UNMATCHED_SNOMED = "38341003"
 MATCHED_SNOMED = "840539006"
 
 TIMESTAMP = "20261130090000"
-
-
-@pytest.fixture(scope="module")
-def spec():
-    return load_spec("3.1.1")
 
 
 def _code_system_sets(codes_by_system: dict[str, list[str]]) -> CodeSystemSets:
@@ -137,11 +133,11 @@ def _entry_ids(section: _Element) -> list[str]:
     ]
 
 
-def _run(section: _Element, spec, loinc: str, **kwargs):
+def _run(section: _Element, loinc: str, **kwargs):
     return process(
         section=section,
         code_system_sets=CODES,
-        section_specification=spec.sections[loinc],
+        match_rules=entry_match_rules_for(loinc),
         namespaces=HL7_NS,
         augmentation_timestamp=TIMESTAMP,
         **kwargs,
@@ -157,19 +153,19 @@ def _text(section: _Element) -> str:
 # =============================================================================
 
 
-def test_remove_is_the_default_and_drops_uncoded_entries(spec) -> None:
+def test_remove_is_the_default_and_drops_uncoded_entries() -> None:
     section = _section(
         MEDICATIONS,
         _medication(_coded_rxnorm(MATCHED_RXNORM), "matched")
         + _medication(_uncoded_rxnorm(), "uncoded"),
     )
 
-    _run(section, spec, MEDICATIONS)
+    _run(section, MEDICATIONS)
 
     assert _entry_ids(section) == ["matched"]
 
 
-def test_keep_retains_uncoded_entries_but_still_refines_coded_ones(spec) -> None:
+def test_keep_retains_uncoded_entries_but_still_refines_coded_ones() -> None:
     section = _section(
         MEDICATIONS,
         _medication(_coded_rxnorm(MATCHED_RXNORM), "matched")
@@ -177,24 +173,24 @@ def test_keep_retains_uncoded_entries_but_still_refines_coded_ones(spec) -> None
         + _medication(_uncoded_rxnorm(), "uncoded"),
     )
 
-    result = _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    result = _run(section, MEDICATIONS, uncoded_action="keep")
 
     assert _entry_ids(section) == ["matched", "uncoded"]
     assert result.matches_found is True
 
 
-def test_a_code_from_the_null_flavor_code_system_is_not_a_code(spec) -> None:
+def test_a_code_from_the_null_flavor_code_system_is_not_a_code() -> None:
     section = _section(
         MEDICATIONS,
         _medication(f'<code code="OTH" codeSystem="{NULL_FLAVOR_OID}"/>', "oth"),
     )
 
-    _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    _run(section, MEDICATIONS, uncoded_action="keep")
 
     assert _entry_ids(section) == ["oth"]
 
 
-def test_an_ndc_only_medication_is_uncoded(spec) -> None:
+def test_an_ndc_only_medication_is_uncoded() -> None:
     # the report's Immunizations example: OTH primary, NDC translation. no
     # configuration can hold an NDC, so refinement could never judge this
     section = _section(
@@ -209,19 +205,19 @@ def test_an_ndc_only_medication_is_uncoded(spec) -> None:
         ),
     )
 
-    _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    _run(section, MEDICATIONS, uncoded_action="keep")
 
     assert _entry_ids(section) == ["ndc-only"]
 
 
-def test_a_local_code_is_uncoded(spec) -> None:
+def test_a_local_code_is_uncoded() -> None:
     section = _section(
         MEDICATIONS,
         _medication(f'<code code="12345" codeSystem="{LOCAL_OID}"/>', "local")
         + _medication('<code code="12345"/>', "no-system"),
     )
 
-    _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    _run(section, MEDICATIONS, uncoded_action="keep")
 
     assert _entry_ids(section) == ["local", "no-system"]
 
@@ -237,7 +233,7 @@ def _procedure(code: str, entry_id: str) -> str:
     """
 
 
-def test_a_translation_no_rule_reads_is_not_judged(spec) -> None:
+def test_a_translation_no_rule_reads_is_not_judged() -> None:
     # Procedures' rules have no `translation_xpath`, so matching never reads
     # these -- whatever code they hold, the configuration could not judge it.
     # the translation matching issue would make the SNOMED one judgeable
@@ -262,12 +258,12 @@ def test_a_translation_no_rule_reads_is_not_judged(spec) -> None:
         + _procedure('<code nullFlavor="UNK"/>', "uncoded"),
     )
 
-    _run(section, spec, PROCEDURES, uncoded_action="keep")
+    _run(section, PROCEDURES, uncoded_action="keep")
 
     assert _entry_ids(section) == ["snomed-translation", "cpt-translation", "uncoded"]
 
 
-def test_a_judgeable_translation_judges_a_null_flavored_primary(spec) -> None:
+def test_a_judgeable_translation_judges_a_null_flavored_primary() -> None:
     # case B: the rule reads this translation, so the configuration said no
     section = _section(
         MEDICATIONS,
@@ -281,12 +277,12 @@ def test_a_judgeable_translation_judges_a_null_flavored_primary(spec) -> None:
         ),
     )
 
-    _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    _run(section, MEDICATIONS, uncoded_action="keep")
 
     assert _entry_ids(section) == []
 
 
-def test_a_judgeable_translation_judges_a_local_primary(spec) -> None:
+def test_a_judgeable_translation_judges_a_local_primary() -> None:
     # case E: the RxNorm translation is read by the rule, so it was judged
     section = _section(
         MEDICATIONS,
@@ -300,12 +296,12 @@ def test_a_judgeable_translation_judges_a_local_primary(spec) -> None:
         ),
     )
 
-    _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    _run(section, MEDICATIONS, uncoded_action="keep")
 
     assert _entry_ids(section) == []
 
 
-def test_a_match_on_the_code_alone_is_not_also_uncoded(spec) -> None:
+def test_a_match_on_the_code_alone_is_not_also_uncoded() -> None:
     # Medications looks codes up by value, so a local code spelled like a
     # configured one matches -- and a match is never "kept uncoded"
     section = _section(
@@ -315,7 +311,7 @@ def test_a_match_on_the_code_alone_is_not_also_uncoded(spec) -> None:
         ),
     )
 
-    _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    _run(section, MEDICATIONS, uncoded_action="keep")
 
     comments = [
         c.text for c in section.iter() if isinstance(c, etree._Comment) and c.text
@@ -339,7 +335,7 @@ def _planned_lab(indication: str, order_code: str = '<code nullFlavor="UNK"/>') 
     """
 
 
-def test_a_judgeable_indication_speaks_for_an_uncoded_order(spec) -> None:
+def test_a_judgeable_indication_speaks_for_an_uncoded_order() -> None:
     section = _section(
         PLAN_OF_TREATMENT,
         _planned_lab(
@@ -347,7 +343,7 @@ def test_a_judgeable_indication_speaks_for_an_uncoded_order(spec) -> None:
         ),
     )
 
-    _run(section, spec, PLAN_OF_TREATMENT, uncoded_action="keep")
+    _run(section, PLAN_OF_TREATMENT, uncoded_action="keep")
 
     assert _entry_ids(section) == []
 
@@ -356,7 +352,7 @@ def test_a_judgeable_indication_speaks_for_an_uncoded_order(spec) -> None:
     ("uncoded_action", "expected"), [("keep", ["order"]), ("remove", [])]
 )
 def test_a_locally_coded_order_is_judged_by_its_own_code(
-    spec, uncoded_action: str, expected: list[str]
+    uncoded_action: str, expected: list[str]
 ) -> None:
     # the order's local code claims it before the Indication rule runs, so
     # matching never reads the configured Indication -- and detection follows
@@ -368,23 +364,23 @@ def test_a_locally_coded_order_is_judged_by_its_own_code(
         ),
     )
 
-    _run(section, spec, PLAN_OF_TREATMENT, uncoded_action=uncoded_action)
+    _run(section, PLAN_OF_TREATMENT, uncoded_action=uncoded_action)
 
     assert _entry_ids(section) == expected
 
 
-def test_an_order_with_a_local_indication_is_uncoded(spec) -> None:
+def test_an_order_with_a_local_indication_is_uncoded() -> None:
     section = _section(
         PLAN_OF_TREATMENT,
         _planned_lab(f'<value xsi:type="CD" code="flu" codeSystem="{LOCAL_OID}"/>'),
     )
 
-    _run(section, spec, PLAN_OF_TREATMENT, uncoded_action="keep")
+    _run(section, PLAN_OF_TREATMENT, uncoded_action="keep")
 
     assert _entry_ids(section) == ["order"]
 
 
-def test_an_entry_no_rule_describes_is_not_uncoded(spec) -> None:
+def test_an_entry_no_rule_describes_is_not_uncoded() -> None:
     # no manufacturedMaterial at all: a structure the rules do not cover,
     # which is different from an entry that has no code
     section = _section(
@@ -397,7 +393,7 @@ def test_an_entry_no_rule_describes_is_not_uncoded(spec) -> None:
         """,
     )
 
-    _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    _run(section, MEDICATIONS, uncoded_action="keep")
 
     assert _entry_ids(section) == []
 
@@ -438,7 +434,7 @@ def _result_codes(section: _Element) -> list[str]:
     ]
 
 
-def test_an_uncoded_result_survives_beside_a_matched_sibling(spec) -> None:
+def test_an_uncoded_result_survives_beside_a_matched_sibling() -> None:
     section = _section(
         RESULTS,
         _results_entry(
@@ -452,14 +448,14 @@ def test_an_uncoded_result_survives_beside_a_matched_sibling(spec) -> None:
         ),
     )
 
-    _run(section, spec, RESULTS, uncoded_action="keep")
+    _run(section, RESULTS, uncoded_action="keep")
 
     # the unmatched coded component is pruned; the uncoded one is not
     assert _result_codes(section) == [MATCHED_LOINC]
     assert len(section.findall(".//hl7:component/hl7:observation", HL7_NS)) == 2
 
 
-def test_a_free_text_value_on_a_coded_test_is_not_uncoded(spec) -> None:
+def test_a_free_text_value_on_a_coded_test_is_not_uncoded() -> None:
     # the report counts a lab with an ST value as uncoded. the refiner
     # matches on the test's LOINC, so it is coded here -- and unmatched
     section = _section(
@@ -471,7 +467,7 @@ def test_a_free_text_value_on_a_coded_test_is_not_uncoded(spec) -> None:
         ),
     )
 
-    _run(section, spec, RESULTS, uncoded_action="keep")
+    _run(section, RESULTS, uncoded_action="keep")
 
     assert section.findall("hl7:entry", HL7_NS) == []
 
@@ -486,7 +482,7 @@ def _problem(value: str) -> str:
     """
 
 
-def test_an_uncoded_problem_survives_beside_a_coded_unmatched_one(spec) -> None:
+def test_an_uncoded_problem_survives_beside_a_coded_unmatched_one() -> None:
     section = _section(
         PROBLEMS,
         f"""
@@ -500,7 +496,7 @@ def test_an_uncoded_problem_survives_beside_a_coded_unmatched_one(spec) -> None:
         """,
     )
 
-    _run(section, spec, PROBLEMS, uncoded_action="keep")
+    _run(section, PROBLEMS, uncoded_action="keep")
 
     values = section.findall(
         ".//hl7:entryRelationship/hl7:observation/hl7:value", HL7_NS
@@ -547,7 +543,7 @@ def _diagnosis_values(section: _Element) -> list[str | None]:
     [("keep", [UNMATCHED_SNOMED, "OTH"]), ("remove", [])],
 )
 def test_an_uncoded_diagnosis_keeps_its_encounter_diagnosis_act(
-    spec, uncoded_action: str, expected: list[str]
+    uncoded_action: str, expected: list[str]
 ) -> None:
     # the act is one container, so keeping its uncoded diagnosis keeps the
     # unmatched SNOMED one beside it
@@ -559,7 +555,7 @@ def test_an_uncoded_diagnosis_keeps_its_encounter_diagnosis_act(
         ),
     )
 
-    _run(section, spec, ENCOUNTERS, uncoded_action=uncoded_action)
+    _run(section, ENCOUNTERS, uncoded_action=uncoded_action)
 
     assert _diagnosis_values(section) == expected
 
@@ -576,7 +572,7 @@ def test_an_uncoded_diagnosis_keeps_its_encounter_diagnosis_act(
         ),
     ],
 )
-def test_a_result_no_rule_could_match_is_uncoded(spec, value: str) -> None:
+def test_a_result_no_rule_could_match_is_uncoded(value: str) -> None:
     section = _section(
         RESULTS,
         _results_entry(
@@ -586,12 +582,12 @@ def test_a_result_no_rule_could_match_is_uncoded(spec, value: str) -> None:
         ),
     )
 
-    _run(section, spec, RESULTS, uncoded_action="keep")
+    _run(section, RESULTS, uncoded_action="keep")
 
     assert len(section.findall(".//hl7:component/hl7:observation", HL7_NS)) == 1
 
 
-def test_a_result_is_judged_through_its_organism_value(spec) -> None:
+def test_a_result_is_judged_through_its_organism_value() -> None:
     # unknown test code, but a SNOMED organism -- one statement, and judgeable
     section = _section(
         RESULTS,
@@ -605,7 +601,7 @@ def test_a_result_is_judged_through_its_organism_value(spec) -> None:
         ),
     )
 
-    _run(section, spec, RESULTS, uncoded_action="keep")
+    _run(section, RESULTS, uncoded_action="keep")
 
     assert section.findall("hl7:entry", HL7_NS) == []
 
@@ -615,12 +611,10 @@ def test_a_result_is_judged_through_its_organism_value(spec) -> None:
 # =============================================================================
 
 
-def test_only_uncoded_survivors_keep_the_section_out_of_the_no_match_branch(
-    spec,
-) -> None:
+def test_only_uncoded_survivors_keep_the_section_out_of_the_no_match_branch() -> None:
     section = _section(MEDICATIONS, _medication(_uncoded_rxnorm(), "uncoded"))
 
-    result = _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    result = _run(section, MEDICATIONS, uncoded_action="keep")
 
     assert result.matches_found is False
     assert result.narrative_disposition == "retained"
@@ -629,7 +623,7 @@ def test_only_uncoded_survivors_keep_the_section_out_of_the_no_match_branch(
     assert section.get("nullFlavor") is None
 
 
-def test_keep_on_match_removes_the_narrative_when_only_uncoded_survive(spec) -> None:
+def test_keep_on_match_removes_the_narrative_when_only_uncoded_survive() -> None:
     section = _section(
         MEDICATIONS,
         _medication(_uncoded_rxnorm(), "uncoded"),
@@ -638,7 +632,6 @@ def test_keep_on_match_removes_the_narrative_when_only_uncoded_survive(spec) -> 
 
     result = _run(
         section,
-        spec,
         MEDICATIONS,
         uncoded_action="keep",
         narrative_action="keep_on_match",
@@ -654,7 +647,7 @@ def test_keep_on_match_removes_the_narrative_when_only_uncoded_survive(spec) -> 
     assert "preserved" in _text(section)
 
 
-def test_remove_narrative_inlines_only_the_kept_uncoded_entries(spec) -> None:
+def test_remove_narrative_inlines_only_the_kept_uncoded_entries() -> None:
     matched = f"""
       <code code="{MATCHED_RXNORM}" codeSystem="{RXNORM_OID}">
         <originalText><reference value="#med2"/></originalText>
@@ -669,7 +662,7 @@ def test_remove_narrative_inlines_only_the_kept_uncoded_entries(spec) -> None:
         ),
     )
 
-    _run(section, spec, MEDICATIONS, uncoded_action="keep", narrative_action="remove")
+    _run(section, MEDICATIONS, uncoded_action="keep", narrative_action="remove")
 
     references = section.findall(".//hl7:originalText/hl7:reference", HL7_NS)
     # the matched entry keeps its code, so it is left as it always was
@@ -681,9 +674,7 @@ def test_remove_narrative_inlines_only_the_kept_uncoded_entries(spec) -> None:
 # =============================================================================
 
 
-def test_reconstruction_names_an_uncoded_entry_from_its_narrative_reference(
-    spec,
-) -> None:
+def test_reconstruction_names_an_uncoded_entry_from_its_narrative_reference() -> None:
     section = _section(
         MEDICATIONS,
         _medication(_uncoded_rxnorm(), "uncoded"),
@@ -692,7 +683,6 @@ def test_reconstruction_names_an_uncoded_entry_from_its_narrative_reference(
 
     result = _run(
         section,
-        spec,
         MEDICATIONS,
         uncoded_action="keep",
         narrative_action="reconstruct",
@@ -703,7 +693,7 @@ def test_reconstruction_names_an_uncoded_entry_from_its_narrative_reference(
     assert "metoprolol succinate-XL 75 mg" in _text(section)
 
 
-def test_reconstruction_placeholds_an_uncoded_entry_with_no_text(spec) -> None:
+def test_reconstruction_placeholds_an_uncoded_entry_with_no_text() -> None:
     # the report's PoT Planned Procedure example: UNK, no narrative link
     section = _section(
         PLAN_OF_TREATMENT,
@@ -719,7 +709,6 @@ def test_reconstruction_placeholds_an_uncoded_entry_with_no_text(spec) -> None:
 
     _run(
         section,
-        spec,
         PLAN_OF_TREATMENT,
         uncoded_action="keep",
         narrative_action="reconstruct",
@@ -728,10 +717,10 @@ def test_reconstruction_placeholds_an_uncoded_entry_with_no_text(spec) -> None:
     assert UNCODED_SUBJECT_PLACEHOLDER in _text(section)
 
 
-def test_provenance_comment_marks_the_kept_uncoded_entry(spec) -> None:
+def test_provenance_comment_marks_the_kept_uncoded_entry() -> None:
     section = _section(MEDICATIONS, _medication(_uncoded_rxnorm(), "uncoded"))
 
-    _run(section, spec, MEDICATIONS, uncoded_action="keep")
+    _run(section, MEDICATIONS, uncoded_action="keep")
 
     comments = [
         c.text for c in section.iter() if isinstance(c, etree._Comment) and c.text
@@ -871,7 +860,7 @@ def test_no_matches_with_reconstruction_reports_a_reconstruction() -> None:
     )
 
 
-def test_a_null_flavor_system_code_placeholds_rather_than_rendering_oth(spec) -> None:
+def test_a_null_flavor_system_code_placeholds_rather_than_rendering_oth() -> None:
     section = _section(
         MEDICATIONS,
         _medication(f'<code code="OTH" codeSystem="{NULL_FLAVOR_OID}"/>', "oth"),
@@ -879,7 +868,6 @@ def test_a_null_flavor_system_code_placeholds_rather_than_rendering_oth(spec) ->
 
     _run(
         section,
-        spec,
         MEDICATIONS,
         uncoded_action="keep",
         narrative_action="reconstruct",
