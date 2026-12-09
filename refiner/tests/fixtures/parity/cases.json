@@ -874,6 +874,70 @@
           }
         ]
       }
+    },
+    {
+      "fixture": "vital_signs",
+      "loinc": "8716-3",
+      "versions": ["3.1", "3.1.1"],
+      "code_system_sets": {
+        "loinc": [
+          {
+            "code": "8716-3",
+            "system_oid": "2.16.840.1.113883.6.1"
+          },
+          {
+            "code": "8480-6",
+            "display": "SYSTOLIC BLOOD PRESSURE",
+            "system_oid": "2.16.840.1.113883.6.1"
+          },
+          {
+            "code": "8462-4",
+            "display": "DIASTOLIC BLOOD PRESSURE",
+            "system_oid": "2.16.840.1.113883.6.1"
+          },
+          {
+            "code": "8867-4",
+            "display": "HEART RATE",
+            "system_oid": "2.16.840.1.113883.6.1"
+          },
+          {
+            "code": "8310-5",
+            "display": "BODY TEMPERATURE",
+            "system_oid": "2.16.840.1.113883.6.1"
+          },
+          {
+            "code": "9279-1",
+            "display": "RESPIRATORY RATE",
+            "system_oid": "2.16.840.1.113883.6.1"
+          },
+          {
+            "code": "8302-2",
+            "display": "HEIGHT",
+            "system_oid": "2.16.840.1.113883.6.1"
+          },
+          {
+            "code": "3141-9",
+            "display": "WEIGHT",
+            "system_oid": "2.16.840.1.113883.6.1"
+          },
+          {
+            "code": "39156-5",
+            "display": "BODY MASS INDEX",
+            "system_oid": "2.16.840.1.113883.6.1"
+          },
+          {
+            "code": "2710-2",
+            "display": "OXYGEN SATURATION",
+            "system_oid": "2.16.840.1.113883.6.1"
+          }
+        ],
+        "other": [
+          {
+            "code": "completed",
+            "system_oid": "Other"
+          }
+        ]
+      }
     }
   ]
 }
