@@ -155,7 +155,11 @@ def test_reconstruct_problems_ignores_priority_preference_refr():
     )
 
 
-ADMISSION_DIAGNOSTICS_SECTION =  load_section("admissions_problems_with_two_observations")
+ADMISSION_DIAGNOSTICS_SECTION = load_section(
+    "admissions_problems_with_two_observations"
+)
+
+
 def test_reconstruct_admissions_captures_both_blocks():
     blocks = reconstruct_admissions(parse_element(ADMISSION_DIAGNOSTICS_SECTION))
     assert len(blocks) == 2
@@ -174,11 +178,9 @@ def test_reconstruct_admissions_captures_both_blocks():
 
     for block in blocks:
         assert block.context == {
-        "Status": "active",
-        "Date(s)": "2009-03-03 onward",
-    }
-
-
+            "Status": "active",
+            "Date(s)": "2009-03-03 onward",
+        }
 
 
 _PAST_MEDICAL_HISTORY_SECTION = load_section("past_medical_history")

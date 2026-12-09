@@ -168,6 +168,7 @@ def reconstruct_problems(section: _Element) -> list[Block]:
 
     return blocks
 
+
 def reconstruct_admissions(section: _Element) -> list[Block]:
     """
     Reconstruct the Admissions section as one block per concern.
@@ -335,7 +336,6 @@ def reconstruct_past_medical_history(section: _Element) -> list[Block]:
         anchor_xpath="hl7:entry/hl7:observation",
         fields=PROBLEM_FIELDS,
     )
-
 
 
 # NOTE:

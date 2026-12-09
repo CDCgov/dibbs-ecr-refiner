@@ -5,7 +5,11 @@
     {
       "fixture": "all_sections_covid_influenza",
       "reportable_conditions": {
-        "UT": ["43692000", "541131000124102", "840539006"]
+        "UT": [
+          "43692000",
+          "541131000124102",
+          "840539006"
+        ]
       },
       "scenarios": [
         {
@@ -29,8 +33,13 @@
     {
       "fixture": "covid_influenza_v1_1",
       "reportable_conditions": {
-        "JDDH": ["772828001"],
-        "SDDH": ["772828001", "840539006"]
+        "JDDH": [
+          "772828001"
+        ],
+        "SDDH": [
+          "772828001",
+          "840539006"
+        ]
       },
       "scenarios": [
         {
@@ -62,7 +71,9 @@
     {
       "fixture": "zika_v3_1_1",
       "reportable_conditions": {
-        "SDDH": ["3928002"]
+        "SDDH": [
+          "3928002"
+        ]
       },
       "scenarios": [
         {
@@ -78,8 +89,14 @@
     {
       "fixture": "multi_condition_multi_covid",
       "reportable_conditions": {
-        "JDDH": ["772828001"],
-        "SDDH": ["186747009", "772828001", "840539006"]
+        "JDDH": [
+          "772828001"
+        ],
+        "SDDH": [
+          "186747009",
+          "772828001",
+          "840539006"
+        ]
       },
       "scenarios": [
         {
@@ -111,7 +128,11 @@
     {
       "fixture": "all_sections_v3_1_1",
       "reportable_conditions": {
-        "SDDH": ["43692000", "541131000124102", "840539006"]
+        "SDDH": [
+          "43692000",
+          "541131000124102",
+          "840539006"
+        ]
       },
       "scenarios": [
         {
@@ -135,8 +156,13 @@
     {
       "fixture": "covid_influenza_v1_1_zip",
       "reportable_conditions": {
-        "JDDH": ["772828001"],
-        "SDDH": ["772828001", "840539006"]
+        "JDDH": [
+          "772828001"
+        ],
+        "SDDH": [
+          "772828001",
+          "840539006"
+        ]
       },
       "scenarios": [
         {
@@ -168,7 +194,9 @@
     {
       "fixture": "zika_v3_1_1_zip",
       "reportable_conditions": {
-        "SDDH": ["3928002"]
+        "SDDH": [
+          "3928002"
+        ]
       },
       "scenarios": [
         {
@@ -184,7 +212,11 @@
     {
       "fixture": "all_sections_sddh_zip",
       "reportable_conditions": {
-        "SDDH": ["43692000", "541131000124102", "840539006"]
+        "SDDH": [
+          "43692000",
+          "541131000124102",
+          "840539006"
+        ]
       },
       "scenarios": [
         {
@@ -208,7 +240,11 @@
     {
       "fixture": "all_sections_sddh_nonsense_problems_zip",
       "reportable_conditions": {
-        "SDDH": ["43692000", "541131000124102", "840539006"]
+        "SDDH": [
+          "43692000",
+          "541131000124102",
+          "840539006"
+        ]
       },
       "scenarios": [
         {
@@ -232,7 +268,11 @@
     {
       "fixture": "all_sections_test_zip",
       "reportable_conditions": {
-        "TEST": ["43692000", "541131000124102", "840539006"]
+        "TEST": [
+          "43692000",
+          "541131000124102",
+          "840539006"
+        ]
       },
       "scenarios": [
         {

@@ -93,7 +93,6 @@ def process_section(
         else []
     )
 
-
     if match_rules and code_system_sets is not None:
         return _entry_matching.process(
             section=section,
