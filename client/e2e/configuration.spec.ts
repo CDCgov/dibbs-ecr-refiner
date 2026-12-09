@@ -288,6 +288,7 @@ test.describe('Configuration detail flow', () => {
             .getByRole('row')
             .filter({ hasText: 'Chief Complaint' })
             .getByText(chiefComplaintText)
+            .first()
         ).toBeVisible();
 
         await expect(makeAxeBuilder).toHaveNoAxeViolations();
@@ -799,6 +800,50 @@ test.describe('Sections Validation and Error Lifecycle', () => {
     // 5. Dismiss via Input Change
     await narrativeSelect.selectOption('retain');
     await expect(errorAlert).not.toBeVisible();
+  });
+
+  test('should offer uncoded data handling only while coded data is refined', async ({
+    page,
+    makeAxeBuilder,
+  }) => {
+    const sectionRow = page.getByRole('row').filter({ hasText: 'Results' });
+    const uncodedSwitch = sectionRow.getByRole('switch', {
+      name: /uncoded data for/,
+    });
+    const codedDataSwitch = sectionRow.getByRole('switch').nth(1);
+
+    // refined by default, so the setting is offered and defaults to Remove
+    await expect(uncodedSwitch).not.toBeChecked();
+    await expect(sectionRow.getByText('Remove', { exact: true })).toBeVisible();
+    await expect(makeAxeBuilder).toHaveNoAxeViolations();
+
+    // the choice persists across a reload
+    await uncodedSwitch.click();
+    await expect(uncodedSwitch).toBeChecked();
+    await page.reload();
+    await expect(uncodedSwitch).toBeChecked();
+    await expect(sectionRow.getByText('Keep', { exact: true })).toBeVisible();
+
+    // switching coded data to "Keep original" hides it -- retain keeps
+    // everything, so there is nothing for the setting to decide
+    await codedDataSwitch.click();
+    await expect(uncodedSwitch).not.toBeAttached();
+
+    // ...and switching back restores the stored choice
+    await codedDataSwitch.click();
+    await expect(uncodedSwitch).toBeChecked();
+
+    // narrative-only sections have no coded entries to judge
+    const narrativeOnlyRow = page
+      .getByRole('row')
+      .filter({ hasText: 'Chief Complaint' });
+    await expect(
+      narrativeOnlyRow.getByRole('switch', { name: /uncoded data for/ })
+    ).not.toBeAttached();
+    // coded data and uncoded data both
+    await expect(
+      narrativeOnlyRow.getByText('Not applicable for this section')
+    ).toHaveCount(2);
   });
 
   test('should open narrative info modal', async ({ page }) => {

@@ -12,6 +12,7 @@ from .renderers import (
     render_interpretation,
     render_performer,
     render_performer_org,
+    render_subject_concept,
     render_typed_value,
 )
 
@@ -29,6 +30,9 @@ from .renderers import (
 #                @code; hand it to render_interpretation
 #   "concept" -> a CLINICAL coded element rendered "display (System code)";
 #                hand it to render_coded_concept
+#   "subject" -> the concept that names the row; a "concept" that renders the
+#                uncoded placeholder instead of a blank cell. hand it to
+#                `render_subject_concept`
 #   "typed"   -> a polymorphic value element; hand it to render_typed_value
 #                (decides PQ/CD/ST/IVL/PIVL; CD values render as concepts)
 #   "perf"    -> a <performer>; hand it to render_performer (person, else org)
@@ -37,7 +41,15 @@ from .renderers import (
 #   "text"    -> xpath ends at an element; take its text content
 
 type FieldKind = Literal[
-    "attr", "coded", "interp", "concept", "typed", "perf", "perf_org", "text"
+    "attr",
+    "coded",
+    "interp",
+    "concept",
+    "subject",
+    "typed",
+    "perf",
+    "perf_org",
+    "text",
 ]
 
 
@@ -81,6 +93,7 @@ _FIELD_RENDERERS: dict[FieldKind, Callable[[_Element], str]] = {
     "coded": render_code_display,
     "interp": render_interpretation,
     "concept": render_coded_concept,
+    "subject": render_subject_concept,
     "typed": render_typed_value,
     "perf": render_performer,
     "perf_org": render_performer_org,
@@ -179,7 +192,7 @@ _LAB_RESULT_STATUS_VALUE = (
 )
 
 PANEL_FIELDS: list[FieldSpec] = [
-    FieldSpec("Panel name", "hl7:code", "concept"),
+    FieldSpec("Panel name", "hl7:code", "subject"),
     FieldSpec("Date(s)", "hl7:effectiveTime", "typed"),
     FieldSpec("Performer", _PANEL_PERFORMER, "perf_org"),
     # the IG template is a MAY that senders almost never emit, so the column
@@ -210,7 +223,7 @@ SPECIMEN_FIELDS: list[FieldSpec] = [
 # interpretationCode)--reference range is the observationRange value (IVL_PQ), a
 # distinct column so a reader sees the result against its normal range
 RESULT_FIELDS: list[FieldSpec] = [
-    FieldSpec("Test", "hl7:code", "concept"),
+    FieldSpec("Test", "hl7:code", "subject"),
     FieldSpec("Result value", "hl7:value", "typed"),  # PQ, CD, ST — renderer decides
     FieldSpec("Interpretation", "hl7:interpretationCode", "interp"),  # HL7 flag
     # the sender's own <text> ("49 - 135 IU/L") is the last resort: it is an
@@ -240,7 +253,7 @@ CONCERN_FIELDS: list[FieldSpec] = [
 # display-only; the Problem itself (hl7:value) is the concept that surfaces code + system
 PROBLEM_FIELDS: list[FieldSpec] = [
     FieldSpec("Problem Type", "hl7:code", "coded"),
-    FieldSpec("Problem", "hl7:value", "concept"),  # CD by the IG
+    FieldSpec("Problem", "hl7:value", "subject"),  # CD by the IG
     FieldSpec("Date(s)", "hl7:effectiveTime", "typed"),  # onset (low) / resolved (high)
 ]
 
@@ -254,7 +267,7 @@ _MANUFACTURED_MATERIAL_CODE = (
 )
 
 IMMUNIZATION_FIELDS: list[FieldSpec] = [
-    FieldSpec("Immunization", _MANUFACTURED_MATERIAL_CODE, "concept"),
+    FieldSpec("Immunization", _MANUFACTURED_MATERIAL_CODE, "subject"),
     FieldSpec("Date", "hl7:effectiveTime", "typed"),
     FieldSpec("Status", "hl7:statusCode/@code", "attr"),
 ]
@@ -284,7 +297,7 @@ _REASON_FOR_TREATMENT = "hl7:precondition/hl7:criterion/hl7:value"
 # (substanceAdministration: identifier urn:hl7ii:2.16.840.1.113883.10.20.22.4.16:2014-06-09)
 #  template
 MEDICATION_ACTIVITY_FIELDS: list[FieldSpec] = [
-    FieldSpec("Medication", _MANUFACTURED_MATERIAL_CODE, "concept"),
+    FieldSpec("Medication", _MANUFACTURED_MATERIAL_CODE, "subject"),
     FieldSpec("Dose quantity", "hl7:doseQuantity", "typed"),  # monomorphic PQ
     FieldSpec("Supply quantity", _SUPPLY_QUANTITY, "typed"),  # monomorphic PQ
     FieldSpec("Dose frequency", _DOSE_FREQUENCY, "typed"),
@@ -345,14 +358,14 @@ _STATUS = FieldSpec("Status", "hl7:statusCode/@code", "attr")
 _PERFORMER = FieldSpec("Performer", "hl7:performer", "perf")
 
 PLANNED_OBSERVATION_FIELDS: list[FieldSpec] = [
-    FieldSpec("Planned Observation", "hl7:code", "concept"),
+    FieldSpec("Planned Observation", "hl7:code", "subject"),
     FieldSpec("Date", "hl7:effectiveTime", "typed"),
     _STATUS,
     _PERFORMER,
 ]
 
 PLANNED_PROCEDURE_FIELDS: list[FieldSpec] = [
-    FieldSpec("Planned Procedure", "hl7:code", "concept"),
+    FieldSpec("Planned Procedure", "hl7:code", "subject"),
     FieldSpec("Date", "hl7:effectiveTime", "typed"),
     FieldSpec("Target Site", "hl7:targetSiteCode", "concept"),
     FieldSpec("Method", "hl7:methodCode", "concept"),
@@ -361,7 +374,7 @@ PLANNED_PROCEDURE_FIELDS: list[FieldSpec] = [
 ]
 
 PLANNED_ACT_FIELDS: list[FieldSpec] = [
-    FieldSpec("Planned Activity", "hl7:code", "concept"),
+    FieldSpec("Planned Activity", "hl7:code", "subject"),
     FieldSpec("Date", "hl7:effectiveTime", "typed"),
     _STATUS,
     _PERFORMER,
@@ -374,7 +387,7 @@ PLANNED_ACT_FIELDS: list[FieldSpec] = [
 # xsi:type="IVL_TS"). the PIVL_TS split earns its keep there and would only add
 # a perpetually empty column here
 PLANNED_MEDICATION_FIELDS: list[FieldSpec] = [
-    FieldSpec("Planned Medication", _MANUFACTURED_MATERIAL_CODE, "concept"),
+    FieldSpec("Planned Medication", _MANUFACTURED_MATERIAL_CODE, "subject"),
     FieldSpec("Date", "hl7:effectiveTime", "typed"),
     FieldSpec("Dose", "hl7:doseQuantity", "typed"),  # monomorphic PQ
     FieldSpec("Route", "hl7:routeCode", "concept"),
@@ -387,7 +400,7 @@ PLANNED_MEDICATION_FIELDS: list[FieldSpec] = [
 # annotated "typically don't get this", so it stays out until real data shows
 # otherwise
 PLANNED_IMMUNIZATION_FIELDS: list[FieldSpec] = [
-    FieldSpec("Planned Immunization", _MANUFACTURED_MATERIAL_CODE, "concept"),
+    FieldSpec("Planned Immunization", _MANUFACTURED_MATERIAL_CODE, "subject"),
     FieldSpec("Date", "hl7:effectiveTime", "typed"),
     FieldSpec("Dose", "hl7:doseQuantity", "typed"),
     FieldSpec("Route", "hl7:routeCode", "concept"),

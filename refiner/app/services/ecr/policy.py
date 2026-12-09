@@ -17,6 +17,8 @@ from enum import StrEnum
 from app.core.models.configurations import (
     NarrativeAction,
     SectionAction,
+    SectionType,
+    UncodedAction,
 )
 
 # NOTE:
@@ -296,3 +298,53 @@ def normalize_section_processing(
         coerced_narrative_action = "retain"
 
     return coerced_include, coerced_action, coerced_narrative_action, notes
+
+
+def uncoded_keep_supported(code: str, section_type: SectionType) -> bool:
+    """
+    Return True if `uncoded="keep"` can be honoured for this section.
+
+    "Uncoded" is defined against a section's IG entry match rules: an entry is
+    uncoded when the places those rules look for a code hold none a
+    configuration could hold.
+    Every standard section that can be refined has match rules -- the catalog
+    tests guarantee the rest are narrative-only or disabled -- while a custom
+    section has none, so it goes through the generic engine, where the term
+    means nothing.
+    """
+
+    return (
+        section_type == "standard"
+        and not is_narrative_only_section(code)
+        and not is_disabled_section(code)
+    )
+
+
+def normalize_uncoded(
+    code: str,
+    section_type: SectionType,
+    uncoded_action: UncodedAction,
+) -> tuple[UncodedAction, list[str]]:
+    """
+    Coerce a section's uncoded setting to one the refiner can honour.
+
+    The sibling of `normalize_section_processing`, kept separate so that
+    function's tuple does not grow a fifth member that only one rule reads.
+
+    `"keep"` paired with `action="retain"` is deliberately left alone: retain
+    keeps every entry, so the setting is honoured trivially, and keeping it
+    stored means a jurisdiction that toggles back to Refine gets the choice
+    it made rather than a silent reset.
+
+    Returns:
+        Tuple of `(coerced_uncoded, notes)`, `notes` empty when the input was
+        already valid.
+    """
+
+    if uncoded_action == "keep" and not uncoded_keep_supported(code, section_type):
+        note = (
+            f"section '{code}' has no entry match rules to define uncoded data "
+            f"against; coerced uncoded 'keep' to 'remove'"
+        )
+        return "remove", [note]
+    return uncoded_action, []

@@ -13,6 +13,10 @@ type SectionAction = Literal["retain", "refine"]
 
 type NarrativeAction = Literal["retain", "remove", "reconstruct", "keep_on_match"]
 
+# what refinement does with an entry the configuration had no way to judge --
+# see `ecr/DIBBs-eCR-Refiner-Uncoded-Data-Guide.md`
+type UncodedAction = Literal["keep", "remove"]
+
 type ConfigurationStatus = Literal["draft", "inactive", "active"]
 
 type SectionType = Literal["standard", "custom"]
@@ -46,3 +50,4 @@ class ConfiguredSection:
     code: str
     versions: list[str]
     section_type: SectionType
+    uncoded: UncodedAction

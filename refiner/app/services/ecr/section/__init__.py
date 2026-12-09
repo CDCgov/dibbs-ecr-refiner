@@ -4,7 +4,7 @@ from dibbs_ecr.eicr import (
 )
 from lxml.etree import _Element
 
-from app.core.models.configurations import NarrativeAction
+from app.core.models.configurations import NarrativeAction, UncodedAction
 from app.services.ecr.specification.entry_match_rules import (
     entry_match_rules_for,
 )
@@ -31,6 +31,7 @@ def process_section(
     code_system_sets: CodeSystemSets | None,
     augmentation_timestamp: str = "",
     narrative: NarrativeAction = "retain",
+    uncoded: UncodedAction = "remove",
 ) -> SectionRunResult:
     """
     Dispatch a section to the right matching engine.
@@ -81,6 +82,10 @@ def process_section(
             registered reconstructor keeps the original),
             "keep_on_match" keeps the original when matches are found
             and removes it otherwise.
+        uncoded: What to do with entries whose code elements carry no
+            code a configuration could hold. Only the section-aware engine reads it: "uncoded"
+            is defined against a section's match rules, and the generic
+            engine has none.
 
     Returns:
         SectionRunResult describing what the engine did. Consumed
@@ -101,6 +106,7 @@ def process_section(
             namespaces=namespaces,
             augmentation_timestamp=augmentation_timestamp,
             narrative_action=narrative,
+            uncoded_action=uncoded,
         )
 
     return _generic_matching.process(

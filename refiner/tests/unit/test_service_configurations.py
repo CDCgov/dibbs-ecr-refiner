@@ -90,6 +90,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="retain",
                 versions=["1.1"],
                 section_type="standard",
+                uncoded="remove",
             )
         ]
 
@@ -102,6 +103,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="retain",
                 versions=["1.1"],
                 section_type="standard",
+                uncoded="remove",
             )
         ]
 
@@ -128,6 +130,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="remove",
                 versions=["1.1"],
                 section_type="standard",
+                uncoded="remove",
             )
         ]
 
@@ -140,6 +143,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="retain",
                 versions=["1.1"],
                 section_type="standard",
+                uncoded="remove",
             )
         ]
 
@@ -166,6 +170,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="remove",
                 versions=[],
                 section_type="custom",
+                uncoded="remove",
             )
         ]
 
@@ -197,6 +202,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="retain",
                 versions=["1.1"],
                 section_type="standard",
+                uncoded="remove",
             ),
             ConfiguredSection(
                 code=refinable_code,
@@ -206,6 +212,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="remove",
                 versions=["1.1"],
                 section_type="standard",
+                uncoded="remove",
             ),
             ConfiguredSection(
                 code=custom_code,
@@ -215,6 +222,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="retain",
                 versions=[],
                 section_type="custom",
+                uncoded="remove",
             ),
         ]
 
@@ -227,6 +235,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="retain",
                 versions=["3.1.1"],
                 section_type="standard",
+                uncoded="remove",
             ),
             ConfiguredSection(
                 code=refinable_code,
@@ -236,6 +245,7 @@ class TestCloneSectionProcessingInstructions:
                 narrative="retain",
                 versions=["3.1.1"],
                 section_type="standard",
+                uncoded="remove",
             ),
         ]
 
@@ -270,6 +280,7 @@ class TestCloneTriggerCodeSections:
                 narrative="remove",
                 versions=["1.1"],
                 section_type="standard",
+                uncoded="remove",
             )
         ]
 
@@ -282,6 +293,7 @@ class TestCloneTriggerCodeSections:
                 narrative="retain",
                 versions=["3.1.1"],
                 section_type="standard",
+                uncoded="remove",
             )
         ]
 
@@ -310,6 +322,7 @@ class TestBuildSectionUpdateNormalization:
             narrative="retain",
             versions=["1.1"],
             section_type="standard",
+            uncoded="remove",
         )
 
         section_input = SectionUpdateInput(
@@ -340,6 +353,7 @@ class TestBuildSectionUpdateNormalization:
             narrative="retain",
             versions=[],
             section_type="custom",
+            uncoded="remove",
         )
 
         section_input = SectionUpdateInput(
@@ -369,6 +383,7 @@ class TestBuildSectionUpdateNormalization:
             narrative="remove",
             versions=["1.1"],
             section_type="standard",
+            uncoded="remove",
         )
 
         section_input = SectionUpdateInput(
@@ -408,6 +423,7 @@ class TestCloneSectionNarrativeNormalization:
             narrative=narrative,  # type: ignore[arg-type]
             versions=["1.1"],
             section_type=section_type,  # type: ignore[arg-type]
+            uncoded="remove",
         )
 
     def test_clone_coerces_keep_on_match_on_retain_to_retain(self, caplog):
@@ -487,3 +503,75 @@ class TestCloneSectionNarrativeNormalization:
         result = clone_section_processing_instructions(clone_from, clone_to)
 
         assert result[0].narrative == "retain"
+
+
+class TestUncodedThroughCloneAndUpdate:
+    """
+    The uncoded setting (#1953) survives a clone and a partial update, and is
+    coerced where it cannot be honoured.
+    """
+
+    @staticmethod
+    def _section(code: str, uncoded: str, action: str = "refine") -> ConfiguredSection:
+        return ConfiguredSection(
+            code=code,
+            display_name=f"Section {code}",
+            action=action,  # type: ignore[arg-type]
+            include=True,
+            narrative="retain",
+            versions=["3.1.1"],
+            section_type="standard",
+            uncoded=uncoded,  # type: ignore[arg-type]
+        )
+
+    def test_clone_carries_keep_forward(self):
+        result = clone_section_processing_instructions(
+            clone_from=[self._section("10160-0", "keep")],
+            clone_to=[self._section("10160-0", "remove")],
+        )
+
+        assert result[0].uncoded == "keep"
+
+    def test_clone_keeps_keep_on_a_retained_section(self):
+        # retain honours keep trivially, and toggling back to refine should
+        # restore the jurisdiction's choice rather than reset it
+        result = clone_section_processing_instructions(
+            clone_from=[self._section("10160-0", "keep", action="retain")],
+            clone_to=[self._section("10160-0", "remove")],
+        )
+
+        assert result[0].uncoded == "keep"
+
+    def test_clone_coerces_keep_on_a_narrative_only_section(self, caplog):
+        import logging
+
+        caplog.set_level(logging.WARNING)
+        code = NARRATIVE_ONLY_SECTIONS[0]
+        result = clone_section_processing_instructions(
+            clone_from=[self._section(code, "keep", action="retain")],
+            clone_to=[self._section(code, "remove", action="retain")],
+            logger=logging.getLogger("test"),
+        )
+
+        assert result[0].uncoded == "remove"
+        assert any("uncoded" in r.message for r in caplog.records)
+
+    def test_partial_update_leaves_uncoded_alone(self):
+        prev = self._section("10160-0", "keep")
+        update = _build_section_update(
+            prev_section=prev,
+            section_input=SectionUpdateInput(
+                current_code="10160-0", narrative="remove"
+            ),
+        )
+
+        assert update.uncoded == "keep"
+
+    def test_update_sets_uncoded(self):
+        prev = self._section("10160-0", "remove")
+        update = _build_section_update(
+            prev_section=prev,
+            section_input=SectionUpdateInput(current_code="10160-0", uncoded="keep"),
+        )
+
+        assert update.uncoded == "keep"

@@ -1,15 +1,15 @@
 from dataclasses import dataclass
 from typing import Final, cast
 
-from dibbs_ecr.cda import HL7_XSI_NS, NamespaceMap
+from dibbs_ecr.cda import HL7_NS, HL7_XSI_NS, NamespaceMap
 from lxml import etree
 from lxml.etree import _Element
 
 from app.core.exceptions import XMLParsingError
-from app.core.models.configurations import NarrativeAction
+from app.core.models.configurations import NarrativeAction, UncodedAction
 from app.core.models.terminology import Coding
 from app.services.format import remove_element
-from app.services.terminology import CodeSystemSets
+from app.services.terminology import CONFIGURABLE_CODE_SYSTEM_OIDS, CodeSystemSets
 
 from ..model import (
     EntryMatchRule,
@@ -17,6 +17,7 @@ from ..model import (
 )
 from ..narrative import (
     ReconstructedNarrative,
+    inline_original_text_references,
     reconstruct_narrative,
     remove_all_comments,
     replace_narrative_with_reconstruction,
@@ -39,6 +40,11 @@ from .utils import (
 # physical-quantity values
 
 _MATCH_NAMESPACES: Final[NamespaceMap] = HL7_XSI_NS
+
+_UNCODED_COMMENT_TEXT: Final[str] = (
+    " eCR Refiner kept uncoded: no configurable code at any match rule location"
+    " (uncoded data: Keep) "
+)
 
 
 # NOTE:
@@ -63,6 +69,35 @@ class EntryMatch:
     matched_coding: Coding
     rule: EntryMatchRule
 
+    @property
+    def retained_element(self) -> _Element:
+        """
+        The element whose survival keeps its container -- see `UncodedAnchor`.
+        """
+
+        return self.matched_code_element
+
+
+@dataclass
+class UncodedAnchor:
+    """
+    An uncoded entry, or uncoded container within one, kept by `uncoded="keep"`.
+
+    Shaped so the pruner can treat it like an `EntryMatch`: `retained_element`
+    is either the `<entry>` itself or the container (e.g. a Results
+    component) that holds the uncoded statement, and `rule` supplies the
+    container model the pruner reads. Pruning keeps any container that is,
+    or contains, a retained element -- so an anchor on the container keeps
+    exactly that container.
+    """
+
+    entry: _Element
+    retained_element: _Element
+    rule: EntryMatchRule
+
+
+type RetentionAnchor = EntryMatch | UncodedAnchor
+
 
 # NOTE:
 # PUBLIC ENTRY POINT
@@ -76,6 +111,7 @@ def process(
     namespaces: NamespaceMap,
     augmentation_timestamp: str = "",
     narrative_action: NarrativeAction = "retain",
+    uncoded_action: UncodedAction = "remove",
 ) -> SectionRunResult:
     """
     Process a section using IG-driven entry match rules.
@@ -94,6 +130,13 @@ def process(
 
     No UUID swap needed — match rules only search within `<entry>`
     elements, so the section's own `<code>` is never at risk of matching.
+
+    With `uncoded_action="keep"`, uncoded entries (see `_find_uncoded_anchors`)
+    survive pruning alongside the matches and get their own provenance
+    comment. They never count as matches: a section whose only survivors
+    are uncoded reports `matches_found=False`, so "keep_on_match" still
+    removes its narrative -- but it keeps its entries, and so does not take
+    the no-match branch below.
 
     If no entries match, all `<entry>` children are pruned and the
     section's `<text>` is handled per the `narrative` setting:
@@ -132,7 +175,18 @@ def process(
             match_rules=match_rules,
         )
 
-        if not matches:
+        uncoded_anchors = (
+            _find_uncoded_anchors(
+                section=section,
+                match_rules=match_rules,
+                matches=matches,
+                namespaces=_MATCH_NAMESPACES,
+            )
+            if uncoded_action == "keep"
+            else []
+        )
+
+        if not matches and not uncoded_anchors:
             # no entries matched: prune them all and resolve the
             # narrative according to the configured setting. the
             # previous hard-coded `create_minimal_section` call (which
@@ -161,7 +215,7 @@ def process(
             )
 
         # STEP 3: prune non-matching content
-        _prune_section_by_matches(section, matches, namespaces)
+        _prune_section_by_matches(section, [*matches, *uncoded_anchors], namespaces)
 
         # STEP 4: enrich displayName on all surviving code-bearing elements
         enrich_surviving_entries(section, code_system_sets, namespaces)
@@ -173,15 +227,32 @@ def process(
             match_rules=match_rules,
             namespaces=namespaces,
         )
+        for anchor in uncoded_anchors:
+            insert_comment_before(anchor.retained_element, _UNCODED_COMMENT_TEXT)
+
+        matches_found = bool(matches)
+        # "keep_on_match" reaches here without a match only when uncoded
+        # entries were kept: nothing matched, so the narrative goes, but
+        # entries remain, so it gets the plain removal notice rather than
+        # the no-match one
+        removes_narrative = narrative_action == "remove" or (
+            narrative_action == "keep_on_match" and not matches_found
+        )
 
         # STEP 6: handle narrative <text> reconstruction runs HERE,
         # after STEP 4 enrichment, because it reads displayName off the
         # surviving entries it rebuilds the table from
         match narrative_action:
-            case "remove":
+            case _ if removes_narrative:
+                # a kept uncoded entry is usually described only by an
+                # `originalText` reference into the narrative about to go,
+                # so inline those first; reconstruction inlines on its own
+                inline_original_text_references(
+                    section, within=[a.retained_element for a in uncoded_anchors]
+                )
                 replace_narrative_with_removal_notice(section, namespaces)
                 return SectionRunResult(
-                    matches_found=True,
+                    matches_found=matches_found,
                     narrative_disposition="removed",
                 )
             case "reconstruct":
@@ -196,7 +267,7 @@ def process(
                         # cover are present in reduced form; say so
                         # rather than reporting a clean rebuild
                         return SectionRunResult(
-                            matches_found=True,
+                            matches_found=matches_found,
                             narrative_disposition=(
                                 "reconstructed_reduced"
                                 if rebuilt.reduced_entry_count
@@ -211,7 +282,7 @@ def process(
                     # may describe entries the refinement removed
                     case None:
                         return SectionRunResult(
-                            matches_found=True,
+                            matches_found=matches_found,
                             narrative_disposition="reconstruct_unavailable",
                         )
 
@@ -219,7 +290,7 @@ def process(
                 # "retain" or "keep_on_match" (matches found):
                 # leave the original narrative in place
                 return SectionRunResult(
-                    matches_found=True,
+                    matches_found=matches_found,
                     narrative_disposition="retained",
                 )
 
@@ -470,6 +541,266 @@ def _try_match_entry(
 
 
 # NOTE:
+# UNCODED DETECTION
+# =============================================================================
+# "uncoded" means the configuration had no way to judge the entry: matching
+# found the places it carries its code, and none holds a code matching could
+# have matched there. that is a code in a system a configuration can hold
+# (`CONFIGURABLE_CODE_SYSTEM_OIDS`), at a location whose rule would look it
+# up. so a nullFlavor, an NDC, a CPT code and a local code are all uncoded, and
+# so is a SNOMED result value missing the `sdtc:valueSet` its rule requires --
+# the refiner cannot see any of them, whatever they say. two things it is not:
+# * a judgeable entry that failed to match -- that is what "refine" removes,
+#   and keeping it would undo refinement
+# * an entry no rule describes at all -- nothing found means a structure the
+#   rules do not cover (a Medications entry holding an `<act>` rather than a
+#   medication activity), not an entry without a code. keeping those would
+#   keep everything unrecognised
+#
+# detection mirrors `_try_match_entry` rather than re-deciding: the same
+# precedence groups claim the entry, and the same rule constraints decide what
+# could match. so when matching learns to read a location (a translation, a
+# new rule), detection follows without a change here
+#
+# each assumption here is one users could overturn; the uncoded data guide
+# (DIBBs-eCR-Refiner-Uncoded-Data-Guide.md) lists them and what would change
+
+
+def _judgeable(
+    element: _Element, code_system_oid: str | None, rule: EntryMatchRule
+) -> bool:
+    """
+    True when matching could have matched the element's code at this location.
+
+    Mirrors the checks `_match_codes` and `CodeSystemSets.find_match` apply:
+    a non-empty `@code`, the rule's `sdtc:valueSet` guard, and the location's
+    code system scope. On top of that the code must be in a system a
+    configuration can hold -- an unscoped location looks a code up by value
+    alone, so a local code could only match a custom code by coincidence of
+    spelling, and a real match there is caught before detection runs.
+    """
+
+    system = element.get("codeSystem")
+    return (
+        bool((element.get("code") or "").strip())
+        and system in CONFIGURABLE_CODE_SYSTEM_OIDS
+        and code_system_oid in (None, system)
+        and not (
+            rule.require_value_set_attr
+            and element.get(f"{{{SDTC_NAMESPACE}}}valueSet") is None
+        )
+    )
+
+
+type _CodeLocation = tuple[_Element, bool]
+"""A found code element and whether its code is judgeable there."""
+
+
+def _claimed_code_locations(
+    entry: _Element,
+    match_rules: list[EntryMatchRule],
+    namespaces: NamespaceMap,
+) -> list[_CodeLocation]:
+    """
+    The code locations matching judged this entry by.
+
+    Walks the precedence groups the way `_try_match_entry` does: the first
+    group whose code or translation locations hold any `@code` claims the
+    entry, and only its locations count. When no group claims, every location
+    found holds no code at all, and all of them are returned.
+    """
+
+    found: list[_CodeLocation] = []
+    for group in _group_rules_by_precedence(match_rules):
+        locations = [
+            (element, _judgeable(element, code_system_oid, rule))
+            for rule in group
+            for xpath, code_system_oid in (
+                (rule.code_xpath, rule.code_system_oid),
+                (rule.translation_xpath, rule.translation_code_system_oid),
+            )
+            if xpath
+            for element in cast(
+                list[_Element], entry.xpath(xpath, namespaces=namespaces)
+            )
+        ]
+        if any((element.get("code") or "").strip() for element, _ in locations):
+            return locations
+        found.extend(locations)
+    return found
+
+
+def _container_scope(
+    entry: _Element,
+    match_rules: list[EntryMatchRule],
+    namespaces: NamespaceMap,
+) -> tuple[EntryMatchRule, list[_Element]] | None:
+    """
+    Find the containers an entry is judged by, if its rules prune containers.
+
+    The first rule whose `prune_container_xpath` finds containers in the entry
+    wins, mirroring the pruner, which reads one container model per entry.
+    Containers the rule's guard exempts are shared context (the Results
+    specimen procedure) rather than statements, so they are left out -- the
+    pruner keeps them alongside whatever survives.
+
+    Returns:
+        The rule and its statement containers, or None when the entry is
+        judged as a whole.
+    """
+
+    for rule in match_rules:
+        if rule.preserve_whole_entry or not rule.prune_container_xpath:
+            continue
+        containers = cast(
+            list[_Element],
+            entry.xpath(rule.prune_container_xpath, namespaces=namespaces),
+        )
+        if guard := rule.prune_container_guard_xpath:
+            containers = [
+                c for c in containers if c.xpath(guard, namespaces=namespaces)
+            ]
+        if containers:
+            return rule, containers
+    return None
+
+
+def _is_uncoded(locations: list[_CodeLocation]) -> bool:
+    """
+    True when code locations were found and none is judgeable.
+    """
+
+    return bool(locations) and not any(judgeable for _, judgeable in locations)
+
+
+def _is_within(element: _Element, container: _Element) -> bool:
+    """
+    True when the element is the container or sits inside it.
+    """
+
+    return element is container or any(a is container for a in element.iterancestors())
+
+
+# the CDA clinical statements a code location can belong to
+_CLINICAL_STATEMENT_TAGS: Final[frozenset[str]] = frozenset(
+    f"{{{HL7_NS['hl7']}}}{name}"
+    for name in (
+        "act",
+        "encounter",
+        "observation",
+        "organizer",
+        "procedure",
+        "substanceAdministration",
+        "supply",
+    )
+)
+
+
+def _owning_statement(element: _Element) -> _Element | None:
+    """
+    The nearest clinical statement above a code location.
+    """
+
+    return next(
+        (a for a in element.iterancestors() if a.tag in _CLINICAL_STATEMENT_TAGS),
+        None,
+    )
+
+
+def _has_uncoded_statement(locations: list[_CodeLocation]) -> bool:
+    """
+    True when any clinical statement among the code locations is uncoded.
+
+    Grouping by statement keeps one statement's code locations together -- a
+    result with an unknown test `<code>` but a SNOMED organism `<value>` is
+    one judgeable statement, not an uncoded one beside a coded one.
+    """
+
+    by_statement: dict[int, list[_CodeLocation]] = {}
+    for location in locations:
+        statement = _owning_statement(location[0])
+        by_statement.setdefault(id(statement), []).append(location)
+    return any(_is_uncoded(group) for group in by_statement.values())
+
+
+def _find_uncoded_anchors(
+    section: _Element,
+    match_rules: list[EntryMatchRule],
+    matches: list[EntryMatch],
+    namespaces: NamespaceMap,
+) -> list[UncodedAnchor]:
+    """
+    Find the uncoded entries, and uncoded containers within entries, to keep.
+
+    An entry whose rules prune at container level is judged per container,
+    and a container is kept when **any** statement in it is uncoded -- an
+    Encounter Diagnosis act holding one unmatched SNOMED diagnosis and one
+    uncoded one is kept whole. Every other entry is judged whole, and is
+    uncoded only when **none** of its code locations is judgeable.
+
+    Args:
+        section: The section being refined.
+        match_rules: The section's entry match rules.
+        matches: The section's matches; whatever they keep is not uncoded.
+        namespaces: Namespace map for the rule xpaths.
+
+    Returns:
+        One anchor per uncoded entry or container, in document order.
+    """
+
+    # a match on a code detection cannot judge -- a custom code under "Other",
+    # looked up by value alone -- still wins, and must not be marked uncoded
+    matched = [m.matched_code_element for m in matches]
+    anchors: list[UncodedAnchor] = []
+
+    for entry in section.findall("hl7:entry", namespaces):
+        found = _claimed_code_locations(entry, match_rules, namespaces)
+        if not found:
+            continue
+
+        match _container_scope(entry, match_rules, namespaces):
+            case None:
+                # ASSUMPTION: a whole entry speaks with one voice, so a Plan of
+                # Treatment order with no code but a judgeable Indication was
+                # judged through the Indication and is not uncoded. if users
+                # read the order on its own, this becomes the per-statement
+                # check below
+                if _is_uncoded(found) and not any(
+                    _is_within(el, entry) for el in matched
+                ):
+                    anchors.append(
+                        # no rule prunes containers in this entry, so the
+                        # pruner's container pass skips it and any rule stands
+                        # in here
+                        UncodedAnchor(
+                            entry=entry, retained_element=entry, rule=match_rules[0]
+                        )
+                    )
+            case (rule, containers):
+                for container in containers:
+                    if any(_is_within(el, container) for el in matched):
+                        continue
+                    inside = [
+                        location
+                        for location in found
+                        if _is_within(location[0], container)
+                    ]
+                    # ASSUMPTION: lean toward keeping. a container cannot be
+                    # split, so keeping its uncoded statement keeps any
+                    # unmatched judgeable sibling too. if users would rather
+                    # lose the uncoded statement than see the sibling, this
+                    # becomes `_is_uncoded(inside)`
+                    if _has_uncoded_statement(inside):
+                        anchors.append(
+                            UncodedAnchor(
+                                entry=entry, retained_element=container, rule=rule
+                            )
+                        )
+
+    return anchors
+
+
+# NOTE:
 # MATCH PROVENANCE COMMENT INJECTION
 # =============================================================================
 
@@ -510,11 +841,14 @@ def _inject_entry_match_comments(
 
 def _prune_section_by_matches(
     section: _Element,
-    matches: list[EntryMatch],
+    matches: list[RetentionAnchor],
     namespaces: NamespaceMap,
 ) -> None:
     """
     Remove non-matching content from a section based on match results.
+
+    `matches` may include `UncodedAnchor`s: each is retained exactly like a
+    match on its `retained_element`.
 
     Three pruning strategies selected per matched rule:
 
@@ -549,7 +883,7 @@ def _prune_section_by_matches(
 
 
 def _prune_at_container_level(
-    matches: list[EntryMatch],
+    matches: list[RetentionAnchor],
     all_entries: list[_Element],
     namespaces: NamespaceMap,
 ) -> None:
@@ -571,9 +905,9 @@ def _prune_at_container_level(
     """
 
     matched_entry_ids = {id(m.entry) for m in matches}
-    matched_code_element_ids = {id(m.matched_code_element) for m in matches}
+    matched_code_element_ids = {id(m.retained_element) for m in matches}
 
-    entry_to_matches: dict[int, list[EntryMatch]] = {}
+    entry_to_matches: dict[int, list[RetentionAnchor]] = {}
     for m in matches:
         entry_id = id(m.entry)
         if entry_id not in entry_to_matches:
