@@ -51,6 +51,18 @@ Everything else is out of reach:
 - a sender's local OID
 - a standard code at a location no rule could match it: a LOINC answer code (`LA…`) in a result `<value>`, a SNOMED-coded vital sign, a SNOMED result value without `sdtc:valueSet`, a translation no rule reads
 
+### Terms: NDC, CPT and local codes
+
+What these mean for refinement. All three are uncoded today, because no configuration can hold them:
+
+| Term | What it is | Where you'll see it in eCR | Why the refiner can't judge it |
+|---|---|---|---|
+| **NDC** (National Drug Code, `2.16.840.1.113883.6.69`) | the FDA's identifier for a specific drug product and package | Medications and Immunizations, often as the only code, or as a `<translation>` on a nullFlavor primary | TES publishes no NDC, so there's nothing to configure; RxNorm and CVX are the systems a configuration speaks for drugs and vaccines |
+| **CPT** (Current Procedural Terminology, `2.16.840.1.113883.6.12`) | the AMA's procedure and encounter billing codes | Procedures and encounter codes | TES doesn't publish it -- CPT is licensed, which is one reason it's hard to carry -- so a PHA can't ask for a procedure by CPT code |
+| **Local code** | a code from the sender's own internal system, under an OID the sender owns (Epic's start `1.2.840.114350`) | anywhere; lab orders and results are the common case | only the sender knows what it means, so no configuration can match it without a mapping |
+
+Reconstruction can still label NDC and CPT codes by name (`CODE_SYSTEM_DISPLAY_NAMES`). Knowing a system's name doesn't make it something a configuration can hold.
+
 ### Known gaps: NDC, CPT and custom codes
 
 The seam is clean in principle and blurry in practice, because the set of systems a configuration can hold is narrow and custom codes are stored loosely.
