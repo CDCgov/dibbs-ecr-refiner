@@ -36,6 +36,7 @@ from .sections import (
     reconstruct_plan_of_treatment,
     reconstruct_problems,
     reconstruct_results,
+    reconstruct_vital_signs,
 )
 
 __all__ = [
@@ -59,6 +60,7 @@ __all__ = [
     "reconstruct_plan_of_treatment",
     "reconstruct_problems",
     "reconstruct_results",
+    "reconstruct_vital_signs",
     "render_code_display",
     "render_coded_concept",
     "render_entry_concept",
@@ -78,6 +80,7 @@ SECTION_RECONSTRUCTORS: dict[str, SectionReconstructor] = {
     ReconstructableSection.ADMISSION_MEDICATIONS.value: reconstruct_admission_medications,
     ReconstructableSection.PLAN_OF_TREATMENT.value: reconstruct_plan_of_treatment,
     ReconstructableSection.PAST_MEDICAL_HISTORY.value: reconstruct_past_medical_history,
+    ReconstructableSection.VITAL_SIGNS.value: reconstruct_vital_signs,
 }
 
 
@@ -126,7 +129,7 @@ def reconstruct_narrative(
     narrative would be a lie: entries matched.
 
     This function MUTATES `section`: it strips the now-dangling narrative
-    references off the surviving entries, relinks each one to the row that
+    references off the surviving entries, re-links each one to the row that
     represents it, and stamps every entry with typeCode="DRIV" (the narrative
     is derived from the entries). See ADR 0011. It is no longer a pure read.
 

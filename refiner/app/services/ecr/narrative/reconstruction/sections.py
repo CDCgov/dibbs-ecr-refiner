@@ -26,6 +26,7 @@ from .fields import (
     PROBLEM_FIELDS,
     RESULT_FIELDS,
     SPECIMEN_FIELDS,
+    VITAL_SIGN_FIELDS,
     FieldSpec,
     extract_fields,
 )
@@ -292,6 +293,30 @@ def reconstruct_past_medical_history(section: _Element) -> list[Block]:
         section,
         anchor_xpath="hl7:entry/hl7:observation",
         fields=PROBLEM_FIELDS,
+    )
+
+
+def reconstruct_vital_signs(section: _Element) -> list[Block]:
+    """
+    Reconstruct the Vital Signs section: one row per vital sign observation.
+
+    Flat over the organizer: rows anchor on each surviving Vital Sign
+    Observation under its organizer/component, the level the entry match
+    rules prune at, so a partially pruned organizer shows only the vitals
+    that matched. effectiveTime is SHALL on the observation, so each row
+    carries its own date.
+
+    Args:
+        section: The post-prune, post-enrich Vital Signs <section>.
+
+    Returns:
+        A single flat Block, or [] when no Vital Sign Observation survived.
+    """
+
+    return _reconstruct_flat(
+        section,
+        anchor_xpath="hl7:entry/hl7:organizer/hl7:component/hl7:observation",
+        fields=VITAL_SIGN_FIELDS,
     )
 
 

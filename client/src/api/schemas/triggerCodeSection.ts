@@ -22,7 +22,7 @@
  * may still be refined or retained, and the narrative may be
  * retained, removed, kept on match, or reconstructed.
  *
- * Membership is IG-derived, not a judgement call: the codes here are
+ * Membership is IG-derived, not a judgment call: the codes here are
  * the union of `specification.get_trigger_code_sections()` across
  * every supported eICR version. The union matters because a
  * configuration is authored once and applied to whichever version

@@ -1024,3 +1024,6 @@ def test_reduced_rows_render_a_substance_administration_product():
     assert "oseltamivir (RxNorm 1115699)" in rendered
     assert "2026-08-03" in rendered
     assert "completed" in rendered
+
+
+_VITAL_SIGNS_SECTION = load_section("")
