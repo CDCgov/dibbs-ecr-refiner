@@ -62,6 +62,9 @@ class AuthConfig:
         self.AUTH_CLIENT_ID: str = get_env_variable("AUTH_CLIENT_ID")
         self.AUTH_CLIENT_SECRET: str = get_env_variable("AUTH_CLIENT_SECRET")
         self.AUTH_ISSUER: str = get_env_variable("AUTH_ISSUER")
+        # Optional. The public origin users reach the app on, for deployments
+        # where a proxy does not pass the public hostname through in `Host`.
+        self.APP_BASE_URL: str | None = os.getenv("APP_BASE_URL") or None
 
 
 class AwsConfig:

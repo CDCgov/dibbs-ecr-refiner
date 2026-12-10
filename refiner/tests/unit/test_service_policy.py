@@ -1,3 +1,5 @@
+from dibbs_ecr.eicr.loader import get_trigger_code_sections, load_spec
+
 from app.services.ecr.narrative.reconstruction import SECTION_RECONSTRUCTORS
 from app.services.ecr.policy import (
     NARRATIVE_ACTION_REQUIRES_REFINE,
@@ -14,10 +16,8 @@ from app.services.ecr.policy import (
     narrative_requires_refine,
     normalize_section_processing,
 )
-from app.services.ecr.specification import (
+from app.services.ecr.specification.entry_match_rules import (
     entry_match_rules_for,
-    get_trigger_code_sections,
-    load_spec,
 )
 
 

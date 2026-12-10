@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Final
 
 from dibbs_ecr.cda import NamespaceMap
+from dibbs_ecr.eicr import EICR_VERSION_MAP
 from eicr_trigger_codes import EICR_TRIGGER_CODES
 from lxml import etree
 from lxml.etree import _Element
@@ -16,11 +17,6 @@ from rich.text import Text
 
 SOURCE_DIR: Final[Path] = Path(__file__).parent.resolve()
 
-EICR_VERSION_MAP: Final[dict[str, str]] = {
-    "2016-12-01": "1.1",
-    "2021-01-01": "3.1",
-    "2022-05-01": "3.1.1",
-}
 
 RR_DETERMINATION_CODES: Final[dict[str, str]] = {
     "RRVS1": "Reportable",

@@ -5,7 +5,9 @@ from dibbs_ecr.eicr import (
 from lxml.etree import _Element
 
 from app.core.models.configurations import NarrativeAction
-from app.services.ecr.specification import entry_match_rules_for
+from app.services.ecr.specification.entry_match_rules import (
+    entry_match_rules_for,
+)
 from app.services.terminology import CodeSystemSets
 
 from ..model import (

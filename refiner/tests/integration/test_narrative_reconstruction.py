@@ -2,6 +2,7 @@ from pathlib import Path
 
 import pytest
 from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.eicr.loader import load_spec
 from lxml import etree
 from lxml.etree import _Element
 
@@ -13,7 +14,9 @@ from app.services.ecr.narrative.reconstruction import (
 )
 from app.services.ecr.section.entry_matching import process as entry_rule_refine_section
 from app.services.ecr.section.generic_matching import process as generic_refine_section
-from app.services.ecr.specification import entry_match_rules_for, load_spec
+from app.services.ecr.specification.entry_match_rules import (
+    entry_match_rules_for,
+)
 from app.services.terminology import CodeSystemSets
 
 from ..fixtures.loader import load_fixture_str
