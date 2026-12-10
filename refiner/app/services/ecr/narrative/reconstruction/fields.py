@@ -408,12 +408,12 @@ PLANNED_IMMUNIZATION_FIELDS: list[FieldSpec] = [
 
 VITAL_SIGN_FIELDS: list[FieldSpec] = [
     FieldSpec("Vital Sign", "hl7:code", "concept"),
-    FieldSpec("Date", "hl7:effectiveTime", "typed"),
     FieldSpec("Value", "hl7:value", "typed"),
     FieldSpec("Interpretation", "hl7:interpretationCode", "interp"),
+    _STATUS,
+    FieldSpec("Date", "hl7:effectiveTime", "typed"),
     FieldSpec("Target Site", "hl7:targetSiteCode", "concept"),
     FieldSpec("Method", "hl7:methodCode", "concept"),
-    _STATUS,
 ]
 
 

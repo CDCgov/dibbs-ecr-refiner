@@ -1043,12 +1043,12 @@ def test_reconstruct_vital_signs_is_flat_single_block():
     assert blocks[0].context == {}
     assert blocks[0].columns == [
         "Vital Sign",
-        "Date",
         "Value",
         "Interpretation",
+        "Status",
+        "Date",
         "Target Site",
         "Method",
-        "Status",
     ]
     assert len(blocks[0].rows) == 9
 
