@@ -104,7 +104,13 @@ class ReconstructableSection(StrEnum):
 # TODO: Update the corresponding list in test_service_policy when adding codes
 
 RECONSTRUCTABLE_SECTIONS = [section.value for section in ReconstructableSection]
-RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = ["10160-0", "42346-7", "11348-0", "46241-6", "8716-3"]
+RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = [
+    "10160-0",
+    "42346-7",
+    "11348-0",
+    "46241-6",
+    "8716-3",
+]
 
 
 class TriggerCodeSection(StrEnum):
