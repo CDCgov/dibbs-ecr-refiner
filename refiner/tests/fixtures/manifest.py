@@ -161,6 +161,10 @@ SECTION_FIXTURES: list[SectionFixture] = [
         "path": "sections/past_medical_history.xml",
     },
     {
+        "name": "admissions_problems_with_two_observations",
+        "path": "sections/admissions_problems_with_two_observations.xml",
+    },
+    {
         "name": "vital_signs",
         "path": "sections/vital_signs.xml",
     },

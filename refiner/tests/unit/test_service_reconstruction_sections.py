@@ -3,6 +3,7 @@ from lxml import etree
 
 from app.services.ecr.narrative.constants import RECONSTRUCTED_EMPTY_MESSAGE
 from app.services.ecr.narrative.reconstruction import (
+    reconstruct_diagnosis,
     reconstruct_immunizations,
     reconstruct_medications,
     reconstruct_medications_administered,
@@ -153,6 +154,34 @@ def test_reconstruct_problems_ignores_priority_preference_refr():
     assert problems == ["Dark stools (finding) (SNOMED CT 35064005)"], (
         "the Priority Preference REFR observation leaked in as a problem row"
     )
+
+
+ADMISSION_DIAGNOSTICS_SECTION = load_section(
+    "admissions_problems_with_two_observations"
+)
+
+
+def test_reconstruct_admissions_captures_both_blocks():
+    blocks = reconstruct_diagnosis(parse_element(ADMISSION_DIAGNOSTICS_SECTION))
+    assert len(blocks) == 2
+
+    assert blocks[0].rows[0].values == {
+        "Problem Type": "Diagnosis",
+        "Problem": "Pneumonia due to Influenza A virus (disorder) (SNOMED CT 434921000124108)",
+        "Date(s)": "2020-11-07 onward",
+    }
+
+    assert blocks[1].rows[0].values == {
+        "Problem Type": "Diagnosis",
+        "Problem": "Viremia caused by severe acute respiratory syndrome coronavirus 2 (disorder) (SNOMED CT 1017214008)",
+        "Date(s)": "2020-11-07 onward",
+    }
+
+    for block in blocks:
+        assert block.context == {
+            "Status": "active",
+            "Date(s)": "2009-03-03 onward",
+        }
 
 
 _PAST_MEDICAL_HISTORY_SECTION = load_section("past_medical_history")

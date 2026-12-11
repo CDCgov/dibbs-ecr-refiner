@@ -13,6 +13,7 @@ from .fields import (
     _GENERIC_COLUMNS,
     _GENERIC_ITEM_COLUMN,
     CONCERN_FIELDS,
+    DIAGNOSIS_FIELDS,
     GENERIC_FIELDS,
     IMMUNIZATION_FIELDS,
     MEDICATION_ADMINISTERED_FIELDS,
@@ -151,6 +152,48 @@ def reconstruct_problems(section: _Element) -> list[Block]:
         # requiring it would blank the table (a DRIV lie)
         # - here it is a positional SHALL conformant senders reliably emit,
         # so requiring it drops the noise without that risk
+        rows = [
+            DetailRow(source=obs, values=extract_fields(obs, PROBLEM_FIELDS))
+            for obs in act.findall(
+                "hl7:entryRelationship[@typeCode='SUBJ']/hl7:observation", HL7_NS
+            )
+        ]
+        if rows:
+            blocks.append(
+                Block(
+                    context=context,
+                    columns=[spec.label for spec in PROBLEM_FIELDS],
+                    rows=rows,
+                )
+            )
+
+    return blocks
+
+
+def reconstruct_diagnosis(section: _Element) -> list[Block]:
+    """
+    Reconstruct the Diagnosis template section as one block per concern.
+
+    JOIN section, mirroring Problems section: each act
+    is a self-contained block whose context is the concern (status + noted
+    date) and whose detail rows are the Problem Observations reached DOWN
+    through entryRelationship. Context renders once per block, not per row.
+
+    Args:
+        section: The post-prune, post-enrich Problems <section>.
+
+    Returns:
+        One Block per concern act that has surviving problem observations.
+    """
+
+    blocks: list[Block] = []
+
+    for act in section.findall("hl7:entry/hl7:act", HL7_NS):
+        context = extract_fields(act, DIAGNOSIS_FIELDS)
+
+        # only the Problem Observation is a problem row, so we need to create
+        # the context once per act block and then append all the relevant problem
+        # observations afterwards.
         rows = [
             DetailRow(source=obs, values=extract_fields(obs, PROBLEM_FIELDS))
             for obs in act.findall(
