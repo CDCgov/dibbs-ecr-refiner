@@ -29,6 +29,7 @@ from .sections import (
     _generic_block,
     _unrepresented_statements,
     reconstruct_admission_medications,
+    reconstruct_diagnosis,
     reconstruct_immunizations,
     reconstruct_medications,
     reconstruct_medications_administered,
@@ -51,6 +52,7 @@ __all__ = [
     "extract_fields",
     "format_ts",
     "reconstruct_admission_medications",
+    "reconstruct_diagnosis",
     "reconstruct_immunizations",
     "reconstruct_medications",
     "reconstruct_medications_administered",
@@ -78,6 +80,7 @@ SECTION_RECONSTRUCTORS: dict[str, SectionReconstructor] = {
     ReconstructableSection.ADMISSION_MEDICATIONS.value: reconstruct_admission_medications,
     ReconstructableSection.PLAN_OF_TREATMENT.value: reconstruct_plan_of_treatment,
     ReconstructableSection.PAST_MEDICAL_HISTORY.value: reconstruct_past_medical_history,
+    ReconstructableSection.HOSPITAL_ADMISSION_DIAGNOSIS.value: reconstruct_diagnosis,
 }
 
 
