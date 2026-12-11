@@ -1975,39 +1975,7 @@
           <templateId root="2.16.840.1.113883.10.20.22.2.4.1" extension="2015-08-01"/>
           <code code="8716-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Vital Signs"/>
           <title>Vital Signs (Last Filed)</title>
-          <text>
-            <table>
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Blood Pressure</th>
-                  <th>Pulse</th>
-                  <th>Temperature</th>
-                  <th>Respiratory Rate</th>
-                  <th>Height</th>
-                  <th>Weight</th>
-                  <th>BMI</th>
-                  <th>SpO2</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>05/20/2014 7:36pm</td>
-                  <td>
-                    <content ID="SystolicBP_2">120</content>/<content ID="DiastolicBP_2">80</content>
-                    mm[Hg] </td>
-                  <td ID="Pulse_2">80 /min</td>
-                  <td ID="Temp_2">99.0 F</td>
-                  <td ID="RespRate_2">18 /min</td>
-                  <td ID="Height_2">5'7 (67 inches)</td>
-                  <td ID="Weight_2">239.9 lbs</td>
-                  <td ID="BMI_2">37.58 kg/m2</td>
-                  <td ID="SPO2_2">98%</td>
-                </tr>
-              </tbody>
-            </table>
-          <footnote ID="ecr-refiner-8716-3-20260101000000"><paragraph><content styleCode="Bold">eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>8716-3</td><td>Vital Signs Section</td><td>Yes</td><td>Refine</td><td>Reconstruct</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; reconstruction currently unavailable for this section, original narrative retained and may describe removed entries</td></tr></tbody></table></footnote></text>
-          <!-- eCR Refiner matched: code[8310-5] 'Body temperature' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code] -->
+          <text><!-- Narrative reconstructed by the eCR Refiner from surviving clinical entries: machine-derived, not clinician-attested. --><table border="1"><thead><tr><th>Vital Sign</th><th>Value</th><th>Interpretation</th><th>Status</th><th>Date</th><th>Target Site</th><th>Method</th></tr></thead><tbody><tr ID="ecr-refiner-8716-3-20260101000000-row1"><td>BODY TEMPERATURE (LOINC 8310-5)</td><td>99.0 [degF]</td><td></td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td>Anatomical or acquired body structure (SNOMED CT 442083009)</td><td>Technique (SNOMED CT 272394005)</td></tr></tbody></table><footnote ID="ecr-refiner-8716-3-20260101000000"><paragraph><content styleCode="Bold">eCR Refiner — Jurisdiction Configuration</content></paragraph><table border="1"><thead><tr><th>Section (LOINC)</th><th>Section Name</th><th>Included</th><th>Coded data</th><th>Narrative data</th><th>Config Version</th><th>Source</th><th>Outcome</th></tr></thead><tbody><tr><td>8716-3</td><td>Vital Signs Section</td><td>Yes</td><td>Refine</td><td>Reconstruct</td><td>v1</td><td>Configured by jurisdiction</td><td>Refined; narrative reconstructed</td></tr></tbody></table></footnote></text><!-- eCR Refiner matched: code[8310-5] 'Body temperature' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code] -->
           <entry typeCode="DRIV">
             <organizer classCode="CLUSTER" moodCode="EVN">
               <templateId root="2.16.840.1.113883.10.20.22.4.26"/>
@@ -2044,8 +2012,7 @@
                   <id root="85f5784f-2958-4321-b7b6-3030d1577dc0"/>
                   <code code="8310-5" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="BODY TEMPERATURE"/>
                   <text>
-                    <reference value="#Temp_2"/>
-                  </text>
+                    <reference value="#ecr-refiner-8716-3-20260101000000-row1"/></text>
                   <statusCode code="completed"/>
                   <effectiveTime value="20140520193605-0500"/>
                   <value xsi:type="PQ" value="99.0" unit="[degF]"/>

@@ -228,6 +228,7 @@ _RECONSTRUCTABLE_FIXTURES: list[tuple[str, str]] = [
     ("plan_of_treatment_all_kinds", "18776-5"),
     ("past_medical_history", "11450-4"),
     ("admissions_problems_with_two_observations", "46241-6"),
+    ("vital_signs", "8716-3"),
 ]
 
 

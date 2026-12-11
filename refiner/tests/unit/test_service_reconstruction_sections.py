@@ -12,6 +12,7 @@ from app.services.ecr.narrative.reconstruction import (
     reconstruct_plan_of_treatment,
     reconstruct_problems,
     reconstruct_results,
+    reconstruct_vital_signs,
     render_section_text,
 )
 from tests.unit.conftest import NSDECL, RUN_TS, load_section, parse_element
@@ -1053,3 +1054,96 @@ def test_reduced_rows_render_a_substance_administration_product():
     assert "oseltamivir (RxNorm 1115699)" in rendered
     assert "2026-08-03" in rendered
     assert "completed" in rendered
+
+
+# NOTE:
+# LAYER 3 — reconstruct_vital_signs (FLAT over organizer/component/observation)
+# =============================================================================
+
+_VITAL_SIGNS_SECTION = load_section("vital_signs")
+
+
+def test_reconstruct_vital_signs_is_flat_single_block():
+    blocks = reconstruct_vital_signs(parse_element(_VITAL_SIGNS_SECTION))
+
+    # flat: one block, no context, one row per Vital Sign Observation -- the
+    # organizer is not a row; its nine components are
+    assert len(blocks) == 1
+    assert blocks[0].context == {}
+    assert blocks[0].columns == [
+        "Vital Sign",
+        "Value",
+        "Interpretation",
+        "Status",
+        "Date",
+        "Target Site",
+        "Method",
+    ]
+    assert len(blocks[0].rows) == 9
+
+
+def test_reconstruct_vital_signs_row_values():
+    rows = reconstruct_vital_signs(parse_element(_VITAL_SIGNS_SECTION))[0].rows
+
+    # systolic and diastolic are separate components, so separate rows
+    assert rows[0].values == {
+        "Vital Sign": "SYSTOLIC BLOOD PRESSURE (LOINC 8480-6)",
+        "Date": "2014-05-20 19:36:05 -05:00",
+        "Value": "120 mm[Hg]",
+        "Interpretation": "Normal",
+        "Target Site": "Anatomical or acquired body structure (SNOMED CT 442083009)",
+        "Method": "Technique (SNOMED CT 272394005)",
+        "Status": "completed",
+    }
+    assert rows[1].values["Vital Sign"] == "DIASTOLIC BLOOD PRESSURE (LOINC 8462-4)"
+
+    # HEIGHT omits interpretation, method and site: empty cells, not missing keys
+    assert rows[5].values == {
+        "Vital Sign": "HEIGHT (LOINC 8302-2)",
+        "Date": "2014-05-20 19:36:05 -05:00",
+        "Value": "67 [in_us]",
+        "Interpretation": "",
+        "Target Site": "",
+        "Method": "",
+        "Status": "completed",
+    }
+
+
+def test_reconstruct_narrative_dispatches_vital_signs_with_no_reduced_rows():
+    section = parse_element(_VITAL_SIGNS_SECTION)
+    rebuilt = reconstruct_narrative(section, augmentation_timestamp=RUN_TS)
+
+    # registered in SECTION_RECONSTRUCTORS, and the reconstructor covered every
+    # entry -- so the generic fallback did not fire
+    assert rebuilt is not None
+    assert rebuilt.reduced_entry_count == 0
+    detail_rows = rebuilt.text.xpath(".//hl7:tbody/hl7:tr[@ID]", namespaces=HL7_NS)
+    assert len(detail_rows) == 9
+
+    # the source's stale #SystolicBP_2-style references are replaced: every
+    # observation now points at a reconstructed row
+    refs = section.xpath(
+        "hl7:entry/hl7:organizer/hl7:component/hl7:observation"
+        "/hl7:text/hl7:reference/@value",
+        namespaces=HL7_NS,
+    )
+    assert len(refs) == 9
+    assert all(r.startswith("#ecr-refiner-8716-3-") for r in refs)
+
+
+def test_reconstruct_vital_signs_empty_section_reconstructs_to_an_empty_narrative():
+    # nothing matched the configuration -> no blocks, but reconstruction
+    # still answers with the "no entries matched" paragraph, not None
+    section = parse_element(
+        f'<section {NSDECL}><code code="8716-3" codeSystem="2.16.840.1.113883.6.1"/>'
+        "</section>"
+    )
+
+    assert reconstruct_vital_signs(section) == []
+
+    rebuilt = reconstruct_narrative(section, augmentation_timestamp=RUN_TS)
+    assert rebuilt is not None
+    assert rebuilt.reduced_entry_count == 0
+    paragraphs = rebuilt.text.findall("hl7:paragraph", HL7_NS)
+    assert len(paragraphs) == 1
+    assert paragraphs[0].text == RECONSTRUCTED_EMPTY_MESSAGE

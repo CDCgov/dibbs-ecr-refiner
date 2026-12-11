@@ -1,0 +1,334 @@
+<section xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <templateId root="2.16.840.1.113883.10.20.22.2.4.1" extension="2015-08-01"/>
+  <code code="8716-3" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="Vital Signs"/>
+  <title>Vital Signs (Last Filed)</title>
+  <text><!-- Narrative reconstructed by the eCR Refiner from surviving clinical entries: machine-derived, not clinician-attested. --><table border="1"><thead><tr><th>Vital Sign</th><th>Value</th><th>Interpretation</th><th>Status</th><th>Date</th><th>Target Site</th><th>Method</th></tr></thead><tbody><tr ID="ecr-refiner-8716-3-20260101000000-row1"><td>SYSTOLIC BLOOD PRESSURE (LOINC 8480-6)</td><td>120 mm[Hg]</td><td>Normal</td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td>Anatomical or acquired body structure (SNOMED CT 442083009)</td><td>Technique (SNOMED CT 272394005)</td></tr><tr ID="ecr-refiner-8716-3-20260101000000-row2"><td>DIASTOLIC BLOOD PRESSURE (LOINC 8462-4)</td><td>80 mm[Hg]</td><td>Normal</td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td>Anatomical or acquired body structure (SNOMED CT 442083009)</td><td>Technique (SNOMED CT 272394005)</td></tr><tr ID="ecr-refiner-8716-3-20260101000000-row3"><td>HEART RATE (LOINC 8867-4)</td><td>80 /min</td><td></td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td>Anatomical or acquired body structure (SNOMED CT 442083009)</td><td>Technique (SNOMED CT 272394005)</td></tr><tr ID="ecr-refiner-8716-3-20260101000000-row4"><td>BODY TEMPERATURE (LOINC 8310-5)</td><td>99.0 [degF]</td><td></td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td>Anatomical or acquired body structure (SNOMED CT 442083009)</td><td>Technique (SNOMED CT 272394005)</td></tr><tr ID="ecr-refiner-8716-3-20260101000000-row5"><td>RESPIRATORY RATE (LOINC 9279-1)</td><td>18 /min</td><td></td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td>Anatomical or acquired body structure (SNOMED CT 442083009)</td><td>Technique (SNOMED CT 272394005)</td></tr><tr ID="ecr-refiner-8716-3-20260101000000-row6"><td>HEIGHT (LOINC 8302-2)</td><td>67 [in_us]</td><td></td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td></td><td></td></tr><tr ID="ecr-refiner-8716-3-20260101000000-row7"><td>WEIGHT (LOINC 3141-9)</td><td>239.9 [lb_av]</td><td></td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td>Anatomical or acquired body structure (SNOMED CT 442083009)</td><td>Technique (SNOMED CT 272394005)</td></tr><tr ID="ecr-refiner-8716-3-20260101000000-row8"><td>BODY MASS INDEX (LOINC 39156-5)</td><td>37.58 kg/m2</td><td></td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td>Anatomical or acquired body structure (SNOMED CT 442083009)</td><td>Technique (SNOMED CT 272394005)</td></tr><tr ID="ecr-refiner-8716-3-20260101000000-row9"><td>OXYGEN SATURATION (LOINC 2710-2)</td><td>98 %</td><td></td><td>completed</td><td>2014-05-20 19:36:05 -05:00</td><td>Anatomical or acquired body structure (SNOMED CT 442083009)</td><td>Technique (SNOMED CT 272394005)</td></tr></tbody></table></text><!--
+  eCR Refiner matched: code[8480-6] 'SYSTOLIC BLOOD PRESSURE' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code]
+  eCR Refiner matched: code[8462-4] 'DIASTOLIC BLOOD PRESSURE' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code]
+  eCR Refiner matched: code[8867-4] 'HEART RATE' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code]
+  eCR Refiner matched: code[8310-5] 'BODY TEMPERATURE' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code]
+  eCR Refiner matched: code[9279-1] 'RESPIRATORY RATE' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code]
+  eCR Refiner matched: code[8302-2] 'HEIGHT' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code]
+  eCR Refiner matched: code[3141-9] 'WEIGHT' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code]
+  eCR Refiner matched: code[39156-5] 'BODY MASS INDEX' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code]
+  eCR Refiner matched: code[2710-2] 'OXYGEN SATURATION' (LOINC) Entry match fired for: rule 1 (T1) [hl7:code]
+-->
+  <entry typeCode="DRIV">
+    <organizer classCode="CLUSTER" moodCode="EVN">
+      <templateId root="2.16.840.1.113883.10.20.22.4.26"/>
+      <templateId root="2.16.840.1.113883.10.20.22.4.26" extension="2015-08-01"/>
+      <id root="e421f5c8-29c2-4798-9cb5-7988c236e49d"/>
+      <code code="46680005" displayName="Vital Signs" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT">
+        <translation code="74728-7" displayName="Vital signs, weight, height, head circumference, oximetry, BMI, and BSA panel " codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC"/>
+      </code>
+      <statusCode code="completed"/>
+      <effectiveTime value="20140520193605-0500"/>
+      <author>
+        <templateId root="2.16.840.1.113883.10.20.22.4.119"/>
+        <time value="201308011235-0800"/>
+        <assignedAuthor>
+          <id root="20cf14fb-b65c-4c8c-a54d-b0cca834c18c"/>
+          <code code="163W00000X" codeSystem="2.16.840.1.113883.5.53" codeSystemName="Health             Care Provider Taxonomy" displayName="Registered nurse"/>
+          <assignedPerson>
+            <name>
+              <given>Nurse</given>
+              <family>Nightingale</family>
+              <suffix>RN</suffix>
+            </name>
+          </assignedPerson>
+          <representedOrganization>
+            <id root="2.16.840.1.113883.19.5"/>
+            <name>Good Health Hospital</name>
+          </representedOrganization>
+        </assignedAuthor>
+      </author>
+      <component>
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+          <templateId root="2.16.840.1.113883.10.20.22.4.27" extension="2014-06-09"/>
+          <id root="2721acc5-0d05-4402-9e62-79943ea3901c"/>
+          <code code="8480-6" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="SYSTOLIC BLOOD PRESSURE"/>
+          <text>
+            <reference value="#ecr-refiner-8716-3-20260101000000-row1"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime value="20140520193605-0500"/>
+          <value xsi:type="PQ" value="120" unit="mm[Hg]"/>
+          <interpretationCode code="N" codeSystem="2.16.840.1.113883.5.83" displayName="Normal"/>
+          <methodCode code="272394005" displayName="Technique" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT"/>
+          <targetSiteCode code="442083009" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Anatomical or acquired body structure"/>
+          <author>
+            <templateId root="2.16.840.1.113883.10.20.22.4.119"/>
+            <time value="201308011235-0800"/>
+            <assignedAuthor>
+              <id root="20cf14fb-b65c-4c8c-a54d-b0cca834c18c"/>
+              <code code="163W00000X" codeSystem="2.16.840.1.113883.5.53" codeSystemName="Health                 Care Provider Taxonomy" displayName="Registered nurse"/>
+              <assignedPerson>
+                <name>
+                  <given>Nurse</given>
+                  <family>Nightingale</family>
+                  <suffix>RN</suffix>
+                </name>
+              </assignedPerson>
+              <representedOrganization>
+                <id root="2.16.840.1.113883.19.5"/>
+                <name>Good Health Hospital</name>
+              </representedOrganization>
+            </assignedAuthor>
+          </author>
+        </observation>
+      </component>
+      <component>
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+          <templateId root="2.16.840.1.113883.10.20.22.4.27" extension="2014-06-09"/>
+          <id root="88a01c83-a096-4705-a992-b5f59eca8c8c"/>
+          <code code="8462-4" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="DIASTOLIC BLOOD PRESSURE"/>
+          <text>
+            <reference value="#ecr-refiner-8716-3-20260101000000-row2"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime value="20140520193605-0500"/>
+          <value xsi:type="PQ" value="80" unit="mm[Hg]"/>
+          <interpretationCode code="N" codeSystem="2.16.840.1.113883.5.83" displayName="Normal"/>
+          <methodCode code="272394005" displayName="Technique" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT"/>
+          <targetSiteCode code="442083009" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Anatomical or acquired body structure"/>
+          <author>
+            <templateId root="2.16.840.1.113883.10.20.22.4.119"/>
+            <time value="201308011235-0800"/>
+            <assignedAuthor>
+              <id root="20cf14fb-b65c-4c8c-a54d-b0cca834c18c"/>
+              <code code="163W00000X" codeSystem="2.16.840.1.113883.5.53" codeSystemName="Health                 Care Provider Taxonomy" displayName="Registered nurse"/>
+              <assignedPerson>
+                <name>
+                  <given>Nurse</given>
+                  <family>Nightingale</family>
+                  <suffix>RN</suffix>
+                </name>
+              </assignedPerson>
+              <representedOrganization>
+                <id root="2.16.840.1.113883.19.5"/>
+                <name>Good Health Hospital</name>
+              </representedOrganization>
+            </assignedAuthor>
+          </author>
+        </observation>
+      </component>
+      <component>
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+          <templateId root="2.16.840.1.113883.10.20.22.4.27" extension="2014-06-09"/>
+          <id root="83bbffe1-54e5-4984-a32d-ad8f8d6896d8"/>
+          <code code="8867-4" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="HEART RATE"/>
+          <text>
+            <reference value="#ecr-refiner-8716-3-20260101000000-row3"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime value="20140520193605-0500"/>
+          <value xsi:type="PQ" value="80" unit="/min"/>
+          <methodCode code="272394005" displayName="Technique" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT"/>
+          <targetSiteCode code="442083009" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Anatomical or acquired body structure"/>
+          <author>
+            <templateId root="2.16.840.1.113883.10.20.22.4.119"/>
+            <time value="201308011235-0800"/>
+            <assignedAuthor>
+              <id root="20cf14fb-b65c-4c8c-a54d-b0cca834c18c"/>
+              <code code="163W00000X" codeSystem="2.16.840.1.113883.5.53" codeSystemName="Health                 Care Provider Taxonomy" displayName="Registered nurse"/>
+              <assignedPerson>
+                <name>
+                  <given>Nurse</given>
+                  <family>Nightingale</family>
+                  <suffix>RN</suffix>
+                </name>
+              </assignedPerson>
+              <representedOrganization>
+                <id root="2.16.840.1.113883.19.5"/>
+                <name>Good Health Hospital</name>
+              </representedOrganization>
+            </assignedAuthor>
+          </author>
+        </observation>
+      </component>
+      <component>
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+          <templateId root="2.16.840.1.113883.10.20.22.4.27" extension="2014-06-09"/>
+          <id root="85f5784f-2958-4321-b7b6-3030d1577dc0"/>
+          <code code="8310-5" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="BODY TEMPERATURE"/>
+          <text>
+            <reference value="#ecr-refiner-8716-3-20260101000000-row4"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime value="20140520193605-0500"/>
+          <value xsi:type="PQ" value="99.0" unit="[degF]"/>
+          <methodCode code="272394005" displayName="Technique" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT"/>
+          <targetSiteCode code="442083009" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Anatomical or acquired body structure"/>
+          <author>
+            <templateId root="2.16.840.1.113883.10.20.22.4.119"/>
+            <time value="201308011235-0800"/>
+            <assignedAuthor>
+              <id root="20cf14fb-b65c-4c8c-a54d-b0cca834c18c"/>
+              <code code="163W00000X" codeSystem="2.16.840.1.113883.5.53" codeSystemName="Health                 Care Provider Taxonomy" displayName="Registered nurse"/>
+              <assignedPerson>
+                <name>
+                  <given>Nurse</given>
+                  <family>Nightingale</family>
+                  <suffix>RN</suffix>
+                </name>
+              </assignedPerson>
+              <representedOrganization>
+                <id root="2.16.840.1.113883.19.5"/>
+                <name>Good Health Hospital</name>
+              </representedOrganization>
+            </assignedAuthor>
+          </author>
+        </observation>
+      </component>
+      <component>
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+          <templateId root="2.16.840.1.113883.10.20.22.4.27" extension="2014-06-09"/>
+          <id root="b618fa98-6596-4e19-a9e7-6bdb48012fc8"/>
+          <code code="9279-1" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="RESPIRATORY RATE"/>
+          <text>
+            <reference value="#ecr-refiner-8716-3-20260101000000-row5"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime value="20140520193605-0500"/>
+          <value xsi:type="PQ" value="18" unit="/min"/>
+          <methodCode code="272394005" displayName="Technique" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT"/>
+          <targetSiteCode code="442083009" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Anatomical or acquired body structure"/>
+          <author>
+            <templateId root="2.16.840.1.113883.10.20.22.4.119"/>
+            <time value="201308011235-0800"/>
+            <assignedAuthor>
+              <id root="20cf14fb-b65c-4c8c-a54d-b0cca834c18c"/>
+              <code code="163W00000X" codeSystem="2.16.840.1.113883.5.53" codeSystemName="Health                 Care Provider Taxonomy" displayName="Registered nurse"/>
+              <assignedPerson>
+                <name>
+                  <given>Nurse</given>
+                  <family>Nightingale</family>
+                  <suffix>RN</suffix>
+                </name>
+              </assignedPerson>
+              <representedOrganization>
+                <id root="2.16.840.1.113883.19.5"/>
+                <name>Good Health Hospital</name>
+              </representedOrganization>
+            </assignedAuthor>
+          </author>
+        </observation>
+      </component>
+      <component>
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+          <templateId root="2.16.840.1.113883.10.20.22.4.27" extension="2014-06-09"/>
+          <id root="1b1274a9-b45f-449a-8493-08eaeaeba7d6"/>
+          <code code="8302-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="HEIGHT"/>
+          <text>
+            <reference value="#ecr-refiner-8716-3-20260101000000-row6"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime value="20140520193605-0500"/>
+          <value xsi:type="PQ" value="67" unit="[in_us]"/>
+        </observation>
+      </component>
+      <component>
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+          <templateId root="2.16.840.1.113883.10.20.22.4.27" extension="2014-06-09"/>
+          <id root="1c1f89f1-8e93-4a46-b37f-9434f99727b8"/>
+          <code code="3141-9" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="WEIGHT"/>
+          <text>
+            <reference value="#ecr-refiner-8716-3-20260101000000-row7"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime value="20140520193605-0500"/>
+          <value xsi:type="PQ" value="239.9" unit="[lb_av]"/>
+          <methodCode code="272394005" displayName="Technique" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT"/>
+          <targetSiteCode code="442083009" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Anatomical or acquired body structure"/>
+          <author>
+            <templateId root="2.16.840.1.113883.10.20.22.4.119"/>
+            <time value="201308011235-0800"/>
+            <assignedAuthor>
+              <id root="20cf14fb-b65c-4c8c-a54d-b0cca834c18c"/>
+              <code code="163W00000X" codeSystem="2.16.840.1.113883.5.53" codeSystemName="Health                 Care Provider Taxonomy" displayName="Registered nurse"/>
+              <assignedPerson>
+                <name>
+                  <given>Nurse</given>
+                  <family>Nightingale</family>
+                  <suffix>RN</suffix>
+                </name>
+              </assignedPerson>
+              <representedOrganization>
+                <id root="2.16.840.1.113883.19.5"/>
+                <name>Good Health Hospital</name>
+              </representedOrganization>
+            </assignedAuthor>
+          </author>
+        </observation>
+      </component>
+      <component>
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+          <templateId root="2.16.840.1.113883.10.20.22.4.27" extension="2014-06-09"/>
+          <id root="fd4ccd0b-c045-4587-8976-a17e2e064a1e"/>
+          <code code="39156-5" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="BODY MASS INDEX"/>
+          <text>
+            <reference value="#ecr-refiner-8716-3-20260101000000-row8"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime value="20140520193605-0500"/>
+          <value xsi:type="PQ" value="37.58" unit="kg/m2"/>
+          <methodCode code="272394005" displayName="Technique" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT"/>
+          <targetSiteCode code="442083009" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Anatomical or acquired body structure"/>
+          <author>
+            <templateId root="2.16.840.1.113883.10.20.22.4.119"/>
+            <time value="201308011235-0800"/>
+            <assignedAuthor>
+              <id root="20cf14fb-b65c-4c8c-a54d-b0cca834c18c"/>
+              <code code="163W00000X" codeSystem="2.16.840.1.113883.5.53" codeSystemName="Health                 Care Provider Taxonomy" displayName="Registered nurse"/>
+              <assignedPerson>
+                <name>
+                  <given>Nurse</given>
+                  <family>Nightingale</family>
+                  <suffix>RN</suffix>
+                </name>
+              </assignedPerson>
+              <representedOrganization>
+                <id root="2.16.840.1.113883.19.5"/>
+                <name>Good Health Hospital</name>
+              </representedOrganization>
+            </assignedAuthor>
+          </author>
+        </observation>
+      </component>
+      <component>
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.27"/>
+          <templateId root="2.16.840.1.113883.10.20.22.4.27" extension="2014-06-09"/>
+          <id root="0ef4afda-1638-4ad2-9978-7321bbceb0cb"/>
+          <code code="2710-2" codeSystem="2.16.840.1.113883.6.1" codeSystemName="LOINC" displayName="OXYGEN SATURATION"/>
+          <text>
+            <reference value="#ecr-refiner-8716-3-20260101000000-row9"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime value="20140520193605-0500"/>
+          <value xsi:type="PQ" value="98" unit="%"/>
+          <methodCode code="272394005" displayName="Technique" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT"/>
+          <targetSiteCode code="442083009" codeSystem="2.16.840.1.113883.6.96" codeSystemName="SNOMED CT" displayName="Anatomical or acquired body structure"/>
+          <author>
+            <templateId root="2.16.840.1.113883.10.20.22.4.119"/>
+            <time value="201308011235-0800"/>
+            <assignedAuthor>
+              <id root="20cf14fb-b65c-4c8c-a54d-b0cca834c18c"/>
+              <code code="163W00000X" codeSystem="2.16.840.1.113883.5.53" codeSystemName="Health                 Care Provider Taxonomy" displayName="Registered nurse"/>
+              <assignedPerson>
+                <name>
+                  <given>Nurse</given>
+                  <family>Nightingale</family>
+                  <suffix>RN</suffix>
+                </name>
+              </assignedPerson>
+              <representedOrganization>
+                <id root="2.16.840.1.113883.19.5"/>
+                <name>Good Health Hospital</name>
+              </representedOrganization>
+            </assignedAuthor>
+          </author>
+        </observation>
+      </component>
+    </organizer>
+  </entry>
+</section>
