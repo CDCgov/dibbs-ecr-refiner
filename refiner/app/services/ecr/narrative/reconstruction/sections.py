@@ -169,9 +169,9 @@ def reconstruct_problems(section: _Element) -> list[Block]:
     return blocks
 
 
-def reconstruct_admissions(section: _Element) -> list[Block]:
+def reconstruct_diagnosis(section: _Element) -> list[Block]:
     """
-    Reconstruct the Admissions section as one block per concern.
+    Reconstruct the Diagnosis template section as one block per concern.
 
     JOIN section, mirroring Problems section: each act
     is a self-contained block whose context is the concern (status + noted

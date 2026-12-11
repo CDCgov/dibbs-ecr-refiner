@@ -3,7 +3,7 @@ from lxml import etree
 
 from app.services.ecr.narrative.constants import RECONSTRUCTED_EMPTY_MESSAGE
 from app.services.ecr.narrative.reconstruction import (
-    reconstruct_admissions,
+    reconstruct_diagnosis,
     reconstruct_immunizations,
     reconstruct_medications,
     reconstruct_medications_administered,
@@ -161,7 +161,7 @@ ADMISSION_DIAGNOSTICS_SECTION = load_section(
 
 
 def test_reconstruct_admissions_captures_both_blocks():
-    blocks = reconstruct_admissions(parse_element(ADMISSION_DIAGNOSTICS_SECTION))
+    blocks = reconstruct_diagnosis(parse_element(ADMISSION_DIAGNOSTICS_SECTION))
     assert len(blocks) == 2
 
     assert blocks[0].rows[0].values == {
