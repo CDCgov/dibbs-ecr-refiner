@@ -450,13 +450,13 @@ class TestConfigurations:
             == f"Section with code {nonexistent_code} is invalid and can't be updated."
         )
 
-        admission_diagnosis_code = "46241-6"
+        pregnancy_code = "90767-5"
         # try an invalid action
         response = await authed_client.patch(
             url,
             json={
                 "action": "remove",
-                "current_code": admission_diagnosis_code,
+                "current_code": pregnancy_code,
                 "include": False,
                 "narrative": "retain",
             },
@@ -469,7 +469,7 @@ class TestConfigurations:
             url,
             json={
                 "action": "retain",
-                "current_code": admission_diagnosis_code,
+                "current_code": pregnancy_code,
                 "include": True,
                 "narrative": "keep_on_match",
             },
@@ -483,7 +483,7 @@ class TestConfigurations:
             url,
             json={
                 "action": "retain",
-                "current_code": admission_diagnosis_code,
+                "current_code": pregnancy_code,
                 "include": True,
                 "narrative": "reconstruct",
             },
@@ -497,14 +497,14 @@ class TestConfigurations:
             url,
             json={
                 "action": "refine",
-                "current_code": admission_diagnosis_code,
+                "current_code": pregnancy_code,
                 "include": True,
                 "narrative": "reconstruct",
             },
         )
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert "reconstruct" in response.json()["detail"]
-        assert admission_diagnosis_code in response.json()["detail"]
+        assert pregnancy_code in response.json()["detail"]
 
         # DisabledSection (system-skipped) updates are rejected
         # regardless of payload — those codes are not configurable
@@ -554,7 +554,7 @@ class TestConfigurations:
             url,
             json={
                 "action": "refine",
-                "current_code": admission_diagnosis_code,
+                "current_code": pregnancy_code,
                 "include": True,
                 "narrative": "bogus",
             },

@@ -234,6 +234,12 @@ CONCERN_FIELDS: list[FieldSpec] = [
     FieldSpec("Date(s)", "hl7:effectiveTime", "typed"),  # noted date (low)
 ]
 
+# context anchor: <act> (the Diagnosis context)
+DIAGNOSIS_FIELDS: list[FieldSpec] = [
+    FieldSpec("Status", "hl7:statusCode/@code", "attr"),
+    FieldSpec("Date(s)", "hl7:effectiveTime", "typed"),  # noted date (low)
+]
+
 # detail anchor: <observation> (the Problem Observation)
 # - Problem Type is a LOINC code from the Problem Type value set (75322-8 "Complaint",
 # 75323-6 "Condition", ...)--a row-type LABEL, not the clinical concept--so it is left
@@ -404,6 +410,16 @@ PLANNED_IMMUNIZATION_FIELDS: list[FieldSpec] = [
     ),
     _STATUS,
     _PERFORMER,
+]
+
+VITAL_SIGN_FIELDS: list[FieldSpec] = [
+    FieldSpec("Vital Sign", "hl7:code", "concept"),
+    FieldSpec("Value", "hl7:value", "typed"),
+    FieldSpec("Interpretation", "hl7:interpretationCode", "interp"),
+    _STATUS,
+    FieldSpec("Date", "hl7:effectiveTime", "typed"),
+    FieldSpec("Target Site", "hl7:targetSiteCode", "concept"),
+    FieldSpec("Method", "hl7:methodCode", "concept"),
 ]
 
 

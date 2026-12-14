@@ -2,8 +2,8 @@
 /**
  * These sections support the "reconstruct" narrative action.
  *
- * Results, Problems, Immunizations, Medications Administered, Medications, Admissions Medications, Plan of Treatment, Past Medical History, and Discharge Diagnosis are enabled. Make sure to update unit tests to ensure only
- * certain sections are reconstructable.
+ * The below constant list represents the sections that are enabled, as identified by their LOINC code.
+ * Make sure to update unit tests to ensure only certain sections are reconstructable.
  */
 export type ReconstructableSection = typeof ReconstructableSection[keyof typeof ReconstructableSection];
 
@@ -18,4 +18,6 @@ export const ReconstructableSection = {
   '18776-5': '18776-5',
   '11348-0': '11348-0',
   '11535-2': '11535-2',
+  '46241-6': '46241-6',
+  '8716-3': '8716-3',
 } as const;

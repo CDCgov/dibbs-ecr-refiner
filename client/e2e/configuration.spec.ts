@@ -599,10 +599,8 @@ test.describe('Sections Validation and Error Lifecycle', () => {
       reconstructableOptions.filter({ hasText: 'Reconstruct' })
     ).toBeAttached();
 
-    // 2. Non-Reconstructable Standard Section - 3 options (Admission Diagnosis)
-    const standardRow = page
-      .getByRole('row')
-      .filter({ hasText: 'Admission Diagnosis' });
+    // 2. Non-Reconstructable Standard Section - 3 options (Pregnancy)
+    const standardRow = page.getByRole('row').filter({ hasText: 'Pregnancy' });
     const standardSelect = standardRow.getByRole('combobox');
 
     const standardOptions = standardSelect.getByRole('option');

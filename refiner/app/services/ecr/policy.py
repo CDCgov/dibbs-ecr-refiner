@@ -85,8 +85,8 @@ class ReconstructableSection(StrEnum):
     """
     These sections support the "reconstruct" narrative action.
 
-    Results, Problems, Immunizations, Medications Administered, Medications, Admissions Medications, Plan of Treatment, Past Medical History, and Discharge Diagnosis are enabled. Make sure to update unit tests to ensure only
-    certain sections are reconstructable.
+    The below constant list represents the sections that are enabled, as identified by their LOINC code.
+    Make sure to update unit tests to ensure only certain sections are reconstructable.
     """
 
     RESULTS = "30954-2"
@@ -98,12 +98,21 @@ class ReconstructableSection(StrEnum):
     PLAN_OF_TREATMENT = "18776-5"
     PAST_MEDICAL_HISTORY = "11348-0"
     DISCHARGE_DIAGNOSIS = "11535-2"
+    HOSPITAL_ADMISSION_DIAGNOSIS = "46241-6"
+    VITAL_SIGNS = "8716-3"
 
 
-# TODO: Update the correspondig list in test_service_policy when adding codes
+# TODO: Update the corresponding list in test_service_policy when adding codes
 
 RECONSTRUCTABLE_SECTIONS = [section.value for section in ReconstructableSection]
-RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = ["10160-0", "42346-7", "11348-0", "11535-2"]
+RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = [
+    "10160-0",
+    "42346-7",
+    "11348-0",
+    "46241-6",
+    "8716-3",
+    "11535-2",
+]
 
 
 class TriggerCodeSection(StrEnum):
@@ -130,7 +139,7 @@ class TriggerCodeSection(StrEnum):
     may still be refined or retained, and the narrative may be
     retained, removed, kept on match, or reconstructed.
 
-    Membership is IG-derived, not a judgement call: the codes here are
+    Membership is IG-derived, not a judgment call: the codes here are
     the union of `specification.get_trigger_code_sections()` across
     every supported eICR version. The union matters because a
     configuration is authored once and applied to whichever version
