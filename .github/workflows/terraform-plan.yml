@@ -1,0 +1,132 @@
+name: Terraform plan
+
+# Plans both Terraform roots for pull requests that touch them and posts each
+# plan as a PR comment.
+#
+# It uses identities that can only read: the `plan` managed identity in Azure
+# and the `plan` role in AWS (terraform/bootstrap). Both trust this
+# repository's `pull_request` token, so the job only runs for branches in
+# this repository; forks cannot obtain it.
+
+on:
+  pull_request:
+    paths:
+      - "terraform/**"
+      - ".github/workflows/deploy-demo.yml"
+      - ".github/workflows/terraform-plan.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write
+  pull-requests: write
+
+env:
+  TERRAFORM_VERSION: 1.16.7
+  ARM_USE_OIDC: "true"
+  ARM_USE_AZUREAD: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_PLAN_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_IN_AUTOMATION: "true"
+  TF_INPUT: "false"
+
+jobs:
+  plan:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        root: [bootstrap, demo]
+    defaults:
+      run:
+        working-directory: terraform/${{ matrix.root }}
+    steps:
+      - name: Check out changes
+        uses: actions/checkout@v7.0.1
+
+      - name: AWS login (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
+          role-session-name: terraform-plan
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - name: Terraform fmt
+        run: terraform fmt -check -recursive -diff
+
+      - name: Terraform init
+        run: terraform init
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Use the currently deployed images
+        if: matrix.root == 'demo'
+        run: |
+          set -euo pipefail
+          # Plan against what is live so the diff only shows the PR's changes.
+          # Before the first deploy there is nothing live; fall back to main.
+          outputs=$(terraform output -json 2>/dev/null || echo '{}')
+          image=$(echo "$outputs" | jq -r '.image.value // empty')
+          ops_image=$(echo "$outputs" | jq -r '.ops_image.value // empty')
+          : "${image:=ghcr.io/cdcgov/dibbs-ecr-refiner/refiner:main}"
+          : "${ops_image:=ghcr.io/cdcgov/dibbs-ecr-refiner/ops:main}"
+          echo "Planning with image=$image ops_image=$ops_image"
+          echo "TF_VAR_image=$image" >> "$GITHUB_ENV"
+          echo "TF_VAR_ops_image=$ops_image" >> "$GITHUB_ENV"
+
+      # -lock=false: the plan identity can read the state but cannot take the
+      # lease that locks it.
+      - name: Terraform plan
+        id: plan
+        run: |
+          set -o pipefail
+          terraform plan -lock=false -no-color -out=tfplan 2>&1 | tee plan.log
+          echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: Comment plan on the pull request
+        if: always() && steps.plan.outcome != 'skipped'
+        uses: actions/github-script@v9.0.0
+        env:
+          ROOT: ${{ matrix.root }}
+          EXIT_CODE: ${{ steps.plan.outputs.exit_code }}
+        with:
+          script: |
+            const fs = require('fs');
+            const root = process.env.ROOT;
+            const marker = `<!-- terraform-plan:${root} -->`;
+            let log = fs.readFileSync(`terraform/${root}/plan.log`, 'utf8');
+            const limit = 60000;
+            if (log.length > limit) {
+              log = log.slice(log.length - limit);
+              log = `(truncated; showing the last ${limit} characters)\n` + log;
+            }
+            const status = process.env.EXIT_CODE === '0' ? 'succeeded' : `failed (exit ${process.env.EXIT_CODE})`;
+            const note = root === 'bootstrap'
+              ? '\n\nThis root is applied by hand. A change shown here takes effect only when someone applies it locally.'
+              : '';
+            const body = `${marker}\n### Terraform plan: \`terraform/${root}\` ${status}${note}\n\n<details><summary>Show plan</summary>\n\n\`\`\`\n${log}\n\`\`\`\n\n</details>`;
+            const { data: comments } = await github.rest.issues.listComments({
+              owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, per_page: 100,
+            });
+            const existing = comments.find(c => c.body && c.body.startsWith(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner: context.repo.owner, repo: context.repo.repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo, issue_number: context.issue.number, body });
+            }
+
+      - name: Fail if the plan failed
+        if: steps.plan.outputs.exit_code != '0'
+        run: exit 1

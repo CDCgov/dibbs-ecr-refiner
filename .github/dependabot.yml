@@ -141,6 +141,7 @@ updates:
   - package-ecosystem: "terraform"
     directories:
       - "/terraform/bootstrap"
+      - "/terraform/demo"
     schedule:
       interval: "weekly"
       day: "monday"
