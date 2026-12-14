@@ -36,30 +36,38 @@ locals {
     })
   }
 
-  # The state container is shared by every DIBBs product. This condition lets
-  # an identity read, write and delete only the blobs under this project's
-  # prefix. Listing blob names is not restricted.
-  state_blob_condition = <<-EOT
-    (
-     (
-      !(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/read'} AND NOT SubOperationMatches{'Blob.List'})
-      AND
-      !(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/write'})
-      AND
-      !(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/add/action'})
-      AND
-      !(ActionMatches{'Microsoft.Storage/storageAccounts/blobServices/containers/blobs/delete'})
-     )
-     OR
-     (
-      @Resource[Microsoft.Storage/storageAccounts/blobServices/containers/blobs:path] StringStartsWith '${var.state_key_prefix}'
-     )
-    )
-  EOT
+  # The state container is shared by every DIBBs product, so each identity's
+  # role on it carries a condition that limits it to the blobs under this
+  # project's prefix. Listing blob names is not restricted.
+  #
+  # Azure rejects a condition that names an action the role does not grant,
+  # so each role lists only the blob actions it has.
+  blob_action = "Microsoft.Storage/storageAccounts/blobServices/containers/blobs"
 
   state_roles = {
-    deploy = "Storage Blob Data Contributor"
-    plan   = "Storage Blob Data Reader"
+    deploy = {
+      role    = "Storage Blob Data Contributor"
+      actions = ["read", "write", "add/action", "delete"]
+    }
+    plan = {
+      role    = "Storage Blob Data Reader"
+      actions = ["read"]
+    }
+  }
+
+  state_blob_clauses = {
+    for name, state_role in local.state_roles : name => [
+      for action in state_role.actions :
+      action == "read"
+      ? "!(ActionMatches{'${local.blob_action}/read'} AND NOT SubOperationMatches{'Blob.List'})"
+      : "!(ActionMatches{'${local.blob_action}/${action}'})"
+    ]
+  }
+
+  # (the action is not one of those above) OR (the blob is under the prefix)
+  state_blob_conditions = {
+    for name, clauses in local.state_blob_clauses :
+    name => "((${join(" AND ", clauses)}) OR (@Resource[${local.blob_action}:path] StringStartsWith '${var.state_key_prefix}'))"
   }
 }
 
@@ -110,9 +118,9 @@ resource "azurerm_role_assignment" "state" {
   for_each = local.state_roles
 
   scope                = local.state_container_scope
-  role_definition_name = each.value
+  role_definition_name = each.value.role
   principal_id         = azurerm_user_assigned_identity.github[each.key].principal_id
   principal_type       = "ServicePrincipal"
-  condition            = local.state_blob_condition
+  condition            = local.state_blob_conditions[each.key]
   condition_version    = "2.0"
 }
