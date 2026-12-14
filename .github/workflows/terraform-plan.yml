@@ -55,6 +55,8 @@ jobs:
           role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           role-session-name: terraform-plan
           aws-region: ${{ vars.AWS_REGION }}
+          # Terraform prints ARNs, and this repository's logs are public.
+          mask-aws-account-id: true
 
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v4.0.1
@@ -94,6 +96,14 @@ jobs:
           set -o pipefail
           terraform plan -lock=false -no-color -out=tfplan 2>&1 | tee plan.log
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+
+      # Log masking does not reach the comment, which is posted through the
+      # API, so take the account ID out of the plan text as well.
+      - name: Redact the AWS account ID from the plan
+        if: always() && steps.plan.outcome != 'skipped'
+        run: |
+          account_id=$(aws sts get-caller-identity --query Account --output text)
+          sed -i "s/${account_id}/<aws-account-id>/g" plan.log
 
       - name: Comment plan on the pull request
         if: always() && steps.plan.outcome != 'skipped'

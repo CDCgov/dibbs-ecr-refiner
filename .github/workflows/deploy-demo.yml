@@ -75,6 +75,8 @@ jobs:
           role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           role-session-name: deploy-demo
           aws-region: ${{ vars.AWS_REGION }}
+          # Terraform prints ARNs, and this repository's logs are public.
+          mask-aws-account-id: true
 
       - name: Set up Terraform
         uses: hashicorp/setup-terraform@v4.0.1

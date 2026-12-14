@@ -40,7 +40,7 @@ All runtime configuration comes from Key Vault; GitHub holds no application secr
 
 The AWS access key is created by Terraform and passed straight to the container app.
 
-GitHub repository **variables** used by the workflows: `AZURE_CLIENT_ID`, `AZURE_PLAN_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AWS_REGION`. Repository **secrets**: `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN` (secrets only so the account ID is masked in logs). Their values are the outputs of `terraform/bootstrap`.
+GitHub repository **variables** used by the workflows: `AZURE_CLIENT_ID`, `AZURE_PLAN_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_SUBSCRIPTION_ID`, `AWS_REGION`. Repository **secrets**: `AWS_DEPLOY_ROLE_ARN`, `AWS_PLAN_ROLE_ARN`. Their values are the outputs of `terraform/bootstrap`. The workflows mask the AWS account ID in their logs and take it out of the plan comments.
 
 ## Bootstrapping from nothing
 
