@@ -2,7 +2,9 @@
   Synthetic Discharge Diagnosis (11535-2): one Hospital Discharge Diagnosis
   act wrapping two Problem Observations under entryRelationship[@typeCode='SUBJ'].
 
-  The act supplies grouping only; reconstruction reads no parent context.
+  The discharge diagnosis act is ACTIVE with an onset and no resolution, so its effectiveTime
+  is open at the high end.
+
   The first diagnosis has a displayName and an open-ended onset interval.
   The second has an inline originalText label and a closed onset/resolution
   interval. Both observations reference the original narrative so reconstruction
@@ -31,6 +33,10 @@
       <id root="75cd6418-1745-4b62-8136-a6cbf0c29901"/>
       <code code="11535-2" codeSystem="2.16.840.1.113883.6.1"
             displayName="Hospital discharge diagnosis"/>
+      <statusCode code="active" />
+      <effectiveTime>
+        <low value="20090303" />
+      </effectiveTime>
       <entryRelationship typeCode="SUBJ">
         <observation classCode="OBS" moodCode="EVN">
           <templateId root="2.16.840.1.113883.10.20.22.4.4" extension="2015-08-01"/>

@@ -82,7 +82,7 @@ SECTION_RECONSTRUCTORS: dict[str, SectionReconstructor] = {
     ReconstructableSection.ADMISSION_MEDICATIONS.value: reconstruct_admission_medications,
     ReconstructableSection.PLAN_OF_TREATMENT.value: reconstruct_plan_of_treatment,
     ReconstructableSection.PAST_MEDICAL_HISTORY.value: reconstruct_past_medical_history,
-    ReconstructableSection.DISCHARGE_DIAGNOSIS.value: reconstruct_diagnosis,
+    ReconstructableSection.HOSPITAL_DISCHARGE_DIAGNOSIS.value: reconstruct_diagnosis,
     ReconstructableSection.HOSPITAL_ADMISSION_DIAGNOSIS.value: reconstruct_diagnosis,
     ReconstructableSection.VITAL_SIGNS.value: reconstruct_vital_signs,
 }

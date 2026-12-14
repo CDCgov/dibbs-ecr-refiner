@@ -210,7 +210,10 @@ def test_reconstruct_past_medical_history_is_flat_single_block():
         "Date(s)": "2021-03-10 to 2021-04-05",
     }
 
-_DISCHARGE_DIAGNOSIS_SECTION = load_section("hospital_discharge_diagnosis_with_two_observations")
+
+_DISCHARGE_DIAGNOSIS_SECTION = load_section(
+    "hospital_discharge_diagnosis_with_two_observations"
+)
 
 
 def test_reconstruct_discharge_diagnosis_one_block_per_act():
@@ -221,9 +224,6 @@ def test_reconstruct_discharge_diagnosis_one_block_per_act():
 
 def test_reconstruct_discharge_diagnosis_rows():
     blocks = reconstruct_diagnosis(parse_element(_DISCHARGE_DIAGNOSIS_SECTION))
-
-    # context is empty for this section
-    assert blocks[0].context == {}
 
     # the two problem observations are the detail rows
     assert len(blocks[0].rows) == 2
@@ -240,6 +240,12 @@ def test_reconstruct_discharge_diagnosis_rows():
         "Problem": "Paroxysmal cough (finding) (SNOMED CT 409586006)",
         "Date(s)": "2025-11-04 to 2025-11-10",
     }
+
+    for block in blocks:
+        assert block.context == {
+            "Status": "active",
+            "Date(s)": "2009-03-03 onward",
+        }
 
 
 # NOTE:

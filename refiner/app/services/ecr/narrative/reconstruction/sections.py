@@ -2,7 +2,6 @@ from typing import cast
 
 from dibbs_ecr.cda import HL7_NS
 from dibbs_ecr.eicr.template_oids import (
-    HOSPITAL_DISCHARGE_DIAGNOSIS_V3,
     IMMUNIZATION_ACTIVITY_V3,
     LABORATORY_RESULT_STATUS_ID,
     PLANNED_IMMUNIZATION_ACTIVITY,
