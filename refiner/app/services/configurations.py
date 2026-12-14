@@ -34,6 +34,7 @@ from app.services.ecr.policy import (
     NARRATIVE_ONLY_SECTIONS,
     SECTION_PROCESSING_SKIP,
     normalize_section_processing,
+    normalize_uncoded,
 )
 from app.services.terminology import (
     CodeSystemKey,
@@ -71,6 +72,7 @@ def get_default_sections() -> list[ConfiguredSection]:
             ),
             versions=loinc_versions_flat.get(loinc_code, []),
             section_type="standard",
+            uncoded="remove",
         )
         for loinc_code, section_spec in spec.sections.items()
     ]
@@ -125,6 +127,7 @@ def clone_section_processing_instructions(
     action_map = {section.code: section.action for section in standard_sections}
     include_map = {section.code: section.include for section in standard_sections}
     narrative_map = {section.code: section.narrative for section in standard_sections}
+    uncoded_map = {section.code: section.uncoded for section in standard_sections}
 
     standard_updates = []
     for section in clone_to:
@@ -147,8 +150,13 @@ def clone_section_processing_instructions(
                 narrative_action=new_narrative,
             )
         )
-        if notes and logger is not None:
-            for note in notes:
+        coerced_uncoded, uncoded_notes = normalize_uncoded(
+            code=section.code,
+            section_type=section.section_type,
+            uncoded_action=uncoded_map.get(section.code, section.uncoded),
+        )
+        if logger is not None:
+            for note in [*notes, *uncoded_notes]:
                 logger.warning("clone_section_processing_instructions: %s", note)
 
         standard_updates.append(
@@ -157,6 +165,7 @@ def clone_section_processing_instructions(
                 action=coerced_action,
                 include=coerced_include,
                 narrative=coerced_narrative,
+                uncoded=coerced_uncoded,
             )
         )
 
@@ -349,7 +358,12 @@ async def convert_config_to_storage_payload(
                 narrative_action=section_process.narrative,
             )
         )
-        for note in notes:
+        coerced_uncoded, uncoded_notes = normalize_uncoded(
+            code=section_process.code,
+            section_type=section_process.section_type,
+            uncoded_action=section_process.uncoded,
+        )
+        for note in [*notes, *uncoded_notes]:
             logger.warning("convert_config_to_storage_payload: %s", note)
 
         # NOTE:
@@ -364,6 +378,7 @@ async def convert_config_to_storage_payload(
                 "action": coerced_action,
                 "narrative": coerced_narrative,
                 "include": coerced_include,
+                "uncoded": coerced_uncoded,
             }
         )
 

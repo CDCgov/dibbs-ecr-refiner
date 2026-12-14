@@ -10,6 +10,7 @@ from app.core.models.configurations import ConfiguredSection, SectionAction
 from app.core.models.labels import (
     CODED_DATA_LABELS,
     NARRATIVE_DATA_LABELS,
+    UNCODED_DATA_LABELS,
 )
 from app.db.conditions.db import (
     get_latest_tes_condition_db,
@@ -198,9 +199,11 @@ async def _insert_configuration_sections_db(
             include,
             narrative,
             versions,
-            section_type
+            section_type,
+            uncoded
         )
         VALUES (
+            %s,
             %s,
             %s,
             %s,
@@ -223,6 +226,7 @@ async def _insert_configuration_sections_db(
             s.narrative,
             s.versions,
             s.section_type,
+            s.uncoded,
         )
         for s in sections_to_insert
     ]
@@ -715,6 +719,7 @@ async def _get_configuration_section_by_code(
             narrative,
             versions,
             section_type,
+            uncoded,
             created_at,
             updated_at
         FROM configurations_sections
@@ -812,6 +817,14 @@ async def update_configuration_section_db(
                 f"narrative from '{NARRATIVE_DATA_LABELS.get(old, old)}' to '{NARRATIVE_DATA_LABELS.get(new, new)}'"
             ),
         ),
+        (
+            prev_section.uncoded,
+            section_update.uncoded,
+            lambda old, new: (
+                f"uncoded data from '{UNCODED_DATA_LABELS.get(old, old)}' "
+                f"to '{UNCODED_DATA_LABELS.get(new, new)}'"
+            ),
+        ),
     ]
 
     section_events = [
@@ -834,6 +847,7 @@ async def update_configuration_section_db(
                 action = %s,
                 include = %s,
                 narrative = %s,
+                uncoded = %s,
                 updated_at = NOW()
             WHERE configuration_id = %s
             AND code = %s
@@ -846,6 +860,7 @@ async def update_configuration_section_db(
         section_update.action,
         section_update.include,
         section_update.narrative,
+        section_update.uncoded,
         config.id,
         current_code,
     )
@@ -1055,7 +1070,8 @@ def _get_configurations_core_query() -> str:
                        'include', s.include,
                        'versions', to_jsonb(s.versions),
                        'narrative', s.narrative,
-                       'section_type', s.section_type
+                       'section_type', s.section_type,
+                       'uncoded', s.uncoded
                    )
                    ORDER BY s.code
                ) AS section_processing

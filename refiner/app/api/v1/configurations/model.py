@@ -11,6 +11,7 @@ from app.core.models.configurations import (
     ConfiguredSection,
     NarrativeAction,
     SectionAction,
+    UncodedAction,
 )
 from app.core.models.terminology import CodeLabel
 from app.db.configurations.model import (
@@ -218,6 +219,7 @@ class SectionUpdateInput(BaseModel):
     include: bool | None = None
     narrative: NarrativeAction | None = None
     action: SectionAction | None = None
+    uncoded: UncodedAction | None = None
     display_name: str | None = None
     current_code: str
     new_code: str | None = None

@@ -331,6 +331,14 @@ class TestConfigurations:
         assert response.status_code == status.HTTP_200_OK
         assert response.json()["section_updated_code"] == medications_admin_code
 
+        # a custom section has no entry match rules to define "uncoded" against
+        response = await authed_client.patch(
+            f"/api/v1/configurations/{config_id}/sections",
+            json={"current_code": "new-code", "uncoded": "keep"},
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "Uncoded" in response.json()["detail"]
+
     async def test_section_updates_success(
         self, setup, authed_client, get_condition_id, update_section_processing
     ):
@@ -366,6 +374,7 @@ class TestConfigurations:
             "code": "46241-6",
             "versions": ["3.1", "3.1.1"],
             "section_type": "standard",
+            "uncoded": "remove",
         }
 
         assert admission_diagnosis_section is not None
@@ -381,7 +390,8 @@ class TestConfigurations:
 
         url = f"/api/v1/configurations/{draft_id}/sections"
 
-        # set to "retain" and exclude
+        # set to "retain" and exclude. uncoded "keep" is accepted on a retained
+        # section and kept, so toggling back to refine restores it
         response = await authed_client.patch(
             url,
             json={
@@ -389,6 +399,7 @@ class TestConfigurations:
                 "current_code": admission_diagnosis_code,
                 "include": False,
                 "narrative": "retain",
+                "uncoded": "keep",
             },
         )
         assert update_response["section_updated_code"] == admission_diagnosis_code
@@ -407,6 +418,7 @@ class TestConfigurations:
             "code": "46241-6",
             "versions": ["3.1", "3.1.1"],
             "section_type": "standard",
+            "uncoded": "keep",
         }
 
         assert admission_diagnosis_section is not None
@@ -477,6 +489,15 @@ class TestConfigurations:
         assert response.status_code == status.HTTP_400_BAD_REQUEST
         assert "keep_on_match" in response.json()["detail"]
         assert "refine" in response.json()["detail"]
+
+        # uncoded='keep' needs entry match rules to define "uncoded" against;
+        # Chief Complaint is narrative-only and has none
+        response = await authed_client.patch(
+            url,
+            json={"current_code": "10154-3", "uncoded": "keep"},
+        )
+        assert response.status_code == status.HTTP_400_BAD_REQUEST
+        assert "Uncoded" in response.json()["detail"]
 
         # narrative='reconstruct' requires action='refine'
         response = await authed_client.patch(
