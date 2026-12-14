@@ -37,6 +37,6 @@ jobs:
         continue-on-error: true
 
       - name: Commit changes onto PR
-        uses: stefanzweifel/git-auto-commit-action@v7.2.1
+        uses: stefanzweifel/git-auto-commit-action@v7.3.1
         with:
           commit_message: "style: auto-fix pre-commit issues"
