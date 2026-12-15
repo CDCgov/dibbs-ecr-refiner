@@ -1,0 +1,81 @@
+<!--
+  Synthetic Discharge Diagnosis (11535-2): one Hospital Discharge Diagnosis
+  act wrapping two Problem Observations under entryRelationship[@typeCode='SUBJ'].
+
+  The discharge diagnosis act is ACTIVE with an onset and no resolution, so its effectiveTime
+  is open at the high end.
+
+  The first diagnosis has a displayName and an open-ended onset interval.
+  The second has an inline originalText label and a closed onset/resolution
+  interval. Both observations reference the original narrative so reconstruction
+  can exercise replacing those references with links to the generated rows.
+-->
+<section xmlns="urn:hl7-org:v3" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <templateId root="2.16.840.1.113883.10.20.22.2.24" extension="2015-08-01"/>
+  <code code="11535-2" codeSystem="2.16.840.1.113883.6.1"
+        displayName="Hospital discharge diagnosis">
+    <translation code="78375-3" codeSystem="2.16.840.1.113883.6.1"
+                 displayName="Discharge diagnosis"/>
+  </code>
+  <title>Discharge Diagnosis</title>
+  <text>
+    <paragraph>Synthetic source narrative to be replaced during reconstruction.</paragraph>
+    <paragraph>
+      <content ID="original-discharge-diagnosis-1">Pneumonia due to Influenza A virus (disorder)</content>
+    </paragraph>
+    <paragraph>
+      <content ID="original-discharge-diagnosis-2">Paroxysmal cough (finding)</content>
+    </paragraph>
+  </text>
+  <entry>
+    <act classCode="ACT" moodCode="EVN">
+      <templateId root="2.16.840.1.113883.10.20.22.4.33" extension="2015-08-01"/>
+      <id root="75cd6418-1745-4b62-8136-a6cbf0c29901"/>
+      <code code="11535-2" codeSystem="2.16.840.1.113883.6.1"
+            displayName="Hospital discharge diagnosis"/>
+      <statusCode code="active" />
+      <effectiveTime>
+        <low value="20090303" />
+      </effectiveTime>
+      <entryRelationship typeCode="SUBJ">
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.4" extension="2015-08-01"/>
+          <id root="27ae2635-858b-4839-9e68-8aad8511ea01"/>
+          <code code="282291009" codeSystem="2.16.840.1.113883.6.96"
+                displayName="Diagnosis">
+            <translation code="29308-4" codeSystem="2.16.840.1.113883.6.1"
+                         displayName="Diagnosis"/>
+          </code>
+          <text><reference value="#original-discharge-diagnosis-1"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime>
+            <low value="20251101"/>
+          </effectiveTime>
+          <value xsi:type="CD" code="434921000124108"
+                 codeSystem="2.16.840.1.113883.6.96"
+                 displayName="Pneumonia due to Influenza A virus (disorder)"/>
+        </observation>
+      </entryRelationship>
+      <entryRelationship typeCode="SUBJ">
+        <observation classCode="OBS" moodCode="EVN">
+          <templateId root="2.16.840.1.113883.10.20.22.4.4" extension="2015-08-01"/>
+          <id root="4b3dc0c9-81e7-46c0-883c-1b602ed9b202"/>
+          <code code="282291009" codeSystem="2.16.840.1.113883.6.96"
+                displayName="Diagnosis">
+            <translation code="29308-4" codeSystem="2.16.840.1.113883.6.1"
+                         displayName="Diagnosis"/>
+          </code>
+          <text><reference value="#original-discharge-diagnosis-2"/></text>
+          <statusCode code="completed"/>
+          <effectiveTime>
+            <low value="20251104"/>
+            <high value="20251110"/>
+          </effectiveTime>
+          <value xsi:type="CD" code="409586006" codeSystem="2.16.840.1.113883.6.96">
+            <originalText>Paroxysmal cough (finding)</originalText>
+          </value>
+        </observation>
+      </entryRelationship>
+    </act>
+  </entry>
+</section>
