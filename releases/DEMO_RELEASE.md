@@ -1,25 +1,31 @@
 # Deploying to Demo
 
-We have a [GitHub action](https://github.com/CDCgov/dibbs-ecr-refiner/actions/workflows/trigger_demo_workflow.yaml) to deploy to our demo environment on demand whenever a new release is ready to go out. **Doing so will cause the demo site to temporarily go down / require a manual step to get it back up, so deploy using this method only when a few seconds of downtime is acceptable.**
+The demo environment (https://refiner.dibbs.tools) is deployed from this repository by the [Deploy to demo](https://github.com/CDCgov/dibbs-ecr-refiner/actions/workflows/deploy-demo.yml) GitHub action. The infrastructure is defined in [`terraform/`](../terraform/README.md).
+
+A deploy starts a new revision next to the running one and only moves traffic once the new revision is healthy, so the site stays up throughout.
 
 ## Prerequisite permissions
 
-- Access/permissions to run actions in the Skylight infra repo.
-- Access to the Skylight Azure environment and the resources within the Refiner container instances / DIBBs app hub.
 - Ability to run actions in the Refiner repo.
-- **Double check the database schema and what the application expects match each other. If in doubt, run the migrations.**
+- For the migration step only: access to the Skylight Azure subscription, with the Azure CLI signed in (`az login`).
 
 ## Instructions
 
-1. Run the GitHub action with the desired branch / the "The event type to trigger the workflow." question set to `trigger-demo-deploy`. This will kick off the deploy action in [the Skylight infrastructure repo](https://github.com/skylight-hq/dibbs-tf-envs/actions/workflows/deploy_dibbs_services_azure_demo.yaml) that will do the deploy.
-   1. Optionally, if you just want to run a plan and not kick off the full deploy, you can set the last value to `trigger-demo-plan`.
-1. Watch the action run and take note of the IP address outputted at the end of the deploy job in the Skylight repo. Save this to reference in the next step.
-1. Run `just cloud demo-show-network-address-pool` to verify the current IP address (optional)
-1. Run `just cloud demo-update-network-address-pool
-<ip_outputted_from_deploy_job>` to update the target IP address.
+Deploy during US business hours. The shared database and the gateway in front of the demo site are stopped overnight and at weekends, and the deploy fails its health check while they are down.
+
+1. Run the action from `main` with the release version to deploy, such as `1.4.0`. From a terminal: `just cloud demo-deploy 1.4.0`. Only versions cut with the [release candidate builder job](./RELEASE.md) are accepted; `main` and branch images are not.
+1. Watch the run. It finishes once the new revision is serving and `https://refiner.dibbs.tools/api/healthcheck` returns 200. If it fails, the previous revision keeps serving.
+1. If the release changes the database schema or the condition data, run `just cloud demo-prepare-db`. This starts the `ops` image that matches the deployed version (migrations, seeding, and regeneration of the active configuration files) as a job inside the environment. Check on it with `just cloud demo-ops-runs`.
 
 > [!WARNING]
-> **The demo site will return a 502 Bad Gateway error until this is updated
-> manually, so only run the deploy job if the downtime won't cause trouble**
+> **Double check that the database schema and what the application expects match each other. If in doubt, run the migrations.**
 
-The demo site should be updated from there! If you want to double check, the application commit hash is displayed at the bottom of the footer, which you can compare against the latest commit in main.
+To double check the deploy, the application commit hash is displayed at the bottom of the footer, which you can compare against the commit the version was built from.
+
+## Rolling back
+
+Run the action again with the previous version, which must be newer than `1.2.6`: that release and earlier ones do not support `APP_BASE_URL`, so signing in does not work on this infrastructure. If the release you are rolling back from ran a migration that the previous version does not understand, fix forward instead.
+
+## Infrastructure changes
+
+Changes under `terraform/demo` are applied automatically when they merge to `main`, keeping whatever version is currently deployed. The plan is posted on the pull request before that. See [`terraform/README.md`](../terraform/README.md).

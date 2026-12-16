@@ -1,0 +1,185 @@
+name: Deploy to demo
+run-name: Deploy ${{ inputs.version || 'infrastructure changes' }} to demo by @${{ github.actor }}
+
+# Deploys the eCR Refiner to https://refiner.dibbs.tools by applying
+# terraform/demo.
+#
+# - Run it by hand with a release version such as `1.4.0` to deploy that
+#   release. Only versions cut by build-release-candidate.yml are accepted, so
+#   demo runs the same images that are promoted to production.
+# - It also runs when a change to terraform/demo merges to `main`. Those runs
+#   redeploy whatever image is already live, so infrastructure never drifts
+#   from `main` while the application version stays pinned to a release.
+#
+# See terraform/README.md and releases/DEMO_RELEASE.md.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version to deploy (e.g. 1.4.0)"
+        required: true
+        type: string
+  push:
+    branches:
+      - main
+    paths:
+      - "terraform/demo/**"
+
+permissions:
+  contents: read
+
+env:
+  TERRAFORM_VERSION: 1.16.7
+  IMAGE_REPOSITORY: ghcr.io/cdcgov/dibbs-ecr-refiner
+
+jobs:
+  deploy:
+    name: Deploy to refiner.dibbs.tools
+    runs-on: ubuntu-latest
+    # The Azure identity and AWS role below can only be assumed from this
+    # environment, which is restricted to the main branch.
+    environment:
+      name: demo
+      url: https://refiner.dibbs.tools
+    concurrency:
+      group: deploy-demo
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_USE_AZUREAD: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      TF_IN_AUTOMATION: "true"
+      TF_INPUT: "false"
+    defaults:
+      run:
+        working-directory: terraform/demo
+    steps:
+      - name: Check out changes
+        uses: actions/checkout@v7.0.1
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: AWS login (OIDC)
+        uses: aws-actions/configure-aws-credentials@v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          role-session-name: deploy-demo
+          aws-region: ${{ vars.AWS_REGION }}
+          # Terraform prints ARNs, and this repository's logs are public.
+          mask-aws-account-id: true
+
+      - name: Set up Terraform
+        uses: hashicorp/setup-terraform@v4.0.1
+        with:
+          terraform_version: ${{ env.TERRAFORM_VERSION }}
+          terraform_wrapper: false
+
+      - name: Terraform init
+        run: terraform init
+
+      - name: Choose the images to deploy
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+
+          if [ -n "$VERSION" ]; then
+            # Same format that build-release-candidate.yml requires.
+            if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::'$VERSION' is not a release version. Use MAJOR.MINOR.PATCH (e.g. 1.4.0)."
+              exit 1
+            fi
+            # docker-image-push.yml can publish any image tag from any branch,
+            # so also require the git tag that cutting a release creates.
+            if ! git ls-remote --exit-code origin "refs/tags/${VERSION}" >/dev/null; then
+              echo "::error::Could not find a git tag for '$VERSION'. Cut the release with build-release-candidate.yml first."
+              exit 1
+            fi
+            # Deploy by digest so the revision keeps running exactly this
+            # build even if the image tag is pushed again later.
+            digest_for() {
+              docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' | tr -d '"'
+            }
+            image="${IMAGE_REPOSITORY}/refiner@$(digest_for "${IMAGE_REPOSITORY}/refiner:${VERSION}")"
+            ops_image="${IMAGE_REPOSITORY}/ops@$(digest_for "${IMAGE_REPOSITORY}/ops:${VERSION}")"
+          else
+            outputs=$(terraform output -json)
+            image=$(jq -r '.image.value // empty' <<<"$outputs")
+            ops_image=$(jq -r '.ops_image.value // empty' <<<"$outputs")
+            if [ -z "$image" ] || [ -z "$ops_image" ]; then
+              echo "::error::Nothing is deployed yet, so there is no image to keep. Run this workflow by hand with a version first."
+              exit 1
+            fi
+          fi
+
+          echo "Deploying image=$image ops_image=$ops_image"
+          {
+            echo "TF_VAR_image=$image"
+            echo "TF_VAR_ops_image=$ops_image"
+          } >> "$GITHUB_ENV"
+
+      - name: Terraform plan
+        run: terraform plan -out=tfplan
+
+      - name: Terraform apply
+        run: terraform apply tfplan
+
+      # The readiness probe checks the database, so "latest revision is
+      # ready" means the new revision can serve requests. The shared database
+      # and the hub gateway are stopped outside US business hours, so this
+      # step fails then.
+      - name: Wait for the new revision to serve traffic
+        run: |
+          set -euo pipefail
+          az extension add --name containerapp --upgrade --only-show-errors
+          resource_group=$(terraform output -raw resource_group_name)
+          for i in $(seq 1 30); do
+            read -r active latest ready < <(az containerapp show -g "$resource_group" -n refiner \
+              --query "[properties.template.containers[0].image, properties.latestRevisionName, properties.latestReadyRevisionName]" -o tsv | tr '\n' ' ')
+            status=$(curl -s -o /dev/null -m 10 -w '%{http_code}' https://refiner.dibbs.tools/api/healthcheck || true)
+            echo "attempt $i: image=$active latest=$latest ready=$ready health=$status"
+            if [ "$active" = "$TF_VAR_image" ] && [ -n "$latest" ] && [ "$latest" = "$ready" ] && [ "$status" = "200" ]; then
+              echo "Deployed $TF_VAR_image"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::refiner.dibbs.tools did not become healthy on $TF_VAR_image"
+          exit 1
+
+      - name: Notify Slack of failures
+        if: ${{ failure() }}
+        uses: slackapi/slack-github-action@v4.1.0
+        with:
+          webhook: ${{ secrets.SLACK_ENG_CHANNEL_WEBHOOK_URL }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: "eCR Refiner demo deploy failed"
+            blocks:
+              - type: header
+                text:
+                  type: plain_text
+                  text: "eCR Refiner demo deploy failed"
+              - type: section
+                text:
+                  type: mrkdwn
+                  text: "Deploying `${{ inputs.version || 'infrastructure changes' }}` to refiner.dibbs.tools failed (triggered by `${{ github.event_name }}`)."
+              - type: actions
+                elements:
+                  - type: button
+                    text:
+                      type: plain_text
+                      text: "View run"
+                    url: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+                    style: danger
