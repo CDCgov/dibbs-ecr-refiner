@@ -1,7 +1,7 @@
-boto3==1.44.21
+boto3==1.44.23
 Authlib==1.9.11
 certifi==2026.11.20
-fastapi==0.166.0
+fastapi==0.168.0
 chardet==7.7.0
 itsdangerous==2.2.0
 httpx==0.29.0
