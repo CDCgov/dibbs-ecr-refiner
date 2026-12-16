@@ -560,11 +560,49 @@ def test_an_uncoded_diagnosis_keeps_its_encounter_diagnosis_act(
     assert _diagnosis_values(section) == expected
 
 
+_CODED_DIAGNOSIS = (
+    f'<value xsi:type="CD" code="{UNMATCHED_SNOMED}" codeSystem="{SNOMED_OID}"/>'
+)
+_UNCODED_DIAGNOSIS = '<value xsi:type="CD" nullFlavor="OTH"/>'
+
+
+@pytest.mark.parametrize(
+    ("diagnoses", "expected"),
+    [
+        ([_CODED_DIAGNOSIS] * 3, []),
+        ([_CODED_DIAGNOSIS] * 4, []),
+        (
+            [_CODED_DIAGNOSIS] * 3 + [_UNCODED_DIAGNOSIS],
+            [UNMATCHED_SNOMED] * 3 + ["OTH"],
+        ),
+        (
+            [_CODED_DIAGNOSIS, _UNCODED_DIAGNOSIS, _CODED_DIAGNOSIS],
+            [UNMATCHED_SNOMED, "OTH", UNMATCHED_SNOMED],
+        ),
+    ],
+)
+def test_each_diagnosis_in_an_act_is_judged_on_its_own(
+    diagnoses: list[str], expected: list[str]
+) -> None:
+    # with two statements the grouping can't go wrong by accident; three and
+    # four catch a grouping that merges distinct statements
+    section = _section(ENCOUNTERS, _encounter_with_diagnoses(*diagnoses))
+
+    _run(section, ENCOUNTERS, uncoded_action="keep")
+
+    assert _diagnosis_values(section) == expected
+
+
 @pytest.mark.parametrize(
     "value",
     [
         # SNOMED, but without the `sdtc:valueSet` the value rule requires
         f'<value xsi:type="CD" code="{UNMATCHED_SNOMED}" codeSystem="{SNOMED_OID}"/>',
+        # an empty `sdtc:valueSet` is the same as none -- matching skips it too
+        (
+            f'<value xsi:type="CD" code="{UNMATCHED_SNOMED}" codeSystem="{SNOMED_OID}"'
+            ' sdtc:valueSet="" xmlns:sdtc="urn:hl7-org:sdtc"/>'
+        ),
         # a LOINC answer code, where the value rule reads only SNOMED
         (
             f'<value xsi:type="CD" code="LA11882-0" codeSystem="{LOINC_OID}"'

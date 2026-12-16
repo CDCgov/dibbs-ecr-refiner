@@ -587,7 +587,7 @@ def _judgeable(
         and code_system_oid in (None, system)
         and not (
             rule.require_value_set_attr
-            and element.get(f"{{{SDTC_NAMESPACE}}}valueSet") is None
+            and not element.get(f"{{{SDTC_NAMESPACE}}}valueSet")
         )
     )
 
@@ -716,10 +716,12 @@ def _has_uncoded_statement(locations: list[_CodeLocation]) -> bool:
     one judgeable statement, not an uncoded one beside a coded one.
     """
 
-    by_statement: dict[int, list[_CodeLocation]] = {}
+    # keyed by the element, not its `id` -- nothing else holds the proxy
+    # `_owning_statement` returns, so lxml frees it and the next statement's
+    # proxy can reuse the address; a dict key keeps it alive
+    by_statement: dict[_Element | None, list[_CodeLocation]] = {}
     for location in locations:
-        statement = _owning_statement(location[0])
-        by_statement.setdefault(id(statement), []).append(location)
+        by_statement.setdefault(_owning_statement(location[0]), []).append(location)
     return any(_is_uncoded(group) for group in by_statement.values())
 
 
