@@ -203,31 +203,31 @@ async def _insert_configuration_sections_db(
             uncoded
         )
         VALUES (
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s
+            %(configuration_id)s,
+            %(code)s,
+            %(display_name)s,
+            %(action)s,
+            %(include)s,
+            %(narrative)s,
+            %(versions)s,
+            %(section_type)s,
+            %(uncoded)s
         )
 
     """
 
     params = [
-        (
-            configuration_id,
-            s.code,
-            s.display_name,
-            s.action,
-            s.include,
-            s.narrative,
-            s.versions,
-            s.section_type,
-            s.uncoded,
-        )
+        {
+            "configuration_id": configuration_id,
+            "code": s.code,
+            "display_name": s.display_name,
+            "action": s.action,
+            "include": s.include,
+            "narrative": s.narrative,
+            "versions": s.versions,
+            "section_type": s.section_type,
+            "uncoded": s.uncoded,
+        }
         for s in sections_to_insert
     ]
 
@@ -842,28 +842,28 @@ async def update_configuration_section_db(
     query = """
             UPDATE configurations_sections
             SET
-                code = %s,
-                display_name = %s,
-                action = %s,
-                include = %s,
-                narrative = %s,
-                uncoded = %s,
+                code = %(code)s,
+                display_name = %(display_name)s,
+                action = %(action)s,
+                include = %(include)s,
+                narrative = %(narrative)s,
+                uncoded = %(uncoded)s,
                 updated_at = NOW()
-            WHERE configuration_id = %s
-            AND code = %s
+            WHERE configuration_id = %(configuration_id)s
+            AND code = %(current_code)s
             RETURNING id;
             """
 
-    params = (
-        section_update.code,
-        section_update.display_name,
-        section_update.action,
-        section_update.include,
-        section_update.narrative,
-        section_update.uncoded,
-        config.id,
-        current_code,
-    )
+    params = {
+        "code": section_update.code,
+        "display_name": section_update.display_name,
+        "action": section_update.action,
+        "include": section_update.include,
+        "narrative": section_update.narrative,
+        "uncoded": section_update.uncoded,
+        "configuration_id": config.id,
+        "current_code": current_code,
+    }
 
     async with db.get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         await cur.execute(query, params)

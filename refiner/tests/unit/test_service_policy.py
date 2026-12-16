@@ -78,6 +78,9 @@ class TestReconstructableSections:
             "10160-0",
             "42346-7",
             "11348-0",
+            "11535-2",
+            "46241-6",
+            "8716-3",
         ]
         assert set(RECONSTRUCTABLE_SECTIONS).issubset(expected)
 
