@@ -10,6 +10,7 @@ from app.core.models.configurations import ConfiguredSection, SectionAction
 from app.core.models.labels import (
     CODED_DATA_LABELS,
     NARRATIVE_DATA_LABELS,
+    UNCODED_DATA_LABELS,
 )
 from app.db.conditions.db import (
     get_latest_tes_condition_db,
@@ -198,32 +199,35 @@ async def _insert_configuration_sections_db(
             include,
             narrative,
             versions,
-            section_type
+            section_type,
+            uncoded
         )
         VALUES (
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s,
-            %s
+            %(configuration_id)s,
+            %(code)s,
+            %(display_name)s,
+            %(action)s,
+            %(include)s,
+            %(narrative)s,
+            %(versions)s,
+            %(section_type)s,
+            %(uncoded)s
         )
 
     """
 
     params = [
-        (
-            configuration_id,
-            s.code,
-            s.display_name,
-            s.action,
-            s.include,
-            s.narrative,
-            s.versions,
-            s.section_type,
-        )
+        {
+            "configuration_id": configuration_id,
+            "code": s.code,
+            "display_name": s.display_name,
+            "action": s.action,
+            "include": s.include,
+            "narrative": s.narrative,
+            "versions": s.versions,
+            "section_type": s.section_type,
+            "uncoded": s.uncoded,
+        }
         for s in sections_to_insert
     ]
 
@@ -715,6 +719,7 @@ async def _get_configuration_section_by_code(
             narrative,
             versions,
             section_type,
+            uncoded,
             created_at,
             updated_at
         FROM configurations_sections
@@ -812,6 +817,14 @@ async def update_configuration_section_db(
                 f"narrative from '{NARRATIVE_DATA_LABELS.get(old, old)}' to '{NARRATIVE_DATA_LABELS.get(new, new)}'"
             ),
         ),
+        (
+            prev_section.uncoded,
+            section_update.uncoded,
+            lambda old, new: (
+                f"uncoded data from '{UNCODED_DATA_LABELS.get(old, old)}' "
+                f"to '{UNCODED_DATA_LABELS.get(new, new)}'"
+            ),
+        ),
     ]
 
     section_events = [
@@ -829,26 +842,28 @@ async def update_configuration_section_db(
     query = """
             UPDATE configurations_sections
             SET
-                code = %s,
-                display_name = %s,
-                action = %s,
-                include = %s,
-                narrative = %s,
+                code = %(code)s,
+                display_name = %(display_name)s,
+                action = %(action)s,
+                include = %(include)s,
+                narrative = %(narrative)s,
+                uncoded = %(uncoded)s,
                 updated_at = NOW()
-            WHERE configuration_id = %s
-            AND code = %s
+            WHERE configuration_id = %(configuration_id)s
+            AND code = %(current_code)s
             RETURNING id;
             """
 
-    params = (
-        section_update.code,
-        section_update.display_name,
-        section_update.action,
-        section_update.include,
-        section_update.narrative,
-        config.id,
-        current_code,
-    )
+    params = {
+        "code": section_update.code,
+        "display_name": section_update.display_name,
+        "action": section_update.action,
+        "include": section_update.include,
+        "narrative": section_update.narrative,
+        "uncoded": section_update.uncoded,
+        "configuration_id": config.id,
+        "current_code": current_code,
+    }
 
     async with db.get_connection() as conn, conn.cursor(row_factory=dict_row) as cur:
         await cur.execute(query, params)
@@ -1055,7 +1070,8 @@ def _get_configurations_core_query() -> str:
                        'include', s.include,
                        'versions', to_jsonb(s.versions),
                        'narrative', s.narrative,
-                       'section_type', s.section_type
+                       'section_type', s.section_type,
+                       'uncoded', s.uncoded
                    )
                    ORDER BY s.code
                ) AS section_processing

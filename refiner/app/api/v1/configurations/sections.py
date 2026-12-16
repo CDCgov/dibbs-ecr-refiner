@@ -14,8 +14,13 @@ from app.core.models.configurations import (
     NarrativeAction,
     SectionAction,
     SectionType,
+    UncodedAction,
 )
-from app.core.models.labels import CodedDataLabels, NarrativeDataLabels
+from app.core.models.labels import (
+    CodedDataLabels,
+    NarrativeDataLabels,
+    UncodedDataLabels,
+)
 from app.db.configurations.db import (
     delete_custom_section_db,
     get_configuration_by_id_db,
@@ -39,6 +44,7 @@ from app.services.ecr.policy import (
     is_reconstructable_section,
     is_trigger_code_section,
     narrative_requires_refine,
+    uncoded_keep_supported,
 )
 
 router = APIRouter(prefix="/{configuration_id}/sections")
@@ -58,6 +64,7 @@ class UpdateSectionProcessingResponse:
     reconstructable_section: list[ReconstructableSection]
     trigger_code_section: list[TriggerCodeSection]
     narrative_data_labels: NarrativeDataLabels
+    uncoded_data_labels: UncodedDataLabels
     coded_data_labels: CodedDataLabels
 
 
@@ -173,7 +180,8 @@ async def update_section(
             action="retain"), narrative "reconstruct" targets a
             section without a registered reconstructor, or the
             section can carry a trigger code and was sent with
-            include=False
+            include=False, or uncoded="keep" targets a section without
+            entry match rules
         HTTPException: 404 if configuration isn't found
         HTTPException: 409 if configuration is not a draft and therefore not editable
         HTTPException: 500 if section processing can't be updated
@@ -222,6 +230,12 @@ async def update_section(
         code=section_update.code,
     )
 
+    _raise_if_uncoded_keep_unsupported(
+        uncoded=section_update.uncoded,
+        code=section_update.code,
+        section_type=section_update.section_type,
+    )
+
     try:
         updated_config = await update_configuration_section_db(
             config=config,
@@ -250,6 +264,7 @@ async def update_section(
         trigger_code_section=list(TriggerCodeSection),
         narrative_data_labels=NarrativeDataLabels(),
         coded_data_labels=CodedDataLabels(),
+        uncoded_data_labels=UncodedDataLabels(),
     )
 
 
@@ -434,6 +449,35 @@ def _raise_if_reconstruct_unsupported(
         )
 
 
+def _raise_if_uncoded_keep_unsupported(
+    uncoded: UncodedAction,
+    code: str,
+    section_type: SectionType,
+) -> None:
+    """
+    Reject `uncoded="keep"` on a section that has no match rules to define it.
+
+    `"keep"` with `action="retain"` is accepted: retain keeps every entry, so
+    the setting is honoured, and keeping it stored means toggling back to
+    Refine restores the jurisdiction's choice -- see `ecr.policy.normalize_uncoded`.
+
+    Args:
+        uncoded: The configured uncoded action.
+        code: The section's LOINC code.
+        section_type: Whether the section is standard or custom.
+
+    Raises:
+        HTTPException: 400 when "keep" targets a custom, narrative-only, or
+            disabled section.
+    """
+
+    if uncoded == "keep" and not uncoded_keep_supported(code, section_type):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=(f"Uncoded data 'keep' is not supported for section '{code}'."),
+        )
+
+
 def _raise_if_section_not_removable(include: bool, code: str) -> None:
     """
     Reject `include=False` on a section that can carry a trigger code.
@@ -491,6 +535,7 @@ def _build_section_update(
     include = _value_or_default(section_input.include, prev_section.include)
     narrative = _value_or_default(section_input.narrative, prev_section.narrative)
     action = _value_or_default(section_input.action, prev_section.action)
+    uncoded = _value_or_default(section_input.uncoded, prev_section.uncoded)
     section_type: SectionType
 
     if prev_section.section_type == "custom":
@@ -515,6 +560,7 @@ def _build_section_update(
         include=include,
         versions=prev_section.versions,
         section_type=section_type,
+        uncoded=uncoded,
     )
 
 
