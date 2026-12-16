@@ -8,7 +8,7 @@ demo_ops_job := 'refiner-ops'
 @_default:
     just --list cloud
 
-[doc('Deploy an image tag (for example 1.2.6 or main) to the Demo environment')]
+[doc('Deploy a release version (for example 1.4.0) to the Demo environment')]
 [group('azure')]
 demo-deploy version:
     gh workflow run deploy-demo.yml --ref main -f version={{ version }}

@@ -4,8 +4,9 @@ run-name: Deploy ${{ inputs.version || 'infrastructure changes' }} to demo by @$
 # Deploys the eCR Refiner to https://refiner.dibbs.tools by applying
 # terraform/demo.
 #
-# - Run it by hand with a version (an existing GHCR tag such as `1.2.6` or
-#   `main`) to deploy that image.
+# - Run it by hand with a release version such as `1.4.0` to deploy that
+#   release. Only versions cut by build-release-candidate.yml are accepted, so
+#   demo runs the same images that are promoted to production.
 # - It also runs when a change to terraform/demo merges to `main`. Those runs
 #   redeploy whatever image is already live, so infrastructure never drifts
 #   from `main` while the application version stays pinned to a release.
@@ -16,7 +17,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Image tag to deploy. Example: 1.2.6 or main"
+        description: "Release version to deploy (e.g. 1.4.0)"
         required: true
         type: string
   push:
@@ -94,12 +95,19 @@ jobs:
           set -euo pipefail
 
           if [ -n "$VERSION" ]; then
-            if ! [[ "$VERSION" =~ ^[A-Za-z0-9_][A-Za-z0-9._-]{0,127}$ ]]; then
-              echo "::error::'$VERSION' is not a valid image tag"
+            # Same format that build-release-candidate.yml requires.
+            if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "::error::'$VERSION' is not a release version. Use MAJOR.MINOR.PATCH (e.g. 1.4.0)."
+              exit 1
+            fi
+            # docker-image-push.yml can publish any image tag from any branch,
+            # so also require the git tag that cutting a release creates.
+            if ! git ls-remote --exit-code origin "refs/tags/${VERSION}" >/dev/null; then
+              echo "::error::Could not find a git tag for '$VERSION'. Cut the release with build-release-candidate.yml first."
               exit 1
             fi
             # Deploy by digest so the revision keeps running exactly this
-            # build even if the tag moves later (as `main` does).
+            # build even if the image tag is pushed again later.
             digest_for() {
               docker buildx imagetools inspect "$1" --format '{{json .Manifest.Digest}}' | tr -d '"'
             }
