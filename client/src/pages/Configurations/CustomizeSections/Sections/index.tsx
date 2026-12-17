@@ -20,6 +20,7 @@ import { CustomSectionModal } from './CustomSectionModal';
 import { CustomSectionBadge } from './CustomSectionBadge';
 import { Switch } from '@components/Switch';
 import { NarrativeSelect } from './NarrativeSelect';
+import { UncodedSwitch } from './UncodedSwitch';
 import { useSectionUpdater } from './useSectionUpdater';
 import { SectionErrorProvider } from './SectionErrorProvider';
 import { useSectionError } from './useSectionError';
@@ -85,6 +86,19 @@ export function Sections({
   const isReconstructableSection = (s: string): s is ReconstructableSection =>
     reconstructableSections.some((v) => (v as string) === s);
 
+  // uncoded data is defined against a section's entry match rules, so the
+  // setting is only offered where those exist (standard, not narrative-only,
+  // not disabled) and only while coded data is being refined -- mirrors
+  // `uncoded_keep_supported` in refiner/app/services/ecr/policy.py. sections
+  // that can never have it (narrative-only, custom) say "Not applicable for
+  // this section"; a blank cell means the current settings just don't reach it
+  const isUncodedConfigurable = (section: ConfiguredSection) =>
+    section.include &&
+    section.action === SectionAction.refine &&
+    section.section_type === 'standard' &&
+    !isNarrativeSection(section.code) &&
+    !isDisabledSection(section.code);
+
   const onSelectedSection = (section: ConfiguredSection) => {
     setModalState({ isOpen: true, selectedSection: section });
   };
@@ -143,6 +157,15 @@ export function Sections({
                     <Tooltip
                       position="left"
                       label="Turn on Refine to filter this section's coded entries down to the codes in your configuration. Off keeps all coded data."
+                    />
+                  </div>
+                </TableHeaderCell>
+                <TableHeaderCell scope="col" className="w-60">
+                  <div className="flex justify-center gap-1">
+                    <span>Uncoded data</span>
+                    <Tooltip
+                      position="left"
+                      label="Choose whether to keep or remove uncoded data as part of refinement."
                     />
                   </div>
                 </TableHeaderCell>
@@ -212,6 +235,26 @@ export function Sections({
                           />
                         )}
                       </div>
+                    ) : null}
+                  </TableCell>
+                  <TableCell>
+                    {section.include &&
+                    (isNarrativeSection(section.code) ||
+                      section.section_type === 'custom') ? (
+                      <div className="flex justify-center">
+                        <span
+                          className="text-gray-cool-90 whitespace-nowrap italic"
+                          aria-hidden
+                        >
+                          Not applicable for this section
+                        </span>
+                      </div>
+                    ) : isUncodedConfigurable(section) ? (
+                      <UncodedSwitch
+                        configurationId={configuration.id}
+                        currentSection={section}
+                        disabled={disabled}
+                      />
                     ) : null}
                   </TableCell>
                   <TableCell>

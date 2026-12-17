@@ -103,6 +103,37 @@ describe('AddConditionCodeSetsDrawer', () => {
     expect(within(primaryItem).getByTestId('lock-icon')).toBeInTheDocument();
   });
 
+  it('separates associated and unassociated conditions into distinct lists', () => {
+    renderDrawer(defaultProps);
+
+    const associatedSection = screen
+      .getByRole('heading', { name: /added to this configuration/i })
+      .closest('section')!;
+    const unAssociatedSection = screen
+      .getByRole('heading', { name: /available conditions/i })
+      .closest('section')!;
+
+    // asserts for the top section listing the associated/selected conditions
+    expect(
+      within(associatedSection).queryByText('Diabetes')
+    ).toBeInTheDocument();
+    expect(
+      within(associatedSection).queryByText('Asthma')
+    ).not.toBeInTheDocument();
+    expect(
+      within(associatedSection).queryByText('Flu')
+    ).not.toBeInTheDocument();
+
+    // asserts for the lower section listing the unassociated/unselected conditions
+    expect(
+      within(unAssociatedSection).queryByText('Diabetes')
+    ).not.toBeInTheDocument();
+    expect(
+      within(unAssociatedSection).queryByText('Asthma')
+    ).toBeInTheDocument();
+    expect(within(unAssociatedSection).queryByText('Flu')).toBeInTheDocument();
+  });
+
   it('triggers onClose when close button is clicked', async () => {
     const user = userEvent.setup();
     renderDrawer(defaultProps);
@@ -119,11 +150,44 @@ describe('AddConditionCodeSetsDrawer', () => {
     expect(screen.queryByText('Diabetes')).not.toBeInTheDocument();
   });
 
-  it('returns only the expected condition matches when using the search box', async () => {
+  it('keeps both header but leaves a section empty when only one section matches search', async () => {
+    renderDrawer(defaultProps);
+    const user = userEvent.setup();
+
+    await user.type(screen.getByRole('searchbox'), 'Diabetes');
+
+    const associatedSection = screen
+      .getByRole('heading', { name: /added to this configuration/i })
+      .closest('section')!;
+    const unAssociatedSection = screen
+      .getByRole('heading', { name: /available conditions/i })
+      .closest('section')!;
+
+    expect(associatedSection).toBeInTheDocument();
+    expect(unAssociatedSection).toBeInTheDocument();
+    expect(within(associatedSection).getByText('Diabetes')).toBeInTheDocument();
+    expect(within(unAssociatedSection).queryAllByRole('listitem')).toHaveLength(
+      0
+    );
+    expect(
+      screen.queryByText(/no matching conditions found/i)
+    ).not.toBeInTheDocument();
+  });
+
+  it('hides section headers and shows empty state when no conditions match search', async () => {
     const user = userEvent.setup();
     renderDrawer(defaultProps);
-    await user.type(screen.getByRole('searchbox'), 'Asthma');
-    expect(screen.getByText('Asthma')).toBeInTheDocument();
-    expect(screen.queryByText('Diabetes')).not.toBeInTheDocument();
+
+    await user.type(screen.getByRole('searchbox'), 'FakeCondition');
+
+    expect(
+      screen.getByText(/No matching conditions found\./)
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /added to this configuration/ })
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: /available conditions/ })
+    ).not.toBeInTheDocument();
   });
 });

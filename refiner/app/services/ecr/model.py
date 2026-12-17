@@ -1,23 +1,18 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from enum import StrEnum
-from typing import TYPE_CHECKING, Literal, TypedDict
+from typing import TYPE_CHECKING, Literal
 
-from dibbs_ecr.cda import (
-    HL7_NAMESPACE,
-    HL7_NS,
-    HL7_XSI_NS,
-    NamespaceMap,
-)
 from dibbs_ecr.eicr import (
-    EicrVersion,
-    TriggerCode,
+    EICRSpecification,
 )
+from dibbs_ecr.rr import ReportableCondition
 
 from app.core.models.configurations import (
     NarrativeAction,
     SectionAction,
+    UncodedAction,
 )
 
 if TYPE_CHECKING:
@@ -26,34 +21,6 @@ if TYPE_CHECKING:
 # NOTE:
 # REPORTABLE CONDITION MODELS
 # =============================================================================
-
-
-@dataclass
-class ReportableCondition:
-    """
-    Object to hold the properties of a reportable condition.
-    """
-
-    code: str
-    display_name: str
-
-
-@dataclass
-class JurisdictionReportableConditions:
-    """
-    Object to hold all reportable conditions for a given jurisdiction.
-    """
-
-    jurisdiction: str
-    conditions: list[ReportableCondition]
-
-
-class ProcessedRR(TypedDict):
-    """
-    The returned result of processing an RR.
-    """
-
-    reportable_conditions: list[JurisdictionReportableConditions]
 
 
 @dataclass
@@ -288,59 +255,6 @@ class EntryMatchRule:
     preserve_whole_entry: bool = False
 
 
-@dataclass(frozen=True)
-class SectionSpecification:
-    """
-    Represents the static rules for a specific section in the eICR specification.
-    """
-
-    loinc_code: str
-    display_name: str
-    template_id: str
-    trigger_codes: list[TriggerCode] = field(default_factory=list)
-    entry_match_rules: list[EntryMatchRule] = field(default_factory=list)
-
-    @property
-    def trigger_oids(self) -> set[str]:
-        """
-        Returns a set of all trigger code OIDs for O(1) lookup.
-        """
-
-        return {tc.oid for tc in self.trigger_codes}
-
-    @property
-    def has_trigger_codes(self) -> bool:
-        """
-        Can this section carry an eICR trigger code template?
-
-        Returns `True` when the IG defines at least one trigger code
-        template for the section in this specification's version.
-        """
-
-        return len(self.trigger_codes) > 0
-
-    @property
-    def has_match_rules(self) -> bool:
-        """
-        Does the section have entry matching rules or not?
-
-        Returns `True`, that the section **has** entry matching rules; or, `False`,
-        the section **doesn't have** entry matching rules.
-        """
-
-        return len(self.entry_match_rules) > 0
-
-
-@dataclass(frozen=True)
-class EICRSpecification:
-    """
-    Represents the full static specification for a specific eICR version.
-    """
-
-    version: str
-    sections: dict[str, SectionSpecification]
-
-
 # NOTE:
 # PROVENANCE MODELS
 # =============================================================================
@@ -561,6 +475,9 @@ class SectionProvenanceRecord:
                         section processing completes; defaults to a
                         sentinel that should never appear in a rendered
                         footnote.
+        uncoded:        The configured handling for uncoded entries, "keep"
+                        or "remove"; None when the section has no entry
+                        match rules, which are what define uncoded.
     """
 
     loinc_code: str
@@ -571,6 +488,7 @@ class SectionProvenanceRecord:
     config_version: int | None
     source: SectionSource
     outcome: SectionOutcome = SectionOutcome.REFINED_WITH_MATCHES
+    uncoded: UncodedAction | None = None
 
 
 # NOTE:
@@ -592,6 +510,7 @@ class SectionInstructions:
     include: bool
     narrative: NarrativeAction
     action: SectionAction
+    uncoded: UncodedAction = "remove"
 
 
 @dataclass
@@ -627,9 +546,9 @@ class EICRRefinementPlan:
             processed. Records have placeholder `outcome` fields at plan
             creation time; refine_eicr finalizes the outcome before
             rendering each footnote.
-        specification: The fully resolved eICR specification for the
-            document's version. Provides section catalog and entry match
-            rules to the section-aware processing path.
+        specification: The shared EICRSpecification for the document's version.
+            Its sections provide metadata and version-specific trigger codes.
+            The dispatcher uses the section LOINC to look up Refiner match rules.
         config_version: The version number of the activated configuration
             used for this refinement run. None for legacy configurations
             that predate version tracking.
@@ -727,24 +646,13 @@ class SectionRunResult:
 
 
 __all__ = [
-    "HL7_NAMESPACE",
-    "HL7_NS",
-    "HL7_XSI_NS",
     "EICRRefinementPlan",
-    "EICRSpecification",
-    "EicrVersion",
     "EntryMatchRule",
-    "JurisdictionReportableConditions",
-    "NamespaceMap",
-    "ProcessedRR",
     "RRRefinementPlan",
     "RefinedDocument",
-    "ReportableCondition",
     "SectionInstructions",
     "SectionOutcome",
     "SectionProvenanceRecord",
     "SectionRunResult",
     "SectionSource",
-    "SectionSpecification",
-    "TriggerCode",
 ]

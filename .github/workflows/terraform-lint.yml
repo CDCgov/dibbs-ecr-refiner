@@ -1,0 +1,86 @@
+name: Terraform lint
+
+# Lints and scans the Terraform in terraform/. Needs no cloud credentials, so
+# unlike the plan it also runs for pull requests from forks.
+
+on:
+  pull_request:
+    paths:
+      - "terraform/**"
+      - ".tflint.hcl"
+      - ".github/workflows/terraform-lint.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "terraform/**"
+      - ".tflint.hcl"
+      - ".github/workflows/terraform-lint.yml"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tflint:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        root: [bootstrap, demo]
+    steps:
+      - name: Check out changes
+        uses: actions/checkout@v7.0.1
+
+      - name: Cache plugin dir
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.tflint.d/plugins
+          key: tflint-${{ hashFiles('.tflint.hcl') }}
+
+      - name: Set up TFLint
+        uses: terraform-linters/setup-tflint@v6.3.2
+        with:
+          tflint_version: v0.66.0
+
+      - name: Init TFLint
+        run: tflint --init --config "$GITHUB_WORKSPACE/.tflint.hcl"
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Run TFLint
+        working-directory: terraform/${{ matrix.root }}
+        run: tflint -f compact --config "$GITHUB_WORKSPACE/.tflint.hcl"
+
+  trivy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Check out changes
+        uses: actions/checkout@v7.0.1
+
+      # Trivy runs from its container image; see pr-security-scan.yml. SARIF
+      # output covers every severity so the Security tab shows the full
+      # picture. Findings are reported there and do not fail the job.
+      - name: Scan Terraform for misconfigurations
+        uses: docker://aquasec/trivy:0.70.0@sha256:be1190afcb28352bfddc4ddeb71470835d16462af68d310f9f4bca710961a41e
+        with:
+          args: >-
+            fs
+            --scanners config,secret
+            --format sarif
+            --output trivy-terraform-results.sarif
+            --severity UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL
+            terraform/
+
+      - name: Upload Trivy results to GitHub Security tab
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4.39.6
+        with:
+          sarif_file: trivy-terraform-results.sarif
+          category: terraform

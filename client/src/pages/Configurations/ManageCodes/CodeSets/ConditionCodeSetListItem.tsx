@@ -140,7 +140,8 @@ export function ConditionCodeSetListItem({
   return (
     <li
       className={classNames(
-        'flex items-center justify-between rounded-md p-4 hover:bg-white'
+        'flex items-center justify-between rounded-md p-4 hover:bg-white',
+        condition.associated ? 'py-2' : 'py-4'
       )}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}

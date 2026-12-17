@@ -3,6 +3,7 @@ from unittest.mock import AsyncMock
 from uuid import uuid4
 
 import pytest
+from dibbs_ecr.vocab import OID_TO_SYSTEM_KEY_MAP
 
 from app.core.models.terminology import Coding
 from app.db.codes.model import DbConditionCode
@@ -12,7 +13,6 @@ from app.db.configurations.model import (
     DbConfiguration,
 )
 from app.services.configurations import index_code_list_by_system_key
-from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP
 from app.services.logger import get_logger
 from app.services.terminology import CodeSystemSets
 from tests.unit.conftest import get_mock_system_id_by_name

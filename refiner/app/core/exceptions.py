@@ -1,20 +1,6 @@
-class BaseApplicationException(Exception):
-    """
-    Base exception for all application-specific exceptions.
-    """
-
-    def __init__(self, message: str, details: dict | None = None):
-        """
-        Initialize the base application exception.
-
-        Args:
-            message: The error message to be displayed.
-            details: Optional dictionary containing additional error details.
-        """
-
-        self.message = message
-        self.details = details or {}
-        super().__init__(self.message)
+from dibbs_ecr.exceptions import (
+    BaseApplicationException,
+)
 
 
 # data Validation Exceptions
@@ -51,12 +37,6 @@ class XMLParsingError(BaseApplicationException):
 class ConditionCodeError(BaseApplicationException):
     """
     Raised when processing condition codes fails.
-    """
-
-
-class StructureValidationError(BaseApplicationException):
-    """
-    Raised when XML structure doesn't match expected format.
     """
 
 

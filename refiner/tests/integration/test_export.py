@@ -300,6 +300,7 @@ class TestConfigurationExportSectionsCsv:
             "Include",
             "Coded Data",
             "Narrative Data",
+            "Uncoded Data",
         ]
 
     async def test_sections_csv_is_sorted_alphabetically(

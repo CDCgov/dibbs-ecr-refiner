@@ -2,10 +2,10 @@ from unittest.mock import MagicMock, patch
 from zipfile import ZipFile
 
 import pytest
+from dibbs_ecr.rr import JurisdictionReportableConditions
 
 from app.core.models.types import XMLFiles
 from app.services.assets import get_asset_path
-from app.services.ecr.model import JurisdictionReportableConditions
 from app.services.pipeline import (
     RefinementContext,
     RefinementException,

@@ -1,8 +1,6 @@
 from typing import Final
 
-from ..model import EntryMatchRule
-from .constants import ICD10_OID, LOINC_OID, SNOMED_OID
-from .template_oids import (
+from dibbs_ecr.eicr.template_oids import (
     ENCOUNTER_DIAGNOSIS_V3,
     IMMUNIZATION_ACTIVITY_V3,
     INDICATION_V2,
@@ -28,6 +26,9 @@ from .template_oids import (
     TRIGGER_CODE_PROCEDURE_ACTIVITY_PROCEDURE,
     VITAL_SIGN_OBSERVATION_V2,
 )
+from dibbs_ecr.vocab import ICD10_OID, LOINC_OID, SNOMED_OID
+
+from ..model import EntryMatchRule
 
 # NOTE:
 # RULE TIER CONVENTION
@@ -1050,3 +1051,48 @@ _PREGNANCY_MATCH_RULES: Final[list[EntryMatchRule]] = [
         preserve_whole_entry=True,
     ),
 ]
+
+
+def entry_match_rules_for(loinc_code: str) -> list[EntryMatchRule]:
+    """Return the entry matching rules for a section's LOINC code.
+
+    Args:
+        loinc_code: The LOINC code identifying the section.
+
+    Returns:
+        The section's ordered matching rules, or an empty list if no rules
+        are defined for the code.
+    """
+    match loinc_code:
+        case "46240-8":
+            return _ENCOUNTERS_MATCH_RULES
+        case "11369-6":
+            return _IMMUNIZATIONS_MATCH_RULES
+        case "29549-3":
+            return _MEDICATIONS_MATCH_RULES
+        case "18776-5":
+            return _PLAN_OF_TREATMENT_MATCH_RULES
+        case "11450-4":
+            return _PROBLEM_MATCH_RULES
+        case "30954-2":
+            return _RESULTS_MATCH_RULES
+        case "29762-2":
+            return _SOCIAL_HISTORY_MATCH_RULES
+        case "10160-0":
+            return _MEDICATIONS_HOME_MATCH_RULES
+        case "47519-4":
+            return _PROCEDURES_MATCH_RULES
+        case "46241-6":
+            return _ADMISSION_DIAGNOSIS_MATCH_RULES
+        case "11535-2":
+            return _DISCHARGE_DIAGNOSIS_MATCH_RULES
+        case "42346-7":
+            return _ADMISSION_MEDICATIONS_MATCH_RULES
+        case "11348-0":
+            return _PAST_MEDICAL_HISTORY_MATCH_RULES
+        case "8716-3":
+            return _VITAL_SIGNS_MATCH_RULES
+        case "90767-5":
+            return _PREGNANCY_MATCH_RULES
+        case _:
+            return []

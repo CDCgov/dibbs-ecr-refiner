@@ -89,6 +89,7 @@ The eCR Refiner requires the following environment variables to be specified in 
 | AUTH_CLIENT_ID | OIDC client ID | Yes | N/A |
 | AUTH_CLIENT_SECRET | OIDC client secret string | Yes | N/A |
 | AUTH_ISSUER | OIDC authentication issuer string | Yes | N/A |
+| APP_BASE_URL | Public origin of the application (for example `https://refiner.example.com`), used to build the OIDC redirect URI. Set it when a proxy in front of the application does not pass the public hostname through in the `Host` header. When unset, the redirect URI uses the request's host, or `http://localhost:8080` in local development. | No | N/A |
 | AWS_REGION | The AWS region to use | Yes | N/A |
 | S3_BUCKET_CONFIG | Name of the S3 bucket holding condition configurations | Yes | N/A |
 | LOG_LEVEL | Controls application log output verbosity | No | N/A |

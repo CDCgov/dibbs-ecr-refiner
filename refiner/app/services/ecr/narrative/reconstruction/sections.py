@@ -1,18 +1,19 @@
 from typing import cast
 
-from lxml.etree import _Element
-
-from ...model import HL7_NS
-from ...specification.template_oids import (
+from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.eicr.template_oids import (
     IMMUNIZATION_ACTIVITY_V3,
     LABORATORY_RESULT_STATUS_ID,
     PLANNED_IMMUNIZATION_ACTIVITY,
 )
+from lxml.etree import _Element
+
 from .blocks import Block, DetailRow
 from .fields import (
     _GENERIC_COLUMNS,
     _GENERIC_ITEM_COLUMN,
     CONCERN_FIELDS,
+    DIAGNOSIS_FIELDS,
     GENERIC_FIELDS,
     IMMUNIZATION_FIELDS,
     MEDICATION_ADMINISTERED_FIELDS,
@@ -26,6 +27,7 @@ from .fields import (
     PROBLEM_FIELDS,
     RESULT_FIELDS,
     SPECIMEN_FIELDS,
+    VITAL_SIGN_FIELDS,
     FieldSpec,
     extract_fields,
 )
@@ -168,6 +170,48 @@ def reconstruct_problems(section: _Element) -> list[Block]:
     return blocks
 
 
+def reconstruct_diagnosis(section: _Element) -> list[Block]:
+    """
+    Reconstruct the Diagnosis template section as one block per concern.
+
+    JOIN section, mirroring Problems section: each act
+    is a self-contained block whose context is the concern (status + noted
+    date) and whose detail rows are the Problem Observations reached DOWN
+    through entryRelationship. Context renders once per block, not per row.
+
+    Args:
+        section: The post-prune, post-enrich Problems <section>.
+
+    Returns:
+        One Block per concern act that has surviving problem observations.
+    """
+
+    blocks: list[Block] = []
+
+    for act in section.findall("hl7:entry/hl7:act", HL7_NS):
+        context = extract_fields(act, DIAGNOSIS_FIELDS)
+
+        # only the Problem Observation is a problem row, so we need to create
+        # the context once per act block and then append all the relevant problem
+        # observations afterwards.
+        rows = [
+            DetailRow(source=obs, values=extract_fields(obs, PROBLEM_FIELDS))
+            for obs in act.findall(
+                "hl7:entryRelationship[@typeCode='SUBJ']/hl7:observation", HL7_NS
+            )
+        ]
+        if rows:
+            blocks.append(
+                Block(
+                    context=context,
+                    columns=[spec.label for spec in PROBLEM_FIELDS],
+                    rows=rows,
+                )
+            )
+
+    return blocks
+
+
 def _reconstruct_flat(
     section: _Element,
     *,
@@ -274,6 +318,48 @@ def reconstruct_medications(section: _Element) -> list[Block]:
         section,
         anchor_xpath="hl7:entry/hl7:substanceAdministration",
         fields=MEDICATION_FIELDS,
+    )
+
+
+def reconstruct_past_medical_history(section: _Element) -> list[Block]:
+    """
+    Reconstruct the Past Medical History section: one row per entry.
+
+    Args:
+        section: The post-prune, post-enrich Past Medical History <section>.
+
+    Returns:
+        A single flat Block, or [] when no Problem Observation survived.
+    """
+
+    return _reconstruct_flat(
+        section,
+        anchor_xpath="hl7:entry/hl7:observation",
+        fields=PROBLEM_FIELDS,
+    )
+
+
+def reconstruct_vital_signs(section: _Element) -> list[Block]:
+    """
+    Reconstruct the Vital Signs section: one row per vital sign observation.
+
+    Flat over the organizer: rows anchor on each surviving Vital Sign
+    Observation under its organizer/component, the level the entry match
+    rules prune at, so a partially pruned organizer shows only the vitals
+    that matched. effectiveTime is SHALL on the observation, so each row
+    carries its own date.
+
+    Args:
+        section: The post-prune, post-enrich Vital Signs <section>.
+
+    Returns:
+        A single flat Block, or [] when no Vital Sign Observation survived.
+    """
+
+    return _reconstruct_flat(
+        section,
+        anchor_xpath="hl7:entry/hl7:organizer/hl7:component/hl7:observation",
+        fields=VITAL_SIGN_FIELDS,
     )
 
 

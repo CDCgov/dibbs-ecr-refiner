@@ -5,6 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from textwrap import dedent
 
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 
 # NOTE:
@@ -241,8 +242,6 @@ CAPABILITY_COVERAGE: list[CapabilityRow] = [
 # The report walks the snapshots/ directory rather than importing from any
 # test file. This keeps the report decoupled from any specific test module
 # and works correctly if more test files are added later.
-
-HL7_NS: dict[str, str] = {"hl7": "urn:hl7-org:v3"}
 
 
 @dataclass(frozen=True)

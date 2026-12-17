@@ -1,13 +1,14 @@
 from unittest.mock import AsyncMock
 
 import pytest
+from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.eicr.loader import load_spec
 from lxml import etree
 
 from app.db.codes.model import DbConditionCode
 from app.db.conditions.model import DbCondition
 from app.db.configurations.model import DbConfiguration
 from app.services.ecr.model import (
-    HL7_NS,
     EICRRefinementPlan,
     SectionInstructions,
     SectionOutcome,
@@ -21,7 +22,6 @@ from app.services.ecr.narrative.constants import (
     REMOVE_NARRATIVE_MESSAGE,
 )
 from app.services.ecr.refine import create_rr_refinement_plan, refine_eicr, refine_rr
-from app.services.ecr.specification import load_spec
 from app.services.terminology import ProcessedConfiguration
 from tests.unit.conftest import get_mock_system_id_by_name
 from tests.unit.helpers.configuration import create_processed_config

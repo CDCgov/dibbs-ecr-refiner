@@ -5,10 +5,15 @@ specification knowledge, intended for use by the DIBBs eCR Refiner and Differenc
 in Docs (DiD). It lets consumers share document definitions and XML behavior while
 keeping their own processing policy.
 
-The package currently contains a skeleton. Planned modules are `cda/` for CDA
-namespaces and XML helpers, `vocab/` for code-system OIDs and vocabulary, `eicr/`
-for section catalogs and version detection, `rr/` for Reportability Response
-parsing, and `augment/` for shared Data Augmentation IG writing.
+The `dibbs_ecr.eicr` module defines `SectionSpecification`, `EICRSpecification`,
+and the section catalog (`_SECTION_CATALOG`). The catalog maps section LOINC codes
+to display names and template IDs. The Refiner detects the document version and
+builds an `EICRSpecification` by selecting sections and applying that version’s
+trigger codes. Entry match rules and matcher dispatch also live in the Refiner.
+
+The package also provides CDA namespaces in `cda/` and code-system OIDs and
+vocabulary in `vocab/`. Planned additions include Reportability Response parsing
+in `rr/` and shared Data Augmentation IG writing in `augment/`.
 
 ## Install
 
@@ -31,7 +36,7 @@ python -m pip install -e ./refiner/packages/dibbs-ecr
 ## Import
 
 ```python
-import dibbs_ecr
+from dibbs_ecr.eicr import EICRSpecification, SectionSpecification
 ```
 
 ## Tests and checks
@@ -77,8 +82,9 @@ directory:
 python -m ruff check --select TID251 src/dibbs_ecr
 ```
 
-The installed-package smoke test also imports `dibbs_ecr` in an isolated Python
-process outside the checkout and verifies that `app` is unavailable.
+The installed-package smoke test imports both specification types and the section
+catalog from `dibbs_ecr.eicr` in an isolated Python process outside the checkout,
+where the Refiner's `app` package is unavailable.
 
 Consumers may import `dibbs_ecr`. Product-specific match rules, pruning,
 precedence, processing state, tool identity, and ID-generation policy belong in

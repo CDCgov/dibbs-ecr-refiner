@@ -31,9 +31,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
       - name: Setup python ${{env.PYTHON_RUNNER_VERSION}}
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{env.PYTHON_RUNNER_VERSION}}
       - name: Verify processed data against the raw bundles

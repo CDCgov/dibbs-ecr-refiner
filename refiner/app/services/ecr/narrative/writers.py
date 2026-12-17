@@ -1,10 +1,13 @@
 from typing import Final, Literal
 
+from dibbs_ecr.cda import (
+    HL7_NS,
+    NamespaceMap,
+)
 from lxml.etree import _Element
 
 from app.services.format import remove_element
 
-from ..model import HL7_NS, NamespaceMap
 from .constants import (
     ENTRIES_PRESERVED_SENTENCE,
     MINIMAL_SECTION_MESSAGE,

@@ -35,7 +35,9 @@ def test_result_fields_use_the_intended_kinds():
     # interpretation flag stays display-only with its canonical map, and the
     # value (and reference range) stay polymorphic
     by_label = {f.label: f for f in RESULT_FIELDS}
-    assert by_label["Test"].kind == "concept"  # clinical: display (System code)
+    # the row's identifying concept: display (System code), or the uncoded
+    # placeholder rather than a blank cell
+    assert by_label["Test"].kind == "subject"
     assert by_label["Interpretation"].kind == "interp"  # HL7 flag: display-only
     assert by_label["Result value"].kind == "typed"  # polymorphic (PQ/CD/ST)
     assert by_label["Reference Range"].kind == "typed"  # IVL_PQ interval

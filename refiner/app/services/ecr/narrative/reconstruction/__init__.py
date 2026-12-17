@@ -1,17 +1,17 @@
 from typing import NamedTuple
 
+from dibbs_ecr.cda import HL7_NS
 from lxml.etree import _Element
 
 from app.services.ecr.policy import ReconstructableSection
 
-from ...model import HL7_NS
 from .blocks import (
     Block,
     DetailRow,
     SectionReconstructor,
-    _inline_original_text_references,
     _mark_entries_derived,
     _strip_row_references,
+    inline_original_text_references,
     render_section_text,
 )
 from .fields import PANEL_FIELDS, RESULT_FIELDS, FieldSource, FieldSpec, extract_fields
@@ -29,12 +29,15 @@ from .sections import (
     _generic_block,
     _unrepresented_statements,
     reconstruct_admission_medications,
+    reconstruct_diagnosis,
     reconstruct_immunizations,
     reconstruct_medications,
     reconstruct_medications_administered,
+    reconstruct_past_medical_history,
     reconstruct_plan_of_treatment,
     reconstruct_problems,
     reconstruct_results,
+    reconstruct_vital_signs,
 )
 
 __all__ = [
@@ -49,14 +52,18 @@ __all__ = [
     "SectionReconstructor",
     "extract_fields",
     "format_ts",
+    "inline_original_text_references",
     "reconstruct_admission_medications",
+    "reconstruct_diagnosis",
     "reconstruct_immunizations",
     "reconstruct_medications",
     "reconstruct_medications_administered",
     "reconstruct_narrative",
+    "reconstruct_past_medical_history",
     "reconstruct_plan_of_treatment",
     "reconstruct_problems",
     "reconstruct_results",
+    "reconstruct_vital_signs",
     "render_code_display",
     "render_coded_concept",
     "render_entry_concept",
@@ -75,6 +82,10 @@ SECTION_RECONSTRUCTORS: dict[str, SectionReconstructor] = {
     ReconstructableSection.MEDICATIONS.value: reconstruct_medications,
     ReconstructableSection.ADMISSION_MEDICATIONS.value: reconstruct_admission_medications,
     ReconstructableSection.PLAN_OF_TREATMENT.value: reconstruct_plan_of_treatment,
+    ReconstructableSection.PAST_MEDICAL_HISTORY.value: reconstruct_past_medical_history,
+    ReconstructableSection.HOSPITAL_DISCHARGE_DIAGNOSIS.value: reconstruct_diagnosis,
+    ReconstructableSection.HOSPITAL_ADMISSION_DIAGNOSIS.value: reconstruct_diagnosis,
+    ReconstructableSection.VITAL_SIGNS.value: reconstruct_vital_signs,
 }
 
 
@@ -123,7 +134,7 @@ def reconstruct_narrative(
     narrative would be a lie: entries matched.
 
     This function MUTATES `section`: it strips the now-dangling narrative
-    references off the surviving entries, relinks each one to the row that
+    references off the surviving entries, re-links each one to the row that
     represents it, and stamps every entry with typeCode="DRIV" (the narrative
     is derived from the entries). See ADR 0011. It is no longer a pure read.
 
@@ -150,7 +161,7 @@ def reconstruct_narrative(
     # in the narrative behind an originalText reference, and the field
     # extractor can only read it once it is by-value. lossless, so it is safe
     # on the path where nothing turns out to be reconstructable
-    _inline_original_text_references(section)
+    inline_original_text_references(section)
 
     blocks = reconstruct(section)
 

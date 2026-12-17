@@ -5,6 +5,9 @@ from logging import Logger
 from typing import Any
 from uuid import UUID
 
+from dibbs_ecr.eicr.loader import get_section_version_map, load_spec
+from dibbs_ecr.vocab import OID_TO_SYSTEM_KEY_MAP, OTHER_OID
+
 from app.core.models.configurations import ConfiguredSection, SectionAction
 from app.core.models.payloads import (
     CURRENT_ACTIVE_CONFIG_SCHEMA_VERSION,
@@ -31,12 +34,8 @@ from app.services.ecr.policy import (
     NARRATIVE_ONLY_SECTIONS,
     SECTION_PROCESSING_SKIP,
     normalize_section_processing,
+    normalize_uncoded,
 )
-from app.services.ecr.specification import (
-    get_section_version_map,
-    load_spec,
-)
-from app.services.ecr.specification.constants import OID_TO_SYSTEM_KEY_MAP, OTHER_OID
 from app.services.terminology import (
     CodeSystemKey,
     CodeSystemSets,
@@ -58,8 +57,7 @@ def get_default_sections() -> list[ConfiguredSection]:
     # we should try to keep `db` related models out of the
     # ecr service as much as practicable
 
-    # Narrative-only sections (has_match_rules=False) should default to "retain"
-    # since there is nothing to match against
+    # Narrative-only and disabled sections default to "retain" by policy.
     section_processing_defaults = [
         ConfiguredSection(
             display_name=section_spec.display_name,
@@ -74,6 +72,7 @@ def get_default_sections() -> list[ConfiguredSection]:
             ),
             versions=loinc_versions_flat.get(loinc_code, []),
             section_type="standard",
+            uncoded="remove",
         )
         for loinc_code, section_spec in spec.sections.items()
     ]
@@ -128,6 +127,7 @@ def clone_section_processing_instructions(
     action_map = {section.code: section.action for section in standard_sections}
     include_map = {section.code: section.include for section in standard_sections}
     narrative_map = {section.code: section.narrative for section in standard_sections}
+    uncoded_map = {section.code: section.uncoded for section in standard_sections}
 
     standard_updates = []
     for section in clone_to:
@@ -150,8 +150,13 @@ def clone_section_processing_instructions(
                 narrative_action=new_narrative,
             )
         )
-        if notes and logger is not None:
-            for note in notes:
+        coerced_uncoded, uncoded_notes = normalize_uncoded(
+            code=section.code,
+            section_type=section.section_type,
+            uncoded_action=uncoded_map.get(section.code, section.uncoded),
+        )
+        if logger is not None:
+            for note in [*notes, *uncoded_notes]:
                 logger.warning("clone_section_processing_instructions: %s", note)
 
         standard_updates.append(
@@ -160,6 +165,7 @@ def clone_section_processing_instructions(
                 action=coerced_action,
                 include=coerced_include,
                 narrative=coerced_narrative,
+                uncoded=coerced_uncoded,
             )
         )
 
@@ -352,7 +358,12 @@ async def convert_config_to_storage_payload(
                 narrative_action=section_process.narrative,
             )
         )
-        for note in notes:
+        coerced_uncoded, uncoded_notes = normalize_uncoded(
+            code=section_process.code,
+            section_type=section_process.section_type,
+            uncoded_action=section_process.uncoded,
+        )
+        for note in [*notes, *uncoded_notes]:
             logger.warning("convert_config_to_storage_payload: %s", note)
 
         # NOTE:
@@ -367,6 +378,7 @@ async def convert_config_to_storage_payload(
                 "action": coerced_action,
                 "narrative": coerced_narrative,
                 "include": coerced_include,
+                "uncoded": coerced_uncoded,
             }
         )
 

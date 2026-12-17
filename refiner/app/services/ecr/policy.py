@@ -17,6 +17,8 @@ from enum import StrEnum
 from app.core.models.configurations import (
     NarrativeAction,
     SectionAction,
+    SectionType,
+    UncodedAction,
 )
 
 # NOTE:
@@ -64,16 +66,12 @@ SECTION_PROCESSING_SKIP = [section.value for section in DisabledSection]
 
 class NarrativeOnlySection(StrEnum):
     """
-    These sections have no entry match rules in the eICR specification.
+    Section LOINCs whose content the Refiner handles as narrative only.
 
-    They are conveyed via the narrative block only. Configuring them for
-    "refine" is meaningless (there is nothing to match against), so the UI
-    disables the refine toggle for them and the refinement plan normalizes
-    "refine" -> "retain" for these codes (see refine.py). The Enum values
-    remain the single source of truth shipped to the frontend. A unit test
-    guards that this enum stays in sync with the spec catalog (every code
-    listed here has has_match_rules=False in the catalog, and every catalog
-    section with has_match_rules=False is listed here).
+    The UI disables entry refinement for these sections. The Refiner retains
+    or removes their narrative according to configuration. Each LOINC listed
+    here has an empty Refiner rule lookup. Other catalog sections with an
+    empty lookup must be listed here unless section processing is disabled.
     """
 
     CHIEF_COMPLAINT = "10154-3"
@@ -89,9 +87,8 @@ class ReconstructableSection(StrEnum):
     """
     These sections support the "reconstruct" narrative action.
 
-    Results, Problems, Immunizations, Medications Administered, Medications, Admissions Medications, and Plan of
-    Treatment are enabled. Make sure to update unit tests to ensure only
-    certain sections are reconstructable.
+    The below constant list represents the sections that are enabled, as identified by their LOINC code.
+    Make sure to update unit tests to ensure only certain sections are reconstructable.
     """
 
     RESULTS = "30954-2"
@@ -101,12 +98,23 @@ class ReconstructableSection(StrEnum):
     MEDICATIONS = "10160-0"
     ADMISSION_MEDICATIONS = "42346-7"
     PLAN_OF_TREATMENT = "18776-5"
+    PAST_MEDICAL_HISTORY = "11348-0"
+    HOSPITAL_DISCHARGE_DIAGNOSIS = "11535-2"
+    HOSPITAL_ADMISSION_DIAGNOSIS = "46241-6"
+    VITAL_SIGNS = "8716-3"
 
 
-# TODO: Update the correspondig list in test_service_policy when adding codes
+# TODO: Update the corresponding list in test_service_policy when adding codes
 
 RECONSTRUCTABLE_SECTIONS = [section.value for section in ReconstructableSection]
-RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = ["10160-0", "42346-7"]
+RECONSTRUCTABLE_SECTIONS_ONLY_IN_3_1_1 = [
+    "10160-0",
+    "42346-7",
+    "11348-0",
+    "46241-6",
+    "8716-3",
+    "11535-2",
+]
 
 
 class TriggerCodeSection(StrEnum):
@@ -133,7 +141,7 @@ class TriggerCodeSection(StrEnum):
     may still be refined or retained, and the narrative may be
     retained, removed, kept on match, or reconstructed.
 
-    Membership is IG-derived, not a judgement call: the codes here are
+    Membership is IG-derived, not a judgment call: the codes here are
     the union of `specification.get_trigger_code_sections()` across
     every supported eICR version. The union matters because a
     configuration is authored once and applied to whichever version
@@ -300,3 +308,53 @@ def normalize_section_processing(
         coerced_narrative_action = "retain"
 
     return coerced_include, coerced_action, coerced_narrative_action, notes
+
+
+def uncoded_keep_supported(code: str, section_type: SectionType) -> bool:
+    """
+    Return True if `uncoded="keep"` can be honoured for this section.
+
+    "Uncoded" is defined against a section's IG entry match rules: an entry is
+    uncoded when the places those rules look for a code hold none a
+    configuration could hold.
+    Every standard section that can be refined has match rules -- the catalog
+    tests guarantee the rest are narrative-only or disabled -- while a custom
+    section has none, so it goes through the generic engine, where the term
+    means nothing.
+    """
+
+    return (
+        section_type == "standard"
+        and not is_narrative_only_section(code)
+        and not is_disabled_section(code)
+    )
+
+
+def normalize_uncoded(
+    code: str,
+    section_type: SectionType,
+    uncoded_action: UncodedAction,
+) -> tuple[UncodedAction, list[str]]:
+    """
+    Coerce a section's uncoded setting to one the refiner can honour.
+
+    The sibling of `normalize_section_processing`, kept separate so that
+    function's tuple does not grow a fifth member that only one rule reads.
+
+    `"keep"` paired with `action="retain"` is deliberately left alone: retain
+    keeps every entry, so the setting is honoured trivially, and keeping it
+    stored means a jurisdiction that toggles back to Refine gets the choice
+    it made rather than a silent reset.
+
+    Returns:
+        Tuple of `(coerced_uncoded, notes)`, `notes` empty when the input was
+        already valid.
+    """
+
+    if uncoded_action == "keep" and not uncoded_keep_supported(code, section_type):
+        note = (
+            f"section '{code}' has no entry match rules to define uncoded data "
+            f"against; coerced uncoded 'keep' to 'remove'"
+        )
+        return "remove", [note]
+    return uncoded_action, []

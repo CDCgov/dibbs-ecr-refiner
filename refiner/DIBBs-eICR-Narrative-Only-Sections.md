@@ -55,7 +55,7 @@ This is consistent with the CDA R2 layered validation model: the XSD enforces st
 
 The `"refine"` action depends on entry-level code matching (`EntryMatchRule` evaluation) to selectively retain condition-relevant entries. For sections with no IG-defined entries, there is nothing to match against — the only meaningful content is the narrative block, which is indivisible from the refiner's perspective. Offering `"refine"` for these sections would be misleading: it implies entry-level filtering that cannot occur.
 
-The section catalog in `specification.py` encodes this by omitting `entry_match_rules` for these four sections, which restricts the available actions to `"retain"` or `"remove"` at the configuration layer.
+The Refiner lists these four LOINC codes in `NarrativeOnlySection` in `app/services/ecr/policy.py`. That policy controls which actions are available. The rule lookup `entry_match_rules_for(loinc_code)` returns an empty list for each code. During refinement, `refine_eicr` handles these sections before calling either matching engine.
 
 ## References
 

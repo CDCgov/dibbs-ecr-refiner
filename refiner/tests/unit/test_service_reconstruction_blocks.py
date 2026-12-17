@@ -1,7 +1,7 @@
+from dibbs_ecr.cda import HL7_NS
 from lxml import etree
 from lxml.etree import _Element
 
-from app.services.ecr.model import HL7_NS
 from app.services.ecr.narrative.reconstruction import (
     Block,
     DetailRow,

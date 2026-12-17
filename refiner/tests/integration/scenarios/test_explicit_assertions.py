@@ -2,10 +2,12 @@ import re
 from typing import Final
 
 import pytest
+from dibbs_ecr.cda import HL7_NS
+from dibbs_ecr.rr import ReportableCondition
 from lxml import etree
 
 from app.api.validation.file_validation import format_refined_document_or_raise
-from app.services.ecr.model import RefinedDocument, ReportableCondition
+from app.services.ecr.model import RefinedDocument
 from app.services.format import format_xml_document_for_display
 
 from .conftest import SCENARIOS_BY_NAME, load_scenario_xml_files
@@ -39,9 +41,6 @@ NAUSEA_SNOMED: Final[str] = (
 )
 HEART_RATE_LOINC: Final[str] = "8867-4"
 MULTI_VITAL_CODES: Final[frozenset[str]] = frozenset({"8867-4", "8480-6", "9279-1"})
-
-HL7_NS: Final[dict[str, str]] = {"hl7": "urn:hl7-org:v3"}
-
 
 # NOTE:
 # EXPLICIT ASSERTIONS FOR THE ROLL-UP ISSUES

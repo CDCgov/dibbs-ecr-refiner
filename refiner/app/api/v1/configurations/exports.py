@@ -13,7 +13,11 @@ from app.core.models.configurations import (
     NarrativeAction,
     SectionAction,
 )
-from app.core.models.labels import CODED_DATA_LABELS, NARRATIVE_DATA_LABELS
+from app.core.models.labels import (
+    CODED_DATA_LABELS,
+    NARRATIVE_DATA_LABELS,
+    UNCODED_DATA_LABELS,
+)
 from app.db.configurations.codes.db import get_codes_db
 from app.db.configurations.db import get_configuration_by_id_db
 from app.db.configurations.model import (
@@ -21,7 +25,7 @@ from app.db.configurations.model import (
 )
 from app.db.pool import AsyncDatabaseConnection, get_db
 from app.db.users.model import DbUser
-from app.services.ecr.policy import NARRATIVE_ONLY_SECTIONS
+from app.services.ecr.policy import NARRATIVE_ONLY_SECTIONS, uncoded_keep_supported
 from app.services.file_exports import get_export_timestamp
 from app.services.file_io import ZipFileItem, ZipFilePackage
 
@@ -110,7 +114,14 @@ def _build_sections_csv(
     with StringIO() as csv_text:
         writer = csv.writer(csv_text)
         writer.writerow(
-            ["Section Name", "LOINC", "Include", "Coded Data", "Narrative Data"]
+            [
+                "Section Name",
+                "LOINC",
+                "Include",
+                "Coded Data",
+                "Narrative Data",
+                "Uncoded Data",
+            ]
         )
 
         for section in sorted(sections, key=lambda r: r.display_name.lower()):
@@ -127,6 +138,7 @@ def _build_sections_csv(
                     _get_narrative_data_value(
                         narrative=section.narrative, included=section.include
                     ),
+                    _get_uncoded_data_value(section),
                 ]
             )
         return csv_text.getvalue()
@@ -147,6 +159,19 @@ def _get_narrative_data_value(narrative: NarrativeAction, included: bool) -> str
         return "N/A"
 
     return NARRATIVE_DATA_LABELS.get(narrative, "N/A")
+
+
+def _get_uncoded_data_value(section: ConfiguredSection) -> str:
+    # mirrors the UI: the setting only means something on an included section
+    # that is being refined and has match rules to define "uncoded" against
+    if (
+        not section.include
+        or section.action != "refine"
+        or not uncoded_keep_supported(section.code, section.section_type)
+    ):
+        return "N/A"
+
+    return UNCODED_DATA_LABELS.get(section.uncoded, "N/A")
 
 
 async def _build_config_csv(

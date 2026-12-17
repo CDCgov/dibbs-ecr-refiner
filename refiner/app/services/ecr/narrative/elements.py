@@ -1,12 +1,11 @@
+from dibbs_ecr.cda import (
+    HL7_NAMESPACE,
+    HL7_NS,
+)
 from lxml import etree
 from lxml.etree import _Element
 
 from app.services.format import remove_element
-
-from ..model import (
-    HL7_NAMESPACE,
-    HL7_NS,
-)
 
 # NOTE:
 # ELEMENT FACTORY HELPERS

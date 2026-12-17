@@ -1,10 +1,11 @@
 import unittest
 
+from dibbs_ecr.vocab import OTHER_OID
+
 from app.db.codes.model import DbConfigurationCode
 from app.db.conditions.model import DbCondition
 from app.db.configurations.model import DbConfiguration
 from app.services.configurations import convert_config_to_storage_payload
-from app.services.ecr.specification.constants import OTHER_OID
 from app.services.terminology import ProcessedConfiguration
 from tests.unit.conftest import create_mock_systems
 

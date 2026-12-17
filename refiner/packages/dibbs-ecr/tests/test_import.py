@@ -16,7 +16,11 @@ def test_import_outside_source_directory(tmp_path: Path) -> None:
                 "import importlib.util\n"
                 "assert importlib.util.find_spec('app') is None, "
                 "'Refiner app must not be on the Python path'\n"
-                "import dibbs_ecr\n"
+                """from dibbs_ecr.eicr import (
+                    EICRSpecification,
+                    SectionSpecification,
+                    _SECTION_CATALOG,
+                )\n"""
             ),
         ],
         cwd=tmp_path,
