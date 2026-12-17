@@ -114,6 +114,31 @@ resource "azurerm_role_assignment" "plan" {
   principal_type       = "ServicePrincipal"
 }
 
+# Refreshing a container app or job calls `listSecrets`, which Reader does not
+# include. The built-in roles that do can also operate the app, so `terraform plan`
+# gets a role with only these two actions.
+resource "azurerm_role_definition" "plan_refresh" {
+  name        = "${var.resource_group_name}-terraform-plan"
+  scope       = azurerm_resource_group.refiner.id
+  description = "Lets terraform plan refresh the container app and job in ${var.resource_group_name}."
+
+  permissions {
+    actions = [
+      "Microsoft.App/containerApps/listSecrets/action",
+      "Microsoft.App/jobs/listSecrets/action",
+    ]
+  }
+
+  assignable_scopes = [azurerm_resource_group.refiner.id]
+}
+
+resource "azurerm_role_assignment" "plan_refresh" {
+  scope              = azurerm_resource_group.refiner.id
+  role_definition_id = azurerm_role_definition.plan_refresh.role_definition_resource_id
+  principal_id       = azurerm_user_assigned_identity.github["plan"].principal_id
+  principal_type     = "ServicePrincipal"
+}
+
 resource "azurerm_role_assignment" "state" {
   for_each = local.state_roles
 
