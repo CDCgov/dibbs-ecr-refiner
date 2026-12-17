@@ -88,7 +88,7 @@ Total: 13 scenarios across 1 fixture.
 | Outcome | `refined` |
 | Configuration version | `1` |
 | Configuration resolved | `True` |
-| eICR size reduction | `56%` |
+| eICR size reduction | `55%` |
 | Canonical URL | `https://tes.tools.aimsplatform.org/api/fhir/ValueSet/07221093-b8a1-4b1d-8678-259277bfba64` |
 | Augmented eICR id | `dca02d8c-8b32-507c-91da-0ce03d64700b` |
 | Augmented RR id | `65fbb67d-d377-5c19-838f-7856dcb7f16a` |
@@ -135,7 +135,7 @@ Total: 13 scenarios across 1 fixture.
 | Outcome | `refined` |
 | Configuration version | `5` |
 | Configuration resolved | `True` |
-| eICR size reduction | `56%` |
+| eICR size reduction | `55%` |
 | Canonical URL | `https://tes.tools.aimsplatform.org/api/fhir/ValueSet/07221093-b8a1-4b1d-8678-259277bfba64` |
 | Augmented eICR id | `dca02d8c-8b32-507c-91da-0ce03d64700b` |
 | Augmented RR id | `65fbb67d-d377-5c19-838f-7856dcb7f16a` |
@@ -182,7 +182,7 @@ Total: 13 scenarios across 1 fixture.
 | Outcome | `refined` |
 | Configuration version | `9` |
 | Configuration resolved | `True` |
-| eICR size reduction | `58%` |
+| eICR size reduction | `57%` |
 | Canonical URL | `https://tes.tools.aimsplatform.org/api/fhir/ValueSet/07221093-b8a1-4b1d-8678-259277bfba64` |
 | Augmented eICR id | `dca02d8c-8b32-507c-91da-0ce03d64700b` |
 | Augmented RR id | `65fbb67d-d377-5c19-838f-7856dcb7f16a` |
@@ -462,7 +462,7 @@ Total: 13 scenarios across 1 fixture.
 | Outcome | `refined` |
 | Configuration version | `11` |
 | Configuration resolved | `True` |
-| eICR size reduction | `50%` |
+| eICR size reduction | `49%` |
 | Canonical URL | `https://tes.tools.aimsplatform.org/api/fhir/ValueSet/07221093-b8a1-4b1d-8678-259277bfba64` |
 | Augmented eICR id | `dca02d8c-8b32-507c-91da-0ce03d64700b` |
 | Augmented RR id | `65fbb67d-d377-5c19-838f-7856dcb7f16a` |

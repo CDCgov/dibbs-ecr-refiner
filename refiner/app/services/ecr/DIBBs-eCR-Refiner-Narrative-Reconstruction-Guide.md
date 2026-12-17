@@ -75,7 +75,7 @@ refine_eicr                                            refine.py
       └─ STEP 6  reconstruct_narrative(section, augmentation_timestamp)
          │                                             reconstruction/__init__.py
          ├─ look up section/code/@code in SECTION_RECONSTRUCTORS
-         ├─ _inline_original_text_references           blocks.py
+         ├─ inline_original_text_references            blocks.py
          ├─ reconstruct_<section>(section) → list[Block]   sections.py
          │    └─ extract_fields(anchor, FIELD_MAP)     fields.py
          │         └─ _FIELD_RENDERERS[kind](element)  renderers.py

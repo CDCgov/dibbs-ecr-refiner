@@ -26,7 +26,7 @@ For each `<entry>` in a section, `_try_match_entry` in `entry_matching.py` walks
 
 Steps 2 and 5 together are **structural precedence**: the first rule that finds any code-bearing element at its xpath location owns the entry. This prevents lower-tier heuristic rules from firing when a higher-tier structural rule has already evaluated the IG-expected location.
 
-If a rule has a `translation_xpath`, it is evaluated only when the primary `code_xpath` found candidates but produced no match — it extends the search within the same rule pass without releasing the claim.
+If a rule has a `translation_xpath`, it is evaluated whenever the primary `code_xpath` produced no match — whether the primary held an unmatched code or no code at all (a nullFlavor). It extends the search within the same rule pass: a code found in the translation counts toward the rule's claim just as a primary code does, so a nullFlavor primary with a coded translation is still claimed by that rule.
 
 > [!NOTE]
 > In the future we may want to engineer a way to match more than one rule on a single `<entry>` but the complexity in pulling this off and understanding exactly **how** to correctly prune/preserve the right granular focus of clinical data for a reportable condition is a tough balance to strike. It isn't that this sort of option was deemed not important but that it was tricky to pull off when trying to establish this initial framework for matching.
