@@ -104,6 +104,19 @@ place where it can be audited and changed without touching the engines.
 
 **Namespace standardization.** All modules use `hl7:` as the XPath prefix for `urn:hl7-org:v3`. The namespace map is defined once in `model.py` and imported everywhere. The CDA literature uses both `hl7:` and `cda:` interchangeably (per Keith Boone's _The CDA Book_, §4.2); having one convention across the codebase prevents silent bugs from mismatched prefix/map pairs.
 
+**Uncoded data is kept only on request, and only where refinement cannot judge
+it.** A section's `uncoded` setting ("remove" by default, or "keep") decides
+what happens to an entry the configuration had no way to judge: its rules found
+the places it carries a code, and none holds a code in a system a configuration
+can hold (`CONFIGURABLE_CODE_SYSTEM_OIDS`) -- a nullFlavor, an NDC, a CPT code
+or a local code. A judgeable entry that failed to match is still removed. The
+footnote reports the setting in its own column, with "—" where it does not
+apply: the section is excluded, retained, or has no match rules to define
+uncoded against. See
+[DIBBs-eCR-Refiner-Uncoded-Data-Guide.md](DIBBs-eCR-Refiner-Uncoded-Data-Guide.md)
+for the rule, the known gaps (NDC, CPT, custom code storage) and the
+assumptions users could overturn.
+
 **Three-way narrative configuration.** The `narrative` setting on a section
 configuration is currently a three-way enum ("retain", "remove", "reconstruct"). The
 `SectionOutcome.REFINED_NARRATIVE_RECONSTRUCTED` enum value and its label are

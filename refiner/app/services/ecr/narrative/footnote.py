@@ -1,6 +1,10 @@
 from lxml.etree import _Element
 
-from app.core.models.labels import CODED_DATA_LABELS, NARRATIVE_DATA_LABELS
+from app.core.models.labels import (
+    CODED_DATA_LABELS,
+    NARRATIVE_DATA_LABELS,
+    UNCODED_DATA_LABELS,
+)
 
 from ..model import SectionProvenanceRecord
 from .constants import (
@@ -142,6 +146,14 @@ def append_section_provenance_footnote(
     _add_provenance_cell(
         row,
         NARRATIVE_DATA_LABELS.get(provenance.narrative, str(provenance.narrative)),
+    )
+    # the setting only does anything when the section's coded data is refined
+    # against entry match rules
+    _add_provenance_cell(
+        row,
+        UNCODED_DATA_LABELS[provenance.uncoded]
+        if provenance.uncoded and provenance.include and provenance.action == "refine"
+        else "—",
     )
     _add_provenance_cell(
         row,
