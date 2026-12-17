@@ -52,6 +52,16 @@ RECONSTRUCTED_EMPTY_MESSAGE: Final[str] = (
     "section matched the configured code sets for this condition."
 )
 
+# HL7 NullFlavor: a sender writing `code="OTH" codeSystem="...5.1008"` is saying
+# "no code" in code-system form, so reconstruction never renders it as a code
+NULL_FLAVOR_OID: Final[str] = "2.16.840.1.113883.5.1008"
+
+# the cell a reconstructed row shows when the concept naming it carries a
+# nullFlavor and the sender gave no text for it either -- most common on
+# plan of treatment lab orders. a blank cell reads as a refiner bug; this
+# says the gap is in the source
+UNCODED_SUBJECT_PLACEHOLDER: Final[str] = "Not coded; no description provided by sender"
+
 PROVENANCE_LABEL: Final[str] = "eCR Refiner — Jurisdiction Configuration"
 
 
@@ -67,6 +77,7 @@ PROVENANCE_TABLE_HEADERS: Final[list[str]] = [
     "Included",
     "Coded data",
     "Narrative data",
+    "Uncoded data",
     "Config Version",
     "Source",
     "Outcome",

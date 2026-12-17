@@ -1,6 +1,7 @@
 import type { NarrativeAction } from './narrativeAction';
 import type { SectionAction } from './sectionAction';
 import type { SectionType } from './sectionType';
+import type { UncodedAction } from './uncodedAction';
 
 /**
  * Section Processing instructions for a Configuration.
@@ -23,4 +24,5 @@ export interface ConfiguredSection {
   code: string;
   versions: string[];
   section_type: SectionType;
+  uncoded: UncodedAction;
 }
