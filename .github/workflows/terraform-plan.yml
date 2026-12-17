@@ -90,11 +90,13 @@ jobs:
 
       # -lock=false: the plan identity can read the state but cannot take the
       # lease that locks it.
+      # `sed` takes the ID of the app's AWS access key, which identifies the
+      # account, out of both the log and the comment.
       - name: Terraform plan
         id: plan
         run: |
           set -o pipefail
-          terraform plan -lock=false -no-color -out=tfplan 2>&1 | tee plan.log
+          terraform plan -lock=false -no-color -out=tfplan 2>&1 | sed -u -E 's/AKIA[A-Z0-9]{16}/<aws-access-key-id>/g' | tee plan.log
           echo "exit_code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
 
       # Log masking does not reach the comment, which is posted through the
