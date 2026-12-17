@@ -122,7 +122,9 @@ def _negated_prefix(source: _Element) -> str:
     return "Not administered: " if mood == "EVN" else "Not planned: "
 
 
-def _inline_original_text_references(section: _Element) -> None:
+def inline_original_text_references(
+    section: _Element, within: list[_Element] | None = None
+) -> None:
     """
     Convert every `originalText`-by-reference under an entry to by-value.
 
@@ -145,21 +147,28 @@ def _inline_original_text_references(section: _Element) -> None:
     still be in place, which it is -- the caller swaps in the reconstruction
     afterward.
 
+    The removal notice deletes the narrative just as surely, which is why
+    `within` exists: a kept uncoded entry's `originalText` reference is
+    usually the **only** thing saying what it is, so those entries are
+    inlined before their narrative is removed.
+
     Args:
-        section: The section whose entries should be inlined.
+        section: The section whose entries should be inlined; its narrative
+            is the index the references resolve against.
+        within: Inline only references under these elements. None means
+            every entry in the section.
     """
 
     narrative_index = _index_narrative_ids(section)
 
-    refs = section.xpath(
-        ".//hl7:entry//hl7:originalText/hl7:reference", namespaces=HL7_NS
-    )
-    if not isinstance(refs, list):
-        return
+    scopes = within if within is not None else section.findall(".//hl7:entry", HL7_NS)
+    refs = [
+        ref
+        for scope in scopes
+        for ref in scope.findall(".//hl7:originalText/hl7:reference", HL7_NS)
+    ]
 
     for ref in refs:
-        if not isinstance(ref, _Element):
-            continue
         parent = ref.getparent()
         if parent is not None:
             _inline_original_text(parent, ref, narrative_index)
@@ -175,7 +184,7 @@ def _strip_row_references(section: _Element) -> None:
     `<text><reference>` per surviving row (see `_relink_source`).
 
     Coding-level `originalText` references are NOT touched here --
-    `_inline_original_text_references` has already converted them to
+    `inline_original_text_references` has already converted them to
     by-value. This half is destructive, so it runs only once the caller has
     committed to swapping the narrative; the inlining half is lossless and
     runs earlier.

@@ -122,6 +122,7 @@ export const baseMockConfig: GetConfigurationResponse = {
       action: 'refine',
       versions: ['1.1'],
       section_type: 'standard',
+      uncoded: 'remove',
     },
   ],
   included_conditions: [],

@@ -1,4 +1,4 @@
-import { describe, it, expect, Mock } from 'vitest';
+import { afterEach, describe, it, expect, Mock } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import { TestProviders } from '../../../test-utils';
 import { ConfiguredSection } from '../../../api/schemas/configuredSection';
@@ -6,15 +6,20 @@ import userEvent from '@testing-library/user-event';
 import { baseMockConfig, MOCK_CONFIG_DRAFT_ID } from '../test/fixtures';
 import { CustomizeSections } from '.';
 import { MemoryRouter, Routes, Route } from 'react-router';
-import { useGetConfiguration } from '../../../api/configurations/configurations';
+import {
+  useGetConfiguration,
+  useUpdateSection,
+} from '../../../api/configurations/configurations';
 
 // Mock configurations request
 vi.mock('../../../api/configurations/configurations', async () => {
-  const actual = await vi.importActual(
-    '../../../api/configurations/configurations'
-  );
+  const actual = await vi.importActual<
+    typeof import('../../../api/configurations/configurations')
+  >('../../../api/configurations/configurations');
   return {
     ...actual,
+    // pass-through, so a test can swap in a mutate spy
+    useUpdateSection: vi.fn(actual.useUpdateSection),
     useGetConfiguration: vi.fn(() => ({
       data: {
         data: { ...baseMockConfig, section_processing: sections },
@@ -32,6 +37,7 @@ const sections: ConfiguredSection[] = [
     narrative: 'remove',
     versions: ['1.1', '3.1'],
     section_type: 'standard',
+    uncoded: 'remove',
   },
   {
     display_name: 'Med section',
@@ -41,6 +47,7 @@ const sections: ConfiguredSection[] = [
     narrative: 'remove',
     versions: ['1.1', '3.1', '3.1.1'],
     section_type: 'standard',
+    uncoded: 'remove',
   },
   {
     display_name: 'Immunizations section',
@@ -50,6 +57,7 @@ const sections: ConfiguredSection[] = [
     narrative: 'remove',
     versions: ['3.1', '3.1.1'],
     section_type: 'standard',
+    uncoded: 'remove',
   },
   {
     display_name: 'Mock custom section',
@@ -59,6 +67,7 @@ const sections: ConfiguredSection[] = [
     narrative: 'retain',
     versions: [],
     section_type: 'custom',
+    uncoded: 'remove',
   },
 ];
 
@@ -72,6 +81,7 @@ const sectionsWithDisabled: ConfiguredSection[] = [
     narrative: 'retain',
     versions: ['3.1'],
     section_type: 'standard',
+    uncoded: 'remove',
   },
 ];
 
@@ -85,6 +95,7 @@ const sectionsWithNarrativeOnly: ConfiguredSection[] = [
     narrative: 'retain',
     versions: ['1.1', '3.1'],
     section_type: 'standard',
+    uncoded: 'remove',
   },
 ];
 
@@ -97,6 +108,7 @@ const sectionsWithReconstruct: ConfiguredSection[] = [
     narrative: 'reconstruct',
     versions: ['1.1', '3.0', '3.1'],
     section_type: 'standard',
+    uncoded: 'remove',
   },
   {
     display_name: 'Medications section',
@@ -106,6 +118,7 @@ const sectionsWithReconstruct: ConfiguredSection[] = [
     narrative: 'retain',
     versions: ['3.1'],
     section_type: 'standard',
+    uncoded: 'remove',
   },
 ];
 
@@ -118,6 +131,7 @@ const sectionsWithKeepOnMatch: ConfiguredSection[] = [
     narrative: 'keep_on_match',
     versions: ['1.1', '3.1'],
     section_type: 'standard',
+    uncoded: 'remove',
   },
   {
     display_name: 'Immunizations section',
@@ -127,6 +141,7 @@ const sectionsWithKeepOnMatch: ConfiguredSection[] = [
     narrative: 'keep_on_match',
     versions: ['3.1', '3.1.1'],
     section_type: 'standard',
+    uncoded: 'remove',
   },
 ];
 
@@ -586,5 +601,159 @@ describe('Configuration sections', () => {
     await user.click(infoButtons[1]);
 
     expect(screen.getByText('Narrative data')).toBeInTheDocument();
+  });
+});
+
+describe('Uncoded data column', () => {
+  const uncodedSections: ConfiguredSection[] = [
+    {
+      display_name: 'Medications section',
+      action: 'refine',
+      include: true,
+      code: '10160-0',
+      narrative: 'retain',
+      versions: ['3.1.1'],
+      section_type: 'standard',
+      uncoded: 'keep',
+    },
+    {
+      display_name: 'Immunizations section',
+      action: 'retain',
+      include: true,
+      code: '11369-6',
+      narrative: 'retain',
+      versions: ['3.1.1'],
+      section_type: 'standard',
+      uncoded: 'keep',
+    },
+    {
+      display_name: 'Chief Complaint',
+      action: 'retain',
+      include: true,
+      code: '10154-3',
+      narrative: 'retain',
+      versions: ['3.1.1'],
+      section_type: 'standard',
+      uncoded: 'remove',
+    },
+    {
+      display_name: 'Mock custom section',
+      action: 'refine',
+      include: true,
+      code: 'mock-custom-section',
+      narrative: 'retain',
+      versions: [],
+      section_type: 'custom',
+      uncoded: 'remove',
+    },
+    {
+      display_name: 'Excluded section',
+      action: 'refine',
+      include: false,
+      code: '11450-4',
+      narrative: 'retain',
+      versions: ['3.1.1'],
+      section_type: 'standard',
+      uncoded: 'remove',
+    },
+  ];
+
+  const renderWith = (section_processing: ConfiguredSection[]) => {
+    (useGetConfiguration as Mock).mockReturnValue({
+      data: { data: { ...baseMockConfig, section_processing } },
+    });
+    renderPage();
+  };
+
+  afterEach(() => {
+    (useUpdateSection as Mock).mockRestore();
+  });
+
+  const rowFor = (name: string) =>
+    screen.getByText(name).closest('tr') as HTMLElement;
+
+  it('should explain the column in a tooltip', async () => {
+    const user = userEvent.setup();
+    renderWith(uncodedSections);
+
+    const header = screen.getByRole('columnheader', { name: /Uncoded data/i });
+    await user.hover(
+      within(header).getByRole('button', { name: /More information/i })
+    );
+
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(
+      'Choose whether to keep or remove uncoded data as part of refinement.'
+    );
+  });
+
+  it('should show Keep or Remove beside a switch on a refined standard section', () => {
+    renderWith([
+      uncodedSections[0],
+      {
+        ...uncodedSections[0],
+        display_name: 'Problems',
+        code: '11450-4',
+        uncoded: 'remove',
+      },
+    ]);
+
+    // named for its current state, like the coded data switch beside it
+    expect(
+      screen.getByRole('switch', {
+        name: 'Keep uncoded data for Medications section section',
+      })
+    ).toBeChecked();
+    expect(
+      screen.getByRole('switch', {
+        name: 'Remove uncoded data for Problems section',
+      })
+    ).not.toBeChecked();
+    expect(within(rowFor('Problems')).getByText('Remove')).toHaveClass(
+      'italic'
+    );
+  });
+
+  // the uncoded cell, after include, name and coded data
+  const uncodedCell = (name: string) =>
+    within(rowFor(name)).getAllByRole('cell')[3];
+
+  it.each([
+    ['a narrative-only section', 'Chief Complaint'],
+    ['a custom section', 'Mock custom section'],
+  ])('should say not applicable on %s', (_, name) => {
+    renderWith(uncodedSections);
+
+    expect(uncodedCell(name)).toHaveTextContent(
+      /^Not applicable for this section$/
+    );
+  });
+
+  it.each([
+    ['a retained section', 'Immunizations section'],
+    ['an excluded section', 'Excluded section'],
+  ])('should leave the cell empty on %s', (_, name) => {
+    renderWith(uncodedSections);
+
+    expect(uncodedCell(name)).toBeEmptyDOMElement();
+  });
+
+  it('should send the chosen value with the section update', async () => {
+    const user = userEvent.setup();
+    const mutate = vi.fn();
+    (useUpdateSection as Mock).mockReturnValue({ mutate });
+    renderWith(uncodedSections);
+
+    // the state text is the switch's label, so clicking it toggles too
+    await user.click(within(rowFor('Medications section')).getByText('Keep'));
+
+    expect(mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        data: expect.objectContaining({
+          current_code: '10160-0',
+          uncoded: 'remove',
+        }),
+      }),
+      expect.anything()
+    );
   });
 });
