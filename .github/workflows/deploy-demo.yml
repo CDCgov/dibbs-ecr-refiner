@@ -129,11 +129,17 @@ jobs:
             echo "TF_VAR_ops_image=$ops_image"
           } >> "$GITHUB_ENV"
 
+      # Terraform prints the ID of the app's AWS access key, which identifies
+      # the account, so `sed` takes it out of these public logs.
       - name: Terraform plan
-        run: terraform plan -out=tfplan
+        run: |
+          set -o pipefail
+          terraform plan -out=tfplan 2>&1 | sed -u -E 's/AKIA[A-Z0-9]{16}/<aws-access-key-id>/g'
 
       - name: Terraform apply
-        run: terraform apply tfplan
+        run: |
+          set -o pipefail
+          terraform apply tfplan 2>&1 | sed -u -E 's/AKIA[A-Z0-9]{16}/<aws-access-key-id>/g'
 
       # The readiness probe checks the database, so "latest revision is
       # ready" means the new revision can serve requests. The shared database
@@ -145,8 +151,10 @@ jobs:
           az extension add --name containerapp --upgrade --only-show-errors
           resource_group=$(terraform output -raw resource_group_name)
           for i in $(seq 1 30); do
+            # The `echo` ends the line. Without it `read` reports end of file
+            # and `set -e` stops the step.
             read -r active latest ready < <(az containerapp show -g "$resource_group" -n refiner \
-              --query "[properties.template.containers[0].image, properties.latestRevisionName, properties.latestReadyRevisionName]" -o tsv | tr '\n' ' ')
+              --query "[properties.template.containers[0].image, properties.latestRevisionName, properties.latestReadyRevisionName]" -o tsv | tr '\n' ' '; echo)
             status=$(curl -s -o /dev/null -m 10 -w '%{http_code}' https://refiner.dibbs.tools/api/healthcheck || true)
             echo "attempt $i: image=$active latest=$latest ready=$ready health=$status"
             if [ "$active" = "$TF_VAR_image" ] && [ -n "$latest" ] && [ "$latest" = "$ready" ] && [ "$status" = "200" ]; then
