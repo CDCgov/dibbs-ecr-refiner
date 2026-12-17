@@ -86,6 +86,8 @@ export * from './tesDiffConditionDetailsResponse';
 export * from './tesResponse';
 export * from './tesUpdate';
 export * from './triggerCodeSection';
+export * from './uncodedAction';
+export * from './uncodedDataLabels';
 export * from './updateCustomCodeInput';
 export * from './updateSectionProcessingResponse';
 export * from './updateUserNotificationsRequest';

@@ -10,6 +10,8 @@ from dibbs_ecr.vocab import (
 )
 from lxml.etree import _Element
 
+from ..constants import NULL_FLAVOR_OID, UNCODED_SUBJECT_PLACEHOLDER
+
 # NOTE:
 # STRINGIFY ONE CDA ELEMENT FOR DISPLAY
 # =============================================================================
@@ -375,6 +377,46 @@ def render_coded_concept(el: _Element | None) -> str:
     return qualified
 
 
+def render_subject_concept(el: _Element | None) -> str:
+    """
+    Render the concept that names a row, placeholding an uncoded one.
+
+    Identical to `render_coded_concept`, bar the NullFlavor code system (see
+    `_render_naming_concept`), except when the element is present but resolves to nothing at all -- a nullFlavored code with no
+    `originalText`, display name, or translation. That is an uncoded entry
+    with no description, and its row is the only place a reader learns the
+    entry exists, so it gets `UNCODED_SUBJECT_PLACEHOLDER` rather than a
+    blank cell. Secondary concepts (route, target site) stay blank: an empty
+    route is unremarkable, while a row with no name looks like a defect.
+
+    Args:
+        el: The row's identifying coded element, or None.
+
+    Returns:
+        The rendered concept, the placeholder, or "" when `el` is None.
+    """
+
+    if el is None:
+        return ""
+    return _render_naming_concept(el) or UNCODED_SUBJECT_PLACEHOLDER
+
+
+def _render_naming_concept(el: _Element) -> str:
+    """
+    Render a concept that names something, or "" when it says nothing.
+
+    A code from the HL7 NullFlavor code system (`code="OTH"`) counts as no
+    code, as it does for uncoded detection: rendering it would put "OTH"
+    where a medication's name belongs. A display name the sender wrote
+    alongside it still counts.
+    """
+
+    if el.get("codeSystem") == NULL_FLAVOR_OID:
+        display = render_code_display(el)
+        return display if display and display != el.get("code") else ""
+    return render_coded_concept(el)
+
+
 # NOTE:
 # LAYER 1 — SHARED PRIMITIVE: typed-value renderer
 # =============================================================================
@@ -639,8 +681,14 @@ def render_entry_concept(statement: _Element) -> str:
         The rendered concept, or "" when none of the locations resolve.
     """
 
+    found_any = False
     for xpath in _GENERIC_CONCEPT_XPATHS:
         element = statement.find(xpath, HL7_NS)
-        if element is not None and (rendered := render_coded_concept(element)):
+        if element is None:
+            continue
+        found_any = True
+        if rendered := _render_naming_concept(element):
             return rendered
-    return ""
+    # a concept location existed but said nothing: the same uncoded,
+    # undescribed row `render_subject_concept` placeholds
+    return UNCODED_SUBJECT_PLACEHOLDER if found_any else ""
