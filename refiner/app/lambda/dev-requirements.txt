@@ -1,2 +1,2 @@
 moto[s3]==5.2.7
-aws-lambda-powertools[aws-sdk]==3.41.0
+aws-lambda-powertools[aws-sdk]==3.42.0
