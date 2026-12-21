@@ -1,7 +1,7 @@
-boto3==1.44.23
+boto3==1.45.1
 Authlib==1.9.11
 certifi==2026.11.20
-fastapi==0.168.0
+fastapi==0.168.1
 chardet==7.7.0
 itsdangerous==2.2.0
 httpx==0.29.0
@@ -11,5 +11,5 @@ psycopg[binary]==3.3.10
 psycopg[pool]==3.3.10
 pydantic==2.14.4
 python-json-logger==4.2.0
-uvicorn==0.56.0
+uvicorn==0.58.0
 python-multipart==0.0.34
