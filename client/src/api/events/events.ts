@@ -93,9 +93,10 @@ export const getGetEventsUrl = (params?: GetEventsParams,) => {
 
 
 export const getGetEventsQueryKey = (params?: GetEventsParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/events/`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEvents>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -114,7 +115,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> }
 }
 
 export type GetEventsQueryResult = NonNullable<Awaited<ReturnType<typeof getEvents>>>
@@ -147,7 +148,7 @@ export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TErr
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> }
 /**
  * Returns a list of all events for a jurisdiction, ordered from newest to oldest.
  *
@@ -174,7 +175,7 @@ export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TErr
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> }
 /**
  * Returns a list of all events for a jurisdiction, ordered from newest to oldest.
  *
@@ -195,7 +196,7 @@ export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TErr
 export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TError = AxiosError<HTTPValidationError>>(
  params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> }
 /**
  * Returns a list of all events for a jurisdiction, ordered from newest to oldest.
  *
@@ -216,11 +217,11 @@ export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TErr
 export function useGetEvents<TData = Awaited<ReturnType<typeof getEvents>>, TError = AxiosError<HTTPValidationError>>(
  params?: GetEventsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEvents>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> } {
 
   const queryOptions = getGetEventsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEvents>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -269,9 +270,10 @@ export const getGetCustomCodeUploadEventsUrl = (eventId: string,) => {
 
 
 export const getGetCustomCodeUploadEventsQueryKey = (eventId: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/events/${eventId}/custom-code-uploads`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -290,7 +292,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError> }
 }
 
 export type GetCustomCodeUploadEventsQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomCodeUploadEvents>>>
@@ -318,7 +320,7 @@ export function useGetCustomCodeUploadEvents<TData = Awaited<ReturnType<typeof g
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError> }
 /**
  * Returns a list of all custom code upload events associated with a parent event ID.
  *
@@ -340,7 +342,7 @@ export function useGetCustomCodeUploadEvents<TData = Awaited<ReturnType<typeof g
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError> }
 /**
  * Returns a list of all custom code upload events associated with a parent event ID.
  *
@@ -356,7 +358,7 @@ export function useGetCustomCodeUploadEvents<TData = Awaited<ReturnType<typeof g
 export function useGetCustomCodeUploadEvents<TData = Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError = AxiosError<HTTPValidationError>>(
  eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError> }
 /**
  * Returns a list of all custom code upload events associated with a parent event ID.
  *
@@ -372,11 +374,11 @@ export function useGetCustomCodeUploadEvents<TData = Awaited<ReturnType<typeof g
 export function useGetCustomCodeUploadEvents<TData = Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError = AxiosError<HTTPValidationError>>(
  eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError> } {
 
   const queryOptions = getGetCustomCodeUploadEventsQueryOptions(eventId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCodeUploadEvents>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -428,9 +430,10 @@ export const getGetEventsExportApiV1EventsExportGetUrl = (params?: GetEventsExpo
 
 
 export const getGetEventsExportApiV1EventsExportGetQueryKey = (params?: GetEventsExportApiV1EventsExportGetParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/events/export`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -449,7 +452,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError> }
 }
 
 export type GetEventsExportApiV1EventsExportGetQueryResult = NonNullable<Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>>
@@ -478,7 +481,7 @@ export function useGetEventsExportApiV1EventsExportGet<TData = Awaited<ReturnTyp
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError> }
 /**
  * Generate a CSV export of all events within a jurisdiction.
  *
@@ -501,7 +504,7 @@ export function useGetEventsExportApiV1EventsExportGet<TData = Awaited<ReturnTyp
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError> }
 /**
  * Generate a CSV export of all events within a jurisdiction.
  *
@@ -518,7 +521,7 @@ export function useGetEventsExportApiV1EventsExportGet<TData = Awaited<ReturnTyp
 export function useGetEventsExportApiV1EventsExportGet<TData = Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError = AxiosError<HTTPValidationError>>(
  params?: GetEventsExportApiV1EventsExportGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError> }
 /**
  * Generate a CSV export of all events within a jurisdiction.
  *
@@ -535,11 +538,11 @@ export function useGetEventsExportApiV1EventsExportGet<TData = Awaited<ReturnTyp
 export function useGetEventsExportApiV1EventsExportGet<TData = Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError = AxiosError<HTTPValidationError>>(
  params?: GetEventsExportApiV1EventsExportGetParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError> } {
 
   const queryOptions = getGetEventsExportApiV1EventsExportGetQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventsExportApiV1EventsExportGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -580,9 +583,10 @@ export const getGetEventCodesExportApiV1EventsEventIdCodesExportGetUrl = (eventI
 
 
 export const getGetEventCodesExportApiV1EventsEventIdCodesExportGetQueryKey = (eventId: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/events/${eventId}/codes/export`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -601,7 +605,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: eventId !== null && eventId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError> }
 }
 
 export type GetEventCodesExportApiV1EventsEventIdCodesExportGetQueryResult = NonNullable<Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>>
@@ -621,7 +625,7 @@ export function useGetEventCodesExportApiV1EventsEventIdCodesExportGet<TData = A
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError> }
 /**
  * Exports the historical condition codes associated with a code-set event.
  * @summary Get Event Codes Export
@@ -635,7 +639,7 @@ export function useGetEventCodesExportApiV1EventsEventIdCodesExportGet<TData = A
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError> }
 /**
  * Exports the historical condition codes associated with a code-set event.
  * @summary Get Event Codes Export
@@ -643,7 +647,7 @@ export function useGetEventCodesExportApiV1EventsEventIdCodesExportGet<TData = A
 export function useGetEventCodesExportApiV1EventsEventIdCodesExportGet<TData = Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError = AxiosError<HTTPValidationError>>(
  eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError> }
 /**
  * Exports the historical condition codes associated with a code-set event.
  * @summary Get Event Codes Export
@@ -651,11 +655,11 @@ export function useGetEventCodesExportApiV1EventsEventIdCodesExportGet<TData = A
 export function useGetEventCodesExportApiV1EventsEventIdCodesExportGet<TData = Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError = AxiosError<HTTPValidationError>>(
  eventId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError> } {
 
   const queryOptions = getGetEventCodesExportApiV1EventsEventIdCodesExportGetQueryOptions(eventId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getEventCodesExportApiV1EventsEventIdCodesExportGet>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

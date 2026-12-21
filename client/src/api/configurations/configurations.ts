@@ -115,9 +115,10 @@ export const getGetConfigurationsUrl = () => {
 
 
 export const getGetConfigurationsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/configurations/`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getConfigurations>>, AxiosError<unknown>>;
     }
 
 
@@ -136,7 +137,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfigurations>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfigurations>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurations>>, TError> }
 }
 
 export type GetConfigurationsQueryResult = NonNullable<Awaited<ReturnType<typeof getConfigurations>>>
@@ -159,7 +160,7 @@ export function useGetConfigurations<TData = Awaited<ReturnType<typeof getConfig
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurations>>, TError> }
 /**
  * Returns a list of configurations based on the logged-in user.
  *
@@ -176,7 +177,7 @@ export function useGetConfigurations<TData = Awaited<ReturnType<typeof getConfig
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurations>>, TError> }
 /**
  * Returns a list of configurations based on the logged-in user.
  *
@@ -187,7 +188,7 @@ export function useGetConfigurations<TData = Awaited<ReturnType<typeof getConfig
 export function useGetConfigurations<TData = Awaited<ReturnType<typeof getConfigurations>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigurations>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurations>>, TError> }
 /**
  * Returns a list of configurations based on the logged-in user.
  *
@@ -198,11 +199,11 @@ export function useGetConfigurations<TData = Awaited<ReturnType<typeof getConfig
 export function useGetConfigurations<TData = Awaited<ReturnType<typeof getConfigurations>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigurations>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurations>>, TError> } {
 
   const queryOptions = getGetConfigurationsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurations>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -338,9 +339,10 @@ export const getGetSerializedConfigurationUrl = (configurationId: string,) => {
 
 
 export const getGetSerializedConfigurationQueryKey = (configurationId: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/configurations/${configurationId}/serialized`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getSerializedConfiguration>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -359,7 +361,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSerializedConfiguration>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getSerializedConfiguration>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSerializedConfiguration>>, TError> }
 }
 
 export type GetSerializedConfigurationQueryResult = NonNullable<Awaited<ReturnType<typeof getSerializedConfiguration>>>
@@ -395,7 +397,7 @@ export function useGetSerializedConfiguration<TData = Awaited<ReturnType<typeof 
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSerializedConfiguration>>, TError> }
 /**
  * Given an active configuration ID, fetches and returns the serialized configuration file content from S3.
  *
@@ -425,7 +427,7 @@ export function useGetSerializedConfiguration<TData = Awaited<ReturnType<typeof 
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSerializedConfiguration>>, TError> }
 /**
  * Given an active configuration ID, fetches and returns the serialized configuration file content from S3.
  *
@@ -449,7 +451,7 @@ export function useGetSerializedConfiguration<TData = Awaited<ReturnType<typeof 
 export function useGetSerializedConfiguration<TData = Awaited<ReturnType<typeof getSerializedConfiguration>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSerializedConfiguration>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSerializedConfiguration>>, TError> }
 /**
  * Given an active configuration ID, fetches and returns the serialized configuration file content from S3.
  *
@@ -473,11 +475,11 @@ export function useGetSerializedConfiguration<TData = Awaited<ReturnType<typeof 
 export function useGetSerializedConfiguration<TData = Awaited<ReturnType<typeof getSerializedConfiguration>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getSerializedConfiguration>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSerializedConfiguration>>, TError> } {
 
   const queryOptions = getGetSerializedConfigurationQueryOptions(configurationId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getSerializedConfiguration>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -518,9 +520,10 @@ export const getGetConfigurationUrl = (configurationId: string,) => {
 
 
 export const getGetConfigurationQueryKey = (configurationId: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/configurations/${configurationId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getConfiguration>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -539,7 +542,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfiguration>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfiguration>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfiguration>>, TError> }
 }
 
 export type GetConfigurationQueryResult = NonNullable<Awaited<ReturnType<typeof getConfiguration>>>
@@ -559,7 +562,7 @@ export function useGetConfiguration<TData = Awaited<ReturnType<typeof getConfigu
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfiguration>>, TError> }
 /**
  * Get a single configuration by its ID including all associated conditions.
  * @summary Get Configuration
@@ -573,7 +576,7 @@ export function useGetConfiguration<TData = Awaited<ReturnType<typeof getConfigu
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfiguration>>, TError> }
 /**
  * Get a single configuration by its ID including all associated conditions.
  * @summary Get Configuration
@@ -581,7 +584,7 @@ export function useGetConfiguration<TData = Awaited<ReturnType<typeof getConfigu
 export function useGetConfiguration<TData = Awaited<ReturnType<typeof getConfiguration>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfiguration>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfiguration>>, TError> }
 /**
  * Get a single configuration by its ID including all associated conditions.
  * @summary Get Configuration
@@ -589,11 +592,11 @@ export function useGetConfiguration<TData = Awaited<ReturnType<typeof getConfigu
 export function useGetConfiguration<TData = Awaited<ReturnType<typeof getConfiguration>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfiguration>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfiguration>>, TError> } {
 
   const queryOptions = getGetConfigurationQueryOptions(configurationId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfiguration>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -875,9 +878,10 @@ export const getGetCustomCodeUrl = (configurationId: string,
 
 export const getGetCustomCodeQueryKey = (configurationId: string,
     id: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/configurations/${configurationId}/custom-codes/${id}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCustomCode>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -897,7 +901,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomCode>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined && id !== null && id !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCustomCode>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCode>>, TError> }
 }
 
 export type GetCustomCodeQueryResult = NonNullable<Awaited<ReturnType<typeof getCustomCode>>>
@@ -930,7 +934,7 @@ export function useGetCustomCode<TData = Awaited<ReturnType<typeof getCustomCode
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCode>>, TError> }
 /**
  * Fetch a custom code by its ID.
  *
@@ -957,7 +961,7 @@ export function useGetCustomCode<TData = Awaited<ReturnType<typeof getCustomCode
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCode>>, TError> }
 /**
  * Fetch a custom code by its ID.
  *
@@ -978,7 +982,7 @@ export function useGetCustomCode<TData = Awaited<ReturnType<typeof getCustomCode
  configurationId: string,
     id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomCode>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCode>>, TError> }
 /**
  * Fetch a custom code by its ID.
  *
@@ -999,11 +1003,11 @@ export function useGetCustomCode<TData = Awaited<ReturnType<typeof getCustomCode
  configurationId: string,
     id: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCustomCode>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCode>>, TError> } {
 
   const queryOptions = getGetCustomCodeQueryOptions(configurationId,id,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCustomCode>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -1754,9 +1758,10 @@ export const getGetConfigurationExportUrl = (configurationId: string,) => {
 
 
 export const getGetConfigurationExportQueryKey = (configurationId: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/configurations/${configurationId}/export`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getConfigurationExport>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -1775,7 +1780,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfigurationExport>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfigurationExport>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationExport>>, TError> }
 }
 
 export type GetConfigurationExportQueryResult = NonNullable<Awaited<ReturnType<typeof getConfigurationExport>>>
@@ -1795,7 +1800,7 @@ export function useGetConfigurationExport<TData = Awaited<ReturnType<typeof getC
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationExport>>, TError> }
 /**
  * Create a CSV export of a configuration and all associated codes.
  * @summary Get Configuration Export
@@ -1809,7 +1814,7 @@ export function useGetConfigurationExport<TData = Awaited<ReturnType<typeof getC
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationExport>>, TError> }
 /**
  * Create a CSV export of a configuration and all associated codes.
  * @summary Get Configuration Export
@@ -1817,7 +1822,7 @@ export function useGetConfigurationExport<TData = Awaited<ReturnType<typeof getC
 export function useGetConfigurationExport<TData = Awaited<ReturnType<typeof getConfigurationExport>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigurationExport>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationExport>>, TError> }
 /**
  * Create a CSV export of a configuration and all associated codes.
  * @summary Get Configuration Export
@@ -1825,11 +1830,11 @@ export function useGetConfigurationExport<TData = Awaited<ReturnType<typeof getC
 export function useGetConfigurationExport<TData = Awaited<ReturnType<typeof getConfigurationExport>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigurationExport>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationExport>>, TError> } {
 
   const queryOptions = getGetConfigurationExportQueryOptions(configurationId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationExport>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -2876,16 +2881,18 @@ export const getGetCodesUrl = (configurationId: string,
 
 export const getGetCodesInfiniteQueryKey = (configurationId: string,
     params?: GetCodesParams,) => {
-    return [
+    const queryKey = [
     'infinite', `/api/v1/configurations/${configurationId}/codes`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, InfiniteData<Awaited<ReturnType<typeof getCodes>>, GetCodesParams['cursor']>, AxiosError<HTTPValidationError>>;
     }
 
 export const getGetCodesQueryKey = (configurationId: string,
     params?: GetCodesParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/configurations/${configurationId}/codes`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCodes>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -2905,7 +2912,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof getCodes>>, TError, TData, QueryKey, GetCodesParams['cursor']> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseInfiniteQueryOptions<Awaited<ReturnType<typeof getCodes>>, TError, TData, QueryKey, GetCodesParams['cursor']> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof getCodes>>, GetCodesParams['cursor']>, TError> }
 }
 
 export type GetCodesInfiniteQueryResult = NonNullable<Awaited<ReturnType<typeof getCodes>>>
@@ -2934,7 +2941,7 @@ export function useGetCodesInfinite<TData = InfiniteData<Awaited<ReturnType<type
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof getCodes>>, GetCodesParams['cursor']>, TError> }
 /**
  * Fetches all codes associated with a configuration.
  *
@@ -2957,7 +2964,7 @@ export function useGetCodesInfinite<TData = InfiniteData<Awaited<ReturnType<type
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof getCodes>>, GetCodesParams['cursor']>, TError> }
 /**
  * Fetches all codes associated with a configuration.
  *
@@ -2974,7 +2981,7 @@ export function useGetCodesInfinite<TData = InfiniteData<Awaited<ReturnType<type
  configurationId: string,
     params?: GetCodesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getCodes>>, TError, TData, QueryKey, GetCodesParams['cursor']>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof getCodes>>, GetCodesParams['cursor']>, TError> }
 /**
  * Fetches all codes associated with a configuration.
  *
@@ -2991,11 +2998,11 @@ export function useGetCodesInfinite<TData = InfiniteData<Awaited<ReturnType<type
  configurationId: string,
     params?: GetCodesParams, options?: { query?:Partial<UseInfiniteQueryOptions<Awaited<ReturnType<typeof getCodes>>, TError, TData, QueryKey, GetCodesParams['cursor']>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof getCodes>>, GetCodesParams['cursor']>, TError> } {
 
   const queryOptions = getGetCodesInfiniteQueryOptions(configurationId,params,options)
 
-  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useInfiniteQuery(queryOptions, queryClient) as  UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, InfiniteData<Awaited<ReturnType<typeof getCodes>>, GetCodesParams['cursor']>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3021,7 +3028,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCodes>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCodes>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodes>>, TError> }
 }
 
 export type GetCodesQueryResult = NonNullable<Awaited<ReturnType<typeof getCodes>>>
@@ -3050,7 +3057,7 @@ export function useGetCodes<TData = Awaited<ReturnType<typeof getCodes>>, TError
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodes>>, TError> }
 /**
  * Fetches all codes associated with a configuration.
  *
@@ -3073,7 +3080,7 @@ export function useGetCodes<TData = Awaited<ReturnType<typeof getCodes>>, TError
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodes>>, TError> }
 /**
  * Fetches all codes associated with a configuration.
  *
@@ -3090,7 +3097,7 @@ export function useGetCodes<TData = Awaited<ReturnType<typeof getCodes>>, TError
  configurationId: string,
     params?: GetCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCodes>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodes>>, TError> }
 /**
  * Fetches all codes associated with a configuration.
  *
@@ -3107,11 +3114,11 @@ export function useGetCodes<TData = Awaited<ReturnType<typeof getCodes>>, TError
  configurationId: string,
     params?: GetCodesParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCodes>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodes>>, TError> } {
 
   const queryOptions = getGetCodesQueryOptions(configurationId,params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodes>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3164,9 +3171,10 @@ export const getGetCodeCountsUrl = (configurationId: string,) => {
 
 
 export const getGetCodeCountsQueryKey = (configurationId: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/configurations/${configurationId}/code-counts`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCodeCounts>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -3185,7 +3193,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCodeCounts>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCodeCounts>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeCounts>>, TError> }
 }
 
 export type GetCodeCountsQueryResult = NonNullable<Awaited<ReturnType<typeof getCodeCounts>>>
@@ -3217,7 +3225,7 @@ export function useGetCodeCounts<TData = Awaited<ReturnType<typeof getCodeCounts
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeCounts>>, TError> }
 /**
  * Fetch code count information for a configuration.
  *
@@ -3243,7 +3251,7 @@ export function useGetCodeCounts<TData = Awaited<ReturnType<typeof getCodeCounts
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeCounts>>, TError> }
 /**
  * Fetch code count information for a configuration.
  *
@@ -3263,7 +3271,7 @@ export function useGetCodeCounts<TData = Awaited<ReturnType<typeof getCodeCounts
 export function useGetCodeCounts<TData = Awaited<ReturnType<typeof getCodeCounts>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCodeCounts>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeCounts>>, TError> }
 /**
  * Fetch code count information for a configuration.
  *
@@ -3283,11 +3291,11 @@ export function useGetCodeCounts<TData = Awaited<ReturnType<typeof getCodeCounts
 export function useGetCodeCounts<TData = Awaited<ReturnType<typeof getCodeCounts>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCodeCounts>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeCounts>>, TError> } {
 
   const queryOptions = getGetCodeCountsQueryOptions(configurationId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeCounts>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -3339,9 +3347,10 @@ export const getGetCodeFiltersUrl = (configurationId: string,) => {
 
 
 export const getGetCodeFiltersQueryKey = (configurationId: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/configurations/${configurationId}/filters`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCodeFilters>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -3360,7 +3369,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCodeFilters>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: configurationId !== null && configurationId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCodeFilters>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeFilters>>, TError> }
 }
 
 export type GetCodeFiltersQueryResult = NonNullable<Awaited<ReturnType<typeof getCodeFilters>>>
@@ -3391,7 +3400,7 @@ export function useGetCodeFilters<TData = Awaited<ReturnType<typeof getCodeFilte
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeFilters>>, TError> }
 /**
  * Fetches code filter information for the client to display.
  *
@@ -3416,7 +3425,7 @@ export function useGetCodeFilters<TData = Awaited<ReturnType<typeof getCodeFilte
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeFilters>>, TError> }
 /**
  * Fetches code filter information for the client to display.
  *
@@ -3435,7 +3444,7 @@ export function useGetCodeFilters<TData = Awaited<ReturnType<typeof getCodeFilte
 export function useGetCodeFilters<TData = Awaited<ReturnType<typeof getCodeFilters>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCodeFilters>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeFilters>>, TError> }
 /**
  * Fetches code filter information for the client to display.
  *
@@ -3454,11 +3463,11 @@ export function useGetCodeFilters<TData = Awaited<ReturnType<typeof getCodeFilte
 export function useGetCodeFilters<TData = Awaited<ReturnType<typeof getCodeFilters>>, TError = AxiosError<HTTPValidationError>>(
  configurationId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCodeFilters>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeFilters>>, TError> } {
 
   const queryOptions = getGetCodeFiltersQueryOptions(configurationId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeFilters>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

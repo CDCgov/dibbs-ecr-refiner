@@ -6,4 +6,4 @@ export const UncodedDataLabelsValue = {
   keep: 'Keep',
   remove: 'Remove',
 } as const;
-export type UncodedDataLabels = typeof UncodedDataLabelsValue;
+export type UncodedDataLabels = globalThis.Partial<typeof UncodedDataLabelsValue>;

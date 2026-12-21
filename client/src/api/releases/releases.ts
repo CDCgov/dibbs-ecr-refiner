@@ -77,9 +77,10 @@ export const getGetReleasesUrl = () => {
 
 
 export const getGetReleasesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/releases/`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getReleases>>, AxiosError<unknown>>;
     }
 
 
@@ -98,7 +99,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReleases>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReleases>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleases>>, TError> }
 }
 
 export type GetReleasesQueryResult = NonNullable<Awaited<ReturnType<typeof getReleases>>>
@@ -121,7 +122,7 @@ export function useGetReleases<TData = Awaited<ReturnType<typeof getReleases>>, 
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleases>>, TError> }
 /**
  * Hook to get release data from GitHub and serve it to the frontend.
  *
@@ -138,7 +139,7 @@ export function useGetReleases<TData = Awaited<ReturnType<typeof getReleases>>, 
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleases>>, TError> }
 /**
  * Hook to get release data from GitHub and serve it to the frontend.
  *
@@ -149,7 +150,7 @@ export function useGetReleases<TData = Awaited<ReturnType<typeof getReleases>>, 
 export function useGetReleases<TData = Awaited<ReturnType<typeof getReleases>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleases>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleases>>, TError> }
 /**
  * Hook to get release data from GitHub and serve it to the frontend.
  *
@@ -160,11 +161,11 @@ export function useGetReleases<TData = Awaited<ReturnType<typeof getReleases>>, 
 export function useGetReleases<TData = Awaited<ReturnType<typeof getReleases>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReleases>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleases>>, TError> } {
 
   const queryOptions = getGetReleasesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getReleases>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
