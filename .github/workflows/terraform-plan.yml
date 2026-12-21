@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@v7.0.1
 
       - name: AWS login (OIDC)
-        uses: aws-actions/configure-aws-credentials@v6.3.2
+        uses: aws-actions/configure-aws-credentials@v6.3.3
         with:
           role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           role-session-name: terraform-plan
