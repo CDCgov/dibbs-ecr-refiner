@@ -82,9 +82,10 @@ export const getGetConditionsUrl = () => {
 
 
 export const getGetConditionsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/conditions/`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getConditions>>, AxiosError<unknown>>;
     }
 
 
@@ -103,7 +104,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConditions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConditions>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConditions>>, TError> }
 }
 
 export type GetConditionsQueryResult = NonNullable<Awaited<ReturnType<typeof getConditions>>>
@@ -129,7 +130,7 @@ export function useGetConditions<TData = Awaited<ReturnType<typeof getConditions
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConditions>>, TError> }
 /**
  * Fetches a summary of all available conditions from the database and returns them as a list.
  *
@@ -149,7 +150,7 @@ export function useGetConditions<TData = Awaited<ReturnType<typeof getConditions
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConditions>>, TError> }
 /**
  * Fetches a summary of all available conditions from the database and returns them as a list.
  *
@@ -163,7 +164,7 @@ export function useGetConditions<TData = Awaited<ReturnType<typeof getConditions
 export function useGetConditions<TData = Awaited<ReturnType<typeof getConditions>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConditions>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConditions>>, TError> }
 /**
  * Fetches a summary of all available conditions from the database and returns them as a list.
  *
@@ -177,11 +178,11 @@ export function useGetConditions<TData = Awaited<ReturnType<typeof getConditions
 export function useGetConditions<TData = Awaited<ReturnType<typeof getConditions>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConditions>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConditions>>, TError> } {
 
   const queryOptions = getGetConditionsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConditions>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -232,9 +233,10 @@ export const getGetConditionUrl = (conditionId: string,) => {
 
 
 export const getGetConditionQueryKey = (conditionId: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/conditions/${conditionId}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCondition>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -253,7 +255,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: conditionId !== null && conditionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCondition>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: conditionId !== null && conditionId !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCondition>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCondition>>, TError> }
 }
 
 export type GetConditionQueryResult = NonNullable<Awaited<ReturnType<typeof getCondition>>>
@@ -283,7 +285,7 @@ export function useGetCondition<TData = Awaited<ReturnType<typeof getCondition>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCondition>>, TError> }
 /**
  * Returns information about a given condition.
  *
@@ -307,7 +309,7 @@ export function useGetCondition<TData = Awaited<ReturnType<typeof getCondition>>
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCondition>>, TError> }
 /**
  * Returns information about a given condition.
  *
@@ -325,7 +327,7 @@ export function useGetCondition<TData = Awaited<ReturnType<typeof getCondition>>
 export function useGetCondition<TData = Awaited<ReturnType<typeof getCondition>>, TError = AxiosError<HTTPValidationError>>(
  conditionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCondition>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCondition>>, TError> }
 /**
  * Returns information about a given condition.
  *
@@ -343,11 +345,11 @@ export function useGetCondition<TData = Awaited<ReturnType<typeof getCondition>>
 export function useGetCondition<TData = Awaited<ReturnType<typeof getCondition>>, TError = AxiosError<HTTPValidationError>>(
  conditionId: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCondition>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCondition>>, TError> } {
 
   const queryOptions = getGetConditionQueryOptions(conditionId,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCondition>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

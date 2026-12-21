@@ -5,4 +5,4 @@
 export const CodesLimitResponseValue = {
   codes_limit: 100,
 } as const;
-export type CodesLimitResponse = typeof CodesLimitResponseValue;
+export type CodesLimitResponse = globalThis.Partial<typeof CodesLimitResponseValue>;

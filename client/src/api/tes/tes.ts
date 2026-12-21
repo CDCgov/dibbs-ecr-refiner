@@ -95,9 +95,10 @@ export const getGetTesUpdatesUrl = () => {
 
 
 export const getGetTesUpdatesQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/tes/diff-details`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTesUpdates>>, AxiosError<unknown>>;
     }
 
 
@@ -116,7 +117,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTesUpdates>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTesUpdates>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesUpdates>>, TError> }
 }
 
 export type GetTesUpdatesQueryResult = NonNullable<Awaited<ReturnType<typeof getTesUpdates>>>
@@ -144,7 +145,7 @@ export function useGetTesUpdates<TData = Awaited<ReturnType<typeof getTesUpdates
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesUpdates>>, TError> }
 /**
  * Returns a list of all TES updates, ordered from newest to oldest.
  *
@@ -166,7 +167,7 @@ export function useGetTesUpdates<TData = Awaited<ReturnType<typeof getTesUpdates
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesUpdates>>, TError> }
 /**
  * Returns a list of all TES updates, ordered from newest to oldest.
  *
@@ -182,7 +183,7 @@ export function useGetTesUpdates<TData = Awaited<ReturnType<typeof getTesUpdates
 export function useGetTesUpdates<TData = Awaited<ReturnType<typeof getTesUpdates>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTesUpdates>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesUpdates>>, TError> }
 /**
  * Returns a list of all TES updates, ordered from newest to oldest.
  *
@@ -198,11 +199,11 @@ export function useGetTesUpdates<TData = Awaited<ReturnType<typeof getTesUpdates
 export function useGetTesUpdates<TData = Awaited<ReturnType<typeof getTesUpdates>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTesUpdates>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesUpdates>>, TError> } {
 
   const queryOptions = getGetTesUpdatesQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesUpdates>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -255,9 +256,10 @@ export const getGetTesDiffDetailsUrl = (params: GetTesDiffDetailsParams,) => {
 
 
 export const getGetTesDiffDetailsQueryKey = (params?: GetTesDiffDetailsParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/tes/`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getTesDiffDetails>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -276,7 +278,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTesDiffDetails>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTesDiffDetails>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesDiffDetails>>, TError> }
 }
 
 export type GetTesDiffDetailsQueryResult = NonNullable<Awaited<ReturnType<typeof getTesDiffDetails>>>
@@ -306,7 +308,7 @@ export function useGetTesDiffDetails<TData = Awaited<ReturnType<typeof getTesDif
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesDiffDetails>>, TError> }
 /**
  * Returns a list of all TES updates, ordered from newest to oldest.
  *
@@ -330,7 +332,7 @@ export function useGetTesDiffDetails<TData = Awaited<ReturnType<typeof getTesDif
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesDiffDetails>>, TError> }
 /**
  * Returns a list of all TES updates, ordered from newest to oldest.
  *
@@ -348,7 +350,7 @@ export function useGetTesDiffDetails<TData = Awaited<ReturnType<typeof getTesDif
 export function useGetTesDiffDetails<TData = Awaited<ReturnType<typeof getTesDiffDetails>>, TError = AxiosError<HTTPValidationError>>(
  params: GetTesDiffDetailsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTesDiffDetails>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesDiffDetails>>, TError> }
 /**
  * Returns a list of all TES updates, ordered from newest to oldest.
  *
@@ -366,11 +368,11 @@ export function useGetTesDiffDetails<TData = Awaited<ReturnType<typeof getTesDif
 export function useGetTesDiffDetails<TData = Awaited<ReturnType<typeof getTesDiffDetails>>, TError = AxiosError<HTTPValidationError>>(
  params: GetTesDiffDetailsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTesDiffDetails>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesDiffDetails>>, TError> } {
 
   const queryOptions = getGetTesDiffDetailsQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getTesDiffDetails>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -422,9 +424,10 @@ export const getExportConditionDiffUrl = (params: ExportConditionDiffParams,) =>
 
 
 export const getExportConditionDiffQueryKey = (params?: ExportConditionDiffParams,) => {
-    return [
+    const queryKey = [
     `/api/v1/tes/export`, ...(params ? [params] : [])
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof exportConditionDiff>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -443,7 +446,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportConditionDiff>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof exportConditionDiff>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConditionDiff>>, TError> }
 }
 
 export type ExportConditionDiffQueryResult = NonNullable<Awaited<ReturnType<typeof exportConditionDiff>>>
@@ -472,7 +475,7 @@ export function useExportConditionDiff<TData = Awaited<ReturnType<typeof exportC
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConditionDiff>>, TError> }
 /**
  * Generates and exports a CSV of condition diffs between specified TES versions.
  *
@@ -495,7 +498,7 @@ export function useExportConditionDiff<TData = Awaited<ReturnType<typeof exportC
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConditionDiff>>, TError> }
 /**
  * Generates and exports a CSV of condition diffs between specified TES versions.
  *
@@ -512,7 +515,7 @@ export function useExportConditionDiff<TData = Awaited<ReturnType<typeof exportC
 export function useExportConditionDiff<TData = Awaited<ReturnType<typeof exportConditionDiff>>, TError = AxiosError<HTTPValidationError>>(
  params: ExportConditionDiffParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportConditionDiff>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConditionDiff>>, TError> }
 /**
  * Generates and exports a CSV of condition diffs between specified TES versions.
  *
@@ -529,11 +532,11 @@ export function useExportConditionDiff<TData = Awaited<ReturnType<typeof exportC
 export function useExportConditionDiff<TData = Awaited<ReturnType<typeof exportConditionDiff>>, TError = AxiosError<HTTPValidationError>>(
  params: ExportConditionDiffParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof exportConditionDiff>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConditionDiff>>, TError> } {
 
   const queryOptions = getExportConditionDiffQueryOptions(params,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof exportConditionDiff>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
@@ -574,9 +577,10 @@ export const getGetConfigurationsToUpdateUrl = () => {
 
 
 export const getGetConfigurationsToUpdateQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/tes/configurations-to-update`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getConfigurationsToUpdate>>, AxiosError<unknown>>;
     }
 
 
@@ -595,7 +599,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError> }
 }
 
 export type GetConfigurationsToUpdateQueryResult = NonNullable<Awaited<ReturnType<typeof getConfigurationsToUpdate>>>
@@ -615,7 +619,7 @@ export function useGetConfigurationsToUpdate<TData = Awaited<ReturnType<typeof g
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError> }
 /**
  * Return outdated drafts and active configurations for the current jurisdiction.
  * @summary Get Configurations To Update
@@ -629,7 +633,7 @@ export function useGetConfigurationsToUpdate<TData = Awaited<ReturnType<typeof g
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError> }
 /**
  * Return outdated drafts and active configurations for the current jurisdiction.
  * @summary Get Configurations To Update
@@ -637,7 +641,7 @@ export function useGetConfigurationsToUpdate<TData = Awaited<ReturnType<typeof g
 export function useGetConfigurationsToUpdate<TData = Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError> }
 /**
  * Return outdated drafts and active configurations for the current jurisdiction.
  * @summary Get Configurations To Update
@@ -645,11 +649,11 @@ export function useGetConfigurationsToUpdate<TData = Awaited<ReturnType<typeof g
 export function useGetConfigurationsToUpdate<TData = Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError> } {
 
   const queryOptions = getGetConfigurationsToUpdateQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getConfigurationsToUpdate>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }

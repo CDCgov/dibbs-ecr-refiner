@@ -309,9 +309,10 @@ export const getDownloadRefinedEcrUrl = (filename: string,) => {
 
 
 export const getDownloadRefinedEcrQueryKey = (filename: string,) => {
-    return [
+    const queryKey = [
     `/api/v1/simulator/download/${filename}`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof downloadRefinedEcr>>, AxiosError<HTTPValidationError>>;
     }
 
 
@@ -330,7 +331,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, enabled: filename !== null && filename !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadRefinedEcr>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, enabled: filename !== null && filename !== undefined, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof downloadRefinedEcr>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadRefinedEcr>>, TError> }
 }
 
 export type DownloadRefinedEcrQueryResult = NonNullable<Awaited<ReturnType<typeof downloadRefinedEcr>>>
@@ -353,7 +354,7 @@ export function useDownloadRefinedEcr<TData = Awaited<ReturnType<typeof download
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadRefinedEcr>>, TError> }
 /**
  * Stream refined eCR zip from S3 by filename.
  *
@@ -370,7 +371,7 @@ export function useDownloadRefinedEcr<TData = Awaited<ReturnType<typeof download
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadRefinedEcr>>, TError> }
 /**
  * Stream refined eCR zip from S3 by filename.
  *
@@ -381,7 +382,7 @@ export function useDownloadRefinedEcr<TData = Awaited<ReturnType<typeof download
 export function useDownloadRefinedEcr<TData = Awaited<ReturnType<typeof downloadRefinedEcr>>, TError = AxiosError<HTTPValidationError>>(
  filename: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadRefinedEcr>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadRefinedEcr>>, TError> }
 /**
  * Stream refined eCR zip from S3 by filename.
  *
@@ -392,11 +393,11 @@ export function useDownloadRefinedEcr<TData = Awaited<ReturnType<typeof download
 export function useDownloadRefinedEcr<TData = Awaited<ReturnType<typeof downloadRefinedEcr>>, TError = AxiosError<HTTPValidationError>>(
  filename: string, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof downloadRefinedEcr>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadRefinedEcr>>, TError> } {
 
   const queryOptions = getDownloadRefinedEcrQueryOptions(filename,options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof downloadRefinedEcr>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
