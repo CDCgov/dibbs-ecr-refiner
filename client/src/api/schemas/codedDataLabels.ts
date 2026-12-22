@@ -6,4 +6,4 @@ export const CodedDataLabelsValue = {
   retain: 'Keep original',
   refine: 'Refine',
 } as const;
-export type CodedDataLabels = typeof CodedDataLabelsValue;
+export type CodedDataLabels = globalThis.Partial<typeof CodedDataLabelsValue>;

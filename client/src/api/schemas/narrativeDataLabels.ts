@@ -8,4 +8,4 @@ export const NarrativeDataLabelsValue = {
   reconstruct: 'Reconstruct',
   remove: 'Exclude',
 } as const;
-export type NarrativeDataLabels = typeof NarrativeDataLabelsValue;
+export type NarrativeDataLabels = globalThis.Partial<typeof NarrativeDataLabelsValue>;

@@ -77,9 +77,10 @@ export const getGetCodeSystemsUrl = () => {
 
 
 export const getGetCodeSystemsQueryKey = () => {
-    return [
+    const queryKey = [
     `/api/v1/code-systems/`
     ] as const;
+    return queryKey as DataTag<typeof queryKey, Awaited<ReturnType<typeof getCodeSystems>>, AxiosError<unknown>>;
     }
 
 
@@ -98,7 +99,7 @@ const {query: queryOptions, axios: axiosOptions} = options ?? {};
 
 
 
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCodeSystems>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getCodeSystems>>, TError, TData> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeSystems>>, TError> }
 }
 
 export type GetCodeSystemsQueryResult = NonNullable<Awaited<ReturnType<typeof getCodeSystems>>>
@@ -121,7 +122,7 @@ export function useGetCodeSystems<TData = Awaited<ReturnType<typeof getCodeSyste
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeSystems>>, TError> }
 /**
  * Returns a list of supported code systems.
  *
@@ -138,7 +139,7 @@ export function useGetCodeSystems<TData = Awaited<ReturnType<typeof getCodeSyste
         > , 'initialData'
       >, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeSystems>>, TError> }
 /**
  * Returns a list of supported code systems.
  *
@@ -149,7 +150,7 @@ export function useGetCodeSystems<TData = Awaited<ReturnType<typeof getCodeSyste
 export function useGetCodeSystems<TData = Awaited<ReturnType<typeof getCodeSystems>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCodeSystems>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeSystems>>, TError> }
 /**
  * Returns a list of supported code systems.
  *
@@ -160,11 +161,11 @@ export function useGetCodeSystems<TData = Awaited<ReturnType<typeof getCodeSyste
 export function useGetCodeSystems<TData = Awaited<ReturnType<typeof getCodeSystems>>, TError = AxiosError<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getCodeSystems>>, TError, TData>>, axios?: AxiosRequestConfig}
  , queryClient?: QueryClient
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+ ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeSystems>>, TError> } {
 
   const queryOptions = getGetCodeSystemsQueryOptions(options)
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, Awaited<ReturnType<typeof getCodeSystems>>, TError> };
 
   return withQueryKey(query, queryOptions.queryKey);
 }
