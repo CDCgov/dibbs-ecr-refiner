@@ -1,3 +1,66 @@
+[project]
+name = "refiner"
+version = "0.0.0"
+requires-python = ">=3.14"
+dependencies = [
+    "authlib==1.9.11",
+    "boto3==1.45.1",
+    "certifi==2026.11.20",
+    "chardet==7.7.0",
+    "dibbs-ecr",
+    "fastapi==0.168.1",
+    "httpx==0.29.0",
+    "itsdangerous==2.2.0",
+    "lxml==6.2.1",
+    "packaging==26.4",
+    "psycopg[binary,pool]==3.3.10",
+    "pydantic==2.14.4",
+    "python-json-logger==4.2.0",
+    "python-multipart==0.0.34",
+    "uvicorn==0.58.0",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.workspace]
+members = [
+    "app/lambda",
+    "packages/dibbs-ecr"
+]
+
+[tool.uv.sources]
+dibbs-ecr = { workspace = true }
+
 [tool.ruff]
 extend = "../pyproject.toml"
 target-version = "py314"
+
+[dependency-groups]
+dev = [
+    "boto3-stubs==1.45.1",
+    "docstring-parser==0.18.0",
+    "fhir-resources==8.4.0",
+    "griffe==2.4.1",
+    "httpx==0.29.0",
+    "jsonschema==4.26.0",
+    "lxml-stubs==0.5.1",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "pytest-asyncio==1.5.0",
+    "pytest-cov==7.1.0",
+    "python-dotenv==1.2.4",
+    "requests==2.34.2",
+    "rich==15.0.0",
+    "ruff==0.17.7",
+    "saxonche==13.1.1",
+    "testcontainers[compose]==4.15.0",
+    "tqdm==4.70.2",
+    "types-authlib>=1.9.12.20261223",
+    "types-requests>=2.33.0.20261030",
+    "watchdog==7.1.1",
+]
+scripts = [
+    "psycopg[binary]==3.3.10",
+    "python-dotenv==1.2.4",
+]
