@@ -144,6 +144,11 @@ async def auth_callback(
         # Clear Starlette session once logged in
         request.session.clear()
 
+        if not oidc_user:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED, detail="User info not found"
+            )
+
         idp_user_id = oidc_user.get("sub", None)
         idp_username = oidc_user.get("preferred_username", None)
         idp_email = oidc_user.get("email", None)
