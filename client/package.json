@@ -80,7 +80,6 @@
     "pg": "8.23.1",
     "prettier": "3.10.3",
     "prettier-plugin-tailwindcss": "0.8.1",
-    "rimraf": "6.1.6",
     "sass-embedded": "1.109.0",
     "typescript": "5.9.3",
     "typescript-eslint": "8.77.0",
