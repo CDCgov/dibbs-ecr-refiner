@@ -42,7 +42,6 @@ dev = [
     "docstring-parser==0.18.0",
     "fhir-resources==8.4.0",
     "griffe==2.4.1",
-    "httpx==0.29.0",
     "jsonschema==4.26.0",
     "lxml-stubs==0.5.1",
     "mypy==2.4.1",
