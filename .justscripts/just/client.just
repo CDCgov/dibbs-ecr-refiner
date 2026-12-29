@@ -23,6 +23,19 @@ alias i := install
 [group('dependencies')]
 install *ARGS:
     {{ npm }} install {{ ARGS }}
+    @if docker info >/dev/null 2>&1 && docker compose ps --status running --services 2>/dev/null | grep -qx 'client'; then \
+        echo "Restarting running client container to sync dependencies..."; \
+        docker compose restart client; \
+    fi
+
+[doc('Run arbitrary `npm uninstall *` commands within `client/`')]
+[group('dependencies')]
+uninstall *ARGS:
+    {{ npm }} uninstall {{ ARGS }}
+    @if docker info >/dev/null 2>&1 && docker compose ps --status running --services 2>/dev/null | grep -qx 'client'; then \
+        echo "Restarting running client container to sync dependencies..."; \
+        docker compose restart client; \
+    fi
 
 alias t := test
 

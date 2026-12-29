@@ -9,6 +9,7 @@ services:
     working_dir: /app
     volumes:
       - ./client:/app
+      - client_node_modules:/app/node_modules
       - ./refiner/openapi.json:/app/shared/openapi.json
     command: sh -c "npm i && npm run dev"
     ports:
@@ -59,3 +60,4 @@ services:
 volumes:
   pgdata:
   localstack-data:
+  client_node_modules:

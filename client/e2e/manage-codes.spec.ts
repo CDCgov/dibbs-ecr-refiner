@@ -1563,6 +1563,10 @@ test.describe('Codes management - data loading', () => {
       )
     ).toBeVisible();
 
+    // make sure tooltip is not mid-transition so axe contrast check passes
+    const tooltipContent = page.getByRole('tooltip');
+    await expect(tooltipContent).not.toHaveAttribute('data-transition');
+
     await expect(makeAxeBuilder).toHaveNoAxeViolations();
   });
 

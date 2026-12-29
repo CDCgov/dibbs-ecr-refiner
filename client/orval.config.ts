@@ -10,6 +10,7 @@ export default defineConfig({
       },
     },
     output: {
+      clean: true,
       mode: 'tags-split',
       target: './src/api', // react hook output
       schemas: './src/api/schemas',
