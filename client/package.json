@@ -10,7 +10,7 @@
     "check": "tsc -b --noEmit",
     "build": "tsc -b && vite build --base=/dist",
     "watch:openapi": "nodemon",
-    "codegen": "rimraf src/api/* && orval --config orval.config.ts",
+    "codegen": "orval --config orval.config.ts",
     "lint:check": "eslint .",
     "lint": "eslint . --fix",
     "fmt:check": "prettier . --check",
