@@ -38,4 +38,4 @@ jobs:
           uv sync --locked
       - name: Run refinement parity tests
         run: |
-          uv run --no-sync pytest tests/parity/test_refinement_parity.py
+          uv run --no-sync python -m pytest tests/parity/test_refinement_parity.py
