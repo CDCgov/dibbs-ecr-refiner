@@ -21,78 +21,78 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Setup python ${{env.PYTHON_RUNNER_VERSION}}
-        uses: actions/setup-python@v7.1.0
+      - name: Set up uv and python ${{env.PYTHON_RUNNER_VERSION}}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.13.15"
           python-version: ${{env.PYTHON_RUNNER_VERSION}}
-          cache: pip
+          enable-cache: true
+          cache-dependency-glob: refiner/uv.lock
       - name: Install dependencies
         run: |
-          pip install -U pip
-          pip install -r dev-requirements.txt -r requirements.txt
-          pip install ./packages/dibbs-ecr
+          uv sync --locked
+
       - name: Run unit tests
         run: |
-          pytest tests/unit
+          uv run --no-sync pytest tests/unit
 
   run-integration-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Setup python ${{env.PYTHON_RUNNER_VERSION}}
-        uses: actions/setup-python@v7.1.0
+      - name: Set up uv and python ${{env.PYTHON_RUNNER_VERSION}}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.13.15"
           python-version: ${{env.PYTHON_RUNNER_VERSION}}
-          cache: pip
+          enable-cache: true
+          cache-dependency-glob: refiner/uv.lock
       - name: Install dependencies
         run: |
-          pip install -U pip
-          pip install -r dev-requirements.txt -r requirements.txt
-          pip install ./packages/dibbs-ecr
+          uv sync --locked
 
       - name: Run integration tests
         run: |
-          pytest tests/integration --ignore=tests/integration/scenarios
+          uv run --no-sync pytest tests/integration --ignore=tests/integration/scenarios
 
   run-scenarios:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Setup python ${{env.PYTHON_RUNNER_VERSION}}
-        uses: actions/setup-python@v7.1.0
+      - name: Set up uv and python ${{env.PYTHON_RUNNER_VERSION}}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.13.15"
           python-version: ${{env.PYTHON_RUNNER_VERSION}}
-          cache: pip
+          enable-cache: true
+          cache-dependency-glob: refiner/uv.lock
       - name: Install dependencies
         run: |
-          pip install -U pip
-          pip install -r dev-requirements.txt -r requirements.txt
-          pip install ./packages/dibbs-ecr
-
+          uv sync --locked
       - name: Run scenarios
-        run: pytest tests/integration/scenarios
+        run: |
+          uv run --no-sync pytest tests/integration/scenarios
 
   run-lambda-tests:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Setup python ${{env.PYTHON_RUNNER_VERSION}}
-        uses: actions/setup-python@v7.1.0
+      - name: Set up uv and python ${{env.PYTHON_RUNNER_VERSION}}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.13.15"
           python-version: ${{env.PYTHON_RUNNER_VERSION}}
-          cache: pip
+          enable-cache: true
+          cache-dependency-glob: refiner/uv.lock
       - name: Install dependencies
         run: |
-          pip install -U pip
-          pip install -r dev-requirements.txt -r app/lambda/dev-requirements.txt -r app/lambda/requirements.txt
-          pip install ./packages/dibbs-ecr
-
+          uv sync --locked --package refiner-lambda
       - name: Run tests
         run: |
-          pytest app/lambda
+          uv run --no-sync pytest app/lambda
 
   run-ts-tests:
     runs-on: ubuntu-latest

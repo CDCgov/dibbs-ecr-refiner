@@ -18,4 +18,5 @@ dibbs-ecr = { workspace = true }
 dev = [
     "aws-lambda-powertools[aws-sdk]==3.42.0",
     "moto[s3]==5.2.7",
+    "pytest==9.2.0",
 ]

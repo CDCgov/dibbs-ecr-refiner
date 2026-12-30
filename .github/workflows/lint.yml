@@ -16,22 +16,23 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Setup python ${{env.PYTHON_RUNNER_VERSION}}
-        uses: actions/setup-python@v7.1.0
+      - name: Set up uv and python ${{env.PYTHON_RUNNER_VERSION}}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.13.15"
           python-version: ${{env.PYTHON_RUNNER_VERSION}}
-          cache: pip
+          enable-cache: true
+          cache-dependency-glob: refiner/uv.lock
       - name: Install dependencies
         working-directory: ./refiner
         run: |
-          pip install -U pip
-          pip install $(grep "^ruff==" dev-requirements.txt)
+          uv sync --locked --only-dev
       - name: Run linter (ruff)
         run: |
-          ruff check --output-format=github .
+          uv run --no-sync --project refiner ruff check --output-format=github .
       - name: Run formatter (ruff)
         run: |
-          ruff format --check
+          uv run --no-sync --project refiner ruff format --check
   run-ts-linter:
     runs-on: ubuntu-latest
     steps:

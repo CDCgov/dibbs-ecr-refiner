@@ -1514,7 +1514,6 @@ dev = [
     { name = "docstring-parser" },
     { name = "fhir-resources" },
     { name = "griffe" },
-    { name = "httpx" },
     { name = "jsonschema" },
     { name = "lxml-stubs" },
     { name = "mypy" },
@@ -1562,7 +1561,6 @@ dev = [
     { name = "docstring-parser", specifier = "==0.18.0" },
     { name = "fhir-resources", specifier = "==8.4.0" },
     { name = "griffe", specifier = "==2.4.1" },
-    { name = "httpx", specifier = "==0.29.0" },
     { name = "jsonschema", specifier = "==4.26.0" },
     { name = "lxml-stubs", specifier = "==0.5.1" },
     { name = "mypy", specifier = "==2.4.1" },
@@ -1602,6 +1600,7 @@ dependencies = [
 dev = [
     { name = "aws-lambda-powertools", extra = ["aws-sdk"] },
     { name = "moto", extra = ["s3"] },
+    { name = "pytest" },
 ]
 
 [package.metadata]
@@ -1618,6 +1617,7 @@ requires-dist = [
 dev = [
     { name = "aws-lambda-powertools", extras = ["aws-sdk"], specifier = "==3.42.0" },
     { name = "moto", extras = ["s3"], specifier = "==5.2.7" },
+    { name = "pytest", specifier = "==9.2.0" },
 ]
 
 [[package]]

@@ -20,20 +20,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Setup python ${{env.PYTHON_RUNNER_VERSION}}
-        uses: actions/setup-python@v7.1.0
+      - name: Set up uv and python ${{env.PYTHON_RUNNER_VERSION}}
+        uses: astral-sh/setup-uv@v10.4.2
         with:
+          version: "0.13.15"
           python-version: ${{env.PYTHON_RUNNER_VERSION}}
-          cache: pip
+          enable-cache: true
+          cache-dependency-glob: refiner/uv.lock
       - name: Install dependencies
         run: |
-          pip install -U pip
-          pip install -r dev-requirements.txt -r requirements.txt -r app/lambda/dev-requirements.txt
-          pip install ./packages/dibbs-ecr
+          uv sync --locked --all-packages
 
       - name: Run mypy
         run: |
-          mypy
+          uv run --no-sync mypy
   run-ts-type-checker:
     runs-on: ubuntu-latest
     steps:
