@@ -17,8 +17,10 @@ ENV VITE_APP_VERSION=$VERSION
 COPY ./client ./
 RUN npm run build
 
-# Install system deps
-FROM python:3.15-alpine AS system-builder
+# Build the Python environment
+FROM python:3.15-alpine AS python-builder
+
+COPY --from=ghcr.io/astral-sh/uv:0.13.15 /uv /bin/uv
 
 RUN apk add --no-cache \
     gcc \
@@ -27,9 +29,14 @@ RUN apk add --no-cache \
     libxml2-dev \
     libxslt-dev
 
-# build the lxml wheel
-WORKDIR /app
-RUN pip wheel --no-cache-dir --wheel-dir=/app/wheels lxml
+ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy UV_PYTHON_DOWNLOADS=0
+
+WORKDIR /code
+COPY ./refiner/pyproject.toml ./refiner/uv.lock ./
+COPY ./refiner/app/lambda/pyproject.toml ./app/lambda/
+COPY ./refiner/packages/dibbs-ecr/ ./packages/dibbs-ecr/
+
+RUN uv sync --frozen --no-dev --no-editable --package refiner
 
 
 # Runtime image (default target for production builds)
@@ -52,18 +59,11 @@ ENV VERSION=$VERSION
 
 WORKDIR /code
 
-# Install Python dependencies, then remove pip. Nothing needs it at runtime, and
-# pip vendors part of an old setuptools release that scanners flag through the
-# SBOM pip ships (pip/_vendor/bom.cdx.json).
-COPY --from=system-builder /app/wheels /wheels
-COPY ./refiner/requirements.txt .
-COPY ./refiner/packages/dibbs-ecr/ ./packages/dibbs-ecr/
-
-RUN python -m pip install --no-cache-dir /wheels/* \
-    && python -m pip install --no-cache-dir -r requirements.txt \
-    && python -m pip install --no-cache-dir ./packages/dibbs-ecr \
-    && python -m pip uninstall -y pip \
-    && rm -rf /wheels
+# Copy the finished environment. uv venvs contain no pip; remove the base
+# image's own pip, which scanners flag through its vendored SBOM.
+COPY --from=python-builder /code/.venv /code/.venv
+ENV PATH="/code/.venv/bin:$PATH"
+RUN /usr/local/bin/python -m pip uninstall -y pip
 
 COPY ./refiner/app ./app
 COPY ./refiner/assets ./assets

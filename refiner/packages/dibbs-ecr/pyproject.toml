@@ -35,3 +35,11 @@ strict = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["--strict-markers", "--import-mode=importlib", "-v"]
+
+[dependency-groups]
+dev = [
+    "lxml-stubs==0.5.1",
+    "mypy==2.4.1",
+    "pytest==9.2.0",
+    "ruff==0.17.7",
+]

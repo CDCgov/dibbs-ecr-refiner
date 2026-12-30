@@ -27,15 +27,16 @@ RUN gawk -i inplace -v RS= -v ORS='\n\n' \
     /usr/share/pki/ca-trust-source/ca-bundle.trust.p11-kit \
     && update-ca-trust extract
 
-# Install dependencies, then remove pip. Nothing needs it at runtime, and pip
-# vendors part of an old setuptools release that scanners flag through the SBOM
-# pip ships (pip/_vendor/bom.cdx.json).
-COPY ./refiner/app/lambda/requirements.txt .
+# Install the locked Lambda dependencies into the image's Python, then remove
+# pip. uv is mounted for this step only, so it never lands in the image.
+COPY ./refiner/pyproject.toml ./refiner/uv.lock ./
+COPY ./refiner/app/lambda/pyproject.toml ./app/lambda/
 COPY ./refiner/packages/dibbs-ecr/ ./packages/dibbs-ecr/
 
-RUN python -m pip install --no-cache-dir -r requirements.txt \
-    && python -m pip install --no-cache-dir ./packages/dibbs-ecr \
-    && python -m pip uninstall -y pip
+RUN --mount=from=ghcr.io/astral-sh/uv:0.13.15,source=/uv,target=/bin/uv \
+  uv export --frozen --package refiner-lambda --no-dev --no-editable --no-hashes -o /tmp/requirements.txt \
+  && uv pip install --system --no-cache -r /tmp/requirements.txt \
+  && python -m pip uninstall -y pip
 
 # Copy handler
 COPY ./refiner/app/lambda/lambda_function.py app/lambda/lambda_function.py

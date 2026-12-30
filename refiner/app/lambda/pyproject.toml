@@ -1,0 +1,22 @@
+[project]
+name = "refiner-lambda"
+version = "0.1.0"
+requires-python = ">=3.14"
+dependencies = [
+    "aws-lambda-powertools==3.42.0",
+    "boto3==1.45.1",
+    "chardet==7.7.0",
+    "dibbs-ecr",
+    "lxml==6.2.1",
+    "pydantic==2.14.4",
+]
+
+[tool.uv.sources]
+dibbs-ecr = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "aws-lambda-powertools[aws-sdk]==3.42.0",
+    "moto[s3]==5.2.7",
+    "pytest==9.2.0",
+]

@@ -32,7 +32,7 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
-      - name: Setup python ${{env.PYTHON_RUNNER_VERSION}}
+      - name: Set up python ${{env.PYTHON_RUNNER_VERSION}}
         uses: actions/setup-python@v7.1.0
         with:
           python-version: ${{env.PYTHON_RUNNER_VERSION}}
